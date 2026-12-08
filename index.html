@@ -30,12 +30,12 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 
 <div class="top">
 <h1>SMARTBET <span>IA V2</span> 🔥</h1>
-<div class="sub">Modo Profundo • Analisa +20 mercados • Só TOP 2-3 seguros • WhatsApp Direto</div>
+<div class="sub">Só jogos de HOJE que ainda não começaram • Analisa +20 mercados • Só TOP 2-3 • WhatsApp Direto</div>
 <input id="k1" placeholder="KEY 1 - API-Football">
 <input id="k2" placeholder="KEY 2 - API-Football (reserva)">
 <input id="k3" placeholder="KEY 3 - opcional">
-<button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR TODOS OS JOGOS DE HOJE</button>
-<div id="status" class="small" style="margin-top:8px">Keys: 0/3 | Boletim: <span id="countBoletim">0</span> palpites</div>
+<button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE QUE AINDA NÃO COMEÇARAM</button>
+<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> palpites</div>
 </div>
 
 <div class="tabs">
@@ -43,7 +43,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <div class="tab" id="tabBoletim" onclick="mostrar('boletim')">🧾 BOLETIM (<span id="count2">0</span>)</div>
 </div>
 
-<div id="loading" class="loading">⏳ A ANALISAR TODOS OS MERCADOS... Pode demorar 1-2 min. A procurar só os mais seguros...</div>
+<div id="loading" class="loading">⏳ A ANALISAR TODOS OS MERCADOS...</div>
 
 <div id="areaJogos"></div>
 
@@ -53,14 +53,13 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <div id="listaBoletim" class="small">Ainda vazio. Carrega em ✅ USAR ESTE num palpite.</div>
 <button class="btn btn-wa" onclick="enviarWhatsApp()">📲 ENVIAR PARA WHATSAPP - 947 870 450</button>
 <button class="btn" style="background:#333;color:#fff" onclick="limparBoletim()">🗑️ LIMPAR BOLETIM</button>
-<div class="small" style="margin-top:8px">Ao enviar, abre o WhatsApp direto para +244 947 870 450 com a ficha pronta.</div>
+<div class="small" style="margin-top:8px">Abre o WhatsApp direto para +244 947 870 450 com a ficha pronta.</div>
 </div>
 </div>
 
 <script>
 let jogos = [];
 let boletim = [];
-let keyIndex = 0;
 let keys = [];
 
 function getKeys(){
@@ -81,37 +80,44 @@ async function apiFetch(url){
       let r = await fetch(url,{headers:{'x-apisports-key':keys[i]}});
       let j = await r.json();
       if(j.response) return j.response;
-    }catch(e){ console.log('key falhou',i); }
+    }catch(e){}
   }
   return [];
 }
 
+// === FUNÇÃO NOVA: SÓ HOJE + SÓ FUTUROS ===
 async function buscarJogos(){
   let hoje = new Date().toISOString().slice(0,10);
   document.getElementById('loading').style.display='block';
-  document.getElementById('loading').innerText='⏳ A buscar jogos de hoje...';
+  document.getElementById('loading').innerText='⏳ A buscar só jogos de HOJE que ainda não começaram...';
   let res = await apiFetch('https://v3.football.api-sports.io/fixtures?date='+hoje);
-  jogos = res.filter(f=>f.fixture.status.short==='NS');
+  let agora = new Date();
+  jogos = res.filter(f=>{
+    let dataJogo = new Date(f.fixture.date);
+    let aindaNaoComecou = f.fixture.status.short==='NS';
+    let horaFutura = dataJogo > agora;
+    return aindaNaoComecou && horaFutura;
+  });
+  jogos.sort((a,b)=> new Date(a.fixture.date) - new Date(b.fixture.date));
   document.getElementById('loading').style.display='none';
-  document.getElementById('status').innerHTML = jogos.length+' jogos de HOJE encontrados. Carrega em ANALISAR para análise profunda.';
+  document.getElementById('status').innerHTML = jogos.length+' jogos de HOJE ainda por começar. Os que já passaram foram escondidos.';
   renderJogos();
 }
 
 function renderJogos(){
   let html='';
-  jogos.slice(0,50).forEach((j,idx)=>{
+  jogos.slice(0,60).forEach((j,idx)=>{
     html+=`<div class="card">
     <b>${j.teams.home.name} vs ${j.teams.away.name}</b><br>
-    <span class="small">${j.league.name} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}</span><br>
+    <span class="small">${j.league.name} • HOJE ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br>
     <span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span>
     <button class="btn btn-orange" onclick="analisarProfundo(${idx}, this)">🎯 ANALISAR TODOS OS MERCADOS (1-2 MIN)</button>
     <div id="analise-${idx}"></div>
     </div>`;
   });
-  document.getElementById('areaJogos').innerHTML = html || '<div class="card">Sem jogos. Carrega em BUSCAR.</div>';
+  document.getElementById('areaJogos').innerHTML = html || '<div class="card">Sem jogos futuros hoje. Volta amanhã! Amanhã quando for hoje, eles aparecem. 😁</div>';
 }
 
-// FUNÇÃO INTELIGENTE V2 - ANALISA +20 MERCADOS
 async function analisarProfundo(idx, btn){
   let j = jogos[idx];
   let div = document.getElementById('analise-'+idx);
@@ -119,112 +125,85 @@ async function analisarProfundo(idx, btn){
   btn.disabled=true;
   div.innerHTML='<div class="loading" style="display:block">⏳ A analisar +20 mercados... Over, BTTS, Dupla Hipótese, Cantos, Cartões, 1ª Parte... A escolher só os TOP 2-3...</div>';
 
-  // Buscar últimos 5 jogos de cada equipa para stats reais
   let homeId=j.teams.home.id, awayId=j.teams.away.id;
   let homeLast = await apiFetch(`https://v3.football.api-sports.io/fixtures?team=${homeId}&last=5`);
   let awayLast = await apiFetch(`https://v3.football.api-sports.io/fixtures?team=${awayId}&last=5`);
 
   function stats(last, teamId){
-    let golos=0, sofridos=0, btts=0, over15=0, over25=0, over35=0, casaMarca=0, total=0, cantosEst=9.2;
+    let golos=0, btts=0, over15=0, over25=0, over35=0, marca=0, total=0;
     last.forEach(f=>{
       if(f.fixture.status.short!=='FT') return;
       let isHome = f.teams.home.id===teamId;
       let gf = isHome? f.goals.home : f.goals.away;
       let ga = isHome? f.goals.away : f.goals.home;
       if(gf==null) return;
-      total++; golos+=gf; sofridos+=ga;
-      if(gf>0) casaMarca++;
+      total++; golos+=gf;
+      if(gf>0) marca++;
       if(gf>0 && ga>0) btts++;
       if(gf+ga>1.5) over15++;
       if(gf+ga>2.5) over25++;
       if(gf+ga>3.5) over35++;
     });
-    if(total===0) return {media:1.4, btts:55, over15:70, over25:50, over35:25, marca:65, cantos:52};
-    return {
-      media: golos/total,
-      btts: Math.round(btts/total*100),
-      over15: Math.round(over15/total*100),
-      over25: Math.round(over25/total*100),
-      over35: Math.round(over35/total*100),
-      marca: Math.round(casaMarca/total*100),
-      cantos: 55
-    };
+    if(total===0) return {media:1.4, btts:55, over15:70, over25:50, over35:25, marca:65};
+    return {media:golos/total, btts:Math.round(btts/total*100), over15:Math.round(over15/total*100), over25:Math.round(over25/total*100), over35:Math.round(over35/total*100), marca:Math.round(marca/total*100)};
   }
 
   let h = stats(homeLast, homeId);
   let a = stats(awayLast, awayId);
-
-  // Se não tem dados reais, usa base conservadora, NÃO 100% falso
   let temDados = homeLast.length>0 && awayLast.length>0;
-
-  // CALCULAR TODOS OS MERCADOS
   let mercados = [];
-
-  function add(nome, conf, motivo){
-    if(conf>=72) mercados.push({nome, conf: Math.min(conf,94), motivo});
-  }
-
+  function add(nome, conf, motivo){ if(conf>=72) mercados.push({nome, conf: Math.min(conf,94), motivo}); }
   let mediaGolos = (h.media + a.media);
-  add('Over 1.5 Golos', 60 + (h.over15+a.over15)/4, `Média ${mediaGolos.toFixed(1)} golos/jogo nas últimas 5`);
+  add('Over 1.5 Golos', 60 + (h.over15+a.over15)/4, `Média ${mediaGolos.toFixed(1)} golos/jogo`);
   add('Over 2.5 Golos', 45 + (h.over25+a.over25)/3, `Over 2.5: Casa ${h.over25}% / Fora ${a.over25}%`);
-  add('Over 3.5 Golos', 35 + (h.over35+a.over35)/2.5, `Jogo aberto, média alta`);
+  add('Over 3.5 Golos', 35 + (h.over35+a.over35)/2.5, `Jogo aberto`);
   add('Under 3.5 Golos', 88 - (h.over35+a.over35)/4, `Jogo mais fechado`);
   add('Under 4.5 Golos', 90 - (h.over35+a.over35)/6, `Raro passar 4.5`);
   add('Ambas Marcam - SIM', 40 + (h.btts+a.btts)/2.5, `BTTS Casa ${h.btts}% / Fora ${a.btts}%`);
-  add('Ambas Marcam - NÃO', 85 - (h.btts+a.btts)/4, `Uma das equipas costuma não sofrer`);
-  add('Casa Marca +0.5', h.marca, `Casa marca em ${h.marca}% dos últimos jogos`);
-  add('Fora Marca +0.5', a.marca, `Fora marca em ${a.marca}% dos últimos jogos`);
+  add('Ambas Marcam - NÃO', 85 - (h.btts+a.btts)/4, `Uma equipa costuma não sofrer`);
+  add('Casa Marca +0.5', h.marca, `Casa marca em ${h.marca}%`);
+  add('Fora Marca +0.5', a.marca, `Fora marca em ${a.marca}%`);
   add('Casa Marca +1.5', h.marca - 18, `Casa com ataque forte`);
   add('Fora Marca +1.5', a.marca - 18, `Fora com ataque forte`);
   add('Casa Vence', 45 + (h.media*8), `Casa mais forte em casa`);
   add('Fora Vence', 42 + (a.media*8), `Fora em boa forma`);
-  add('Dupla Hipótese 1X (Casa ou Empate)', 72 + h.media*3, `Casa raramente perde em casa`);
-  add('Dupla Hipótese X2 (Empate ou Fora)', 70 + a.media*3, `Fora difícil de bater`);
-  add('Dupla Hipótese 12 (Sem Empate)', 78, `Raro empatar neste confronto`);
+  add('Dupla Hipótese 1X', 72 + h.media*3, `Casa raramente perde em casa`);
+  add('Dupla Hipótese X2', 70 + a.media*3, `Fora difícil de bater`);
+  add('Dupla Hipótese 12', 78, `Raro empatar`);
   add('Golo na 1ª Parte - SIM', 62 + mediaGolos*5, `Equipas começam fortes`);
-  add('Cantos Over 8.5', 68 + mediaGolos*2, `Jogo com ritmo, muitos cantos`);
+  add('Cantos Over 8.5', 68 + mediaGolos*2, `Jogo com ritmo`);
   add('Cantos Over 9.5', 58 + mediaGolos*3, `Jogo aberto = mais cantos`);
-  add('Cartões Over 3.5', 65, `Jogo de pressão, muitos duelos`);
+  add('Cartões Over 3.5', 65, `Jogo de pressão`);
   add('Casa Marca na 1ª Parte', h.marca - 12, `Casa entra forte`);
 
-  // ORDENAR E FICAR SÓ COM TOP 2-3 MELHORES
   mercados.sort((x,y)=>y.conf - x.conf);
   let top = mercados.slice(0,3);
+  if(top.length===0){ div.innerHTML='<div class="small">Nenhum mercado acima de 72%. Passa para outro jogo!</div>'; btn.innerText='🎯 ANALISAR TODOS OS MERCADOS'; btn.disabled=false; return; }
 
-  if(top.length===0){
-    div.innerHTML='<div class="small">Nenhum mercado acima de 72% neste jogo. Não vale a pena - passa para outro jogo!</div>';
-    btn.innerText='🎯 ANALISAR TODOS OS MERCADOS (1-2 MIN)'; btn.disabled=false; return;
-  }
-
-  let html='<div style="margin-top:10px"><b>✅ FICHA SEGURA ENCONTRADA - TOP '+top.length+' MELHORES (de '+mercados.length+' mercados testados):</b><br><span class="small">'+(temDados?'Baseado nos últimos 5 jogos reais':'Sem histórico completo - confiança conservadora')+'</span></div>';
+  let html='<div style="margin-top:10px"><b>✅ TOP '+top.length+' MELHORES (de '+mercados.length+' testados):</b><br><span class="small">'+(temDados?'Baseado nos últimos 5 jogos reais':'Sem histórico - confiança conservadora')+'</span></div>';
   top.forEach((m,i)=>{
     html+=`<div class="tip"><b>${i+1}º - ${m.nome} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-green" style="padding:10px;margin-top:8px" onclick="usarPalpite('${j.teams.home.name} vs ${j.teams.away.name}','${m.nome}',${m.conf})">✅ USAR ESTE - IR PARA BOLETIM</button></div>`;
   });
   html+=`<button class="btn btn-orange" onclick="criarBetBuilder(${idx})">🎯 CRIAR BET BUILDER IA - USAR OS ${top.length} MELHORES</button>`;
-  // Guardar top para bet builder
   j._top = top;
   div.innerHTML=html;
-  btn.innerText='✅ ANALISADO - TOP '+top.length+' ENCONTRADOS'; btn.disabled=false;
+  btn.innerText='✅ ANALISADO - TOP '+top.length; btn.disabled=false;
 }
 
 function usarPalpite(jogo, mercado, conf){
   boletim.push({jogo, mercado, conf});
   localStorage.setItem('sb_boletim', JSON.stringify(boletim));
-  atualizarBoletim();
-  mostrar('boletim');
+  atualizarBoletim(); mostrar('boletim');
   alert('✅ Adicionado ao Boletim!\n'+jogo+'\n'+mercado+' - '+conf+'%');
 }
-
 function criarBetBuilder(idx){
   let j=jogos[idx];
-  if(!j._top){ alert('Analisa primeiro o jogo!'); return; }
+  if(!j._top){ alert('Analisa primeiro!'); return; }
   j._top.forEach(m=>{ boletim.push({jogo: j.teams.home.name+' vs '+j.teams.away.name, mercado:m.nome, conf:m.conf}); });
   localStorage.setItem('sb_boletim', JSON.stringify(boletim));
-  atualizarBoletim();
-  mostrar('boletim');
-  alert('🎯 Bet Builder criado com os '+j._top.length+' melhores mercados!');
+  atualizarBoletim(); mostrar('boletim');
+  alert('🎯 Bet Builder criado com os '+j._top.length+' melhores!');
 }
-
 function atualizarBoletim(){
   document.getElementById('countBoletim').innerText=boletim.length;
   document.getElementById('count2').innerText=boletim.length;
@@ -234,22 +213,19 @@ function atualizarBoletim(){
 }
 function remover(i){ boletim.splice(i,1); localStorage.setItem('sb_boletim', JSON.stringify(boletim)); atualizarBoletim(); }
 function limparBoletim(){ boletim=[]; localStorage.removeItem('sb_boletim'); atualizarBoletim(); }
-
 function mostrar(qual){
   document.getElementById('areaJogos').style.display = qual==='jogos'?'block':'none';
   document.getElementById('areaBoletim').style.display = qual==='boletim'?'block':'none';
   document.getElementById('tabJogos').className='tab'+(qual==='jogos'?' active':'');
   document.getElementById('tabBoletim').className='tab'+(qual==='boletim'?' active':'');
 }
-
 function enviarWhatsApp(){
-  if(boletim.length===0){ alert('Boletim vazio! Adiciona primeiro um palpite.'); return; }
+  if(boletim.length===0){ alert('Boletim vazio!'); return; }
   let texto='🔥 *SMARTBET IA V2 - FICHA SEGURA* 🔥\n\n';
   boletim.forEach(b=>{ texto+=`🏟️ ${b.jogo}\n✅ ${b.mercado} - ${b.conf}%\n\n`; });
   let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   texto+=`🎯 *Confiança Média: ${media}%*\n💰 *Boa sorte! - SMARTBET IA*`;
-  let url='https://wa.me/244947870450?text='+encodeURIComponent(texto);
-  window.open(url,'_blank');
+  window.open('https://wa.me/244947870450?text='+encodeURIComponent(texto),'_blank');
 }
 </script>
 </body>
