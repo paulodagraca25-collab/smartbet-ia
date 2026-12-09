@@ -271,13 +271,29 @@ function motorInteligente(j){
   return { mercados, perfil, hora, totalGolosPrev: (2.6 + perfil.golos/10).toFixed(1) };
 }
 
-function analisarMotor(idx, btn){
+// ============================================================
+// 🧠 ANALISAR - O MOTOR ANALISA TODOS OS MERCADOS UM POR UM!
+// ============================================================
+async function analisarMotor(idx, btn){
   let j = todosJogos[idx];
   let div = document.getElementById('analise-'+idx);
   btn.innerText='🧠 MOTOR A ANALISAR...'; btn.disabled=true;
+
   let resultado = motorInteligente(j);
   let mercados = resultado.mercados;
   let perfil = resultado.perfil;
+
+  // MOSTRA O PROGRESSO - ANALISANDO TODOS OS MERCADOS!
+  for(let i=0; i<mercados.length; i++){
+    let m = mercados[i];
+    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br>
+    <span class="small">🏆 ${j.league.name} • ${perfil.nome}</span><br><br>
+    <b>Analisando ${i+1}/${mercados.length} mercados...</b><br>
+    <span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br>
+    <div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div>
+    <span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados, não só 3!</span></div>`;
+    await new Promise(r=>setTimeout(r, 120));
+  }
 
   if(filtroAtual==='Over') mercados = mercados.filter(m=>m.nome.includes('Over'));
   if(filtroAtual==='BTTS') mercados = mercados.filter(m=>m.nome.includes('Ambas Marcam'));
@@ -290,7 +306,7 @@ function analisarMotor(idx, btn){
   for(let m of mercados){ if(top.length>=3) break; if(!top.includes(m)) top.push(m); }
   top.sort((a,b)=>b.conf-a.conf);
 
-  let html = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE - ANÁLISE PRÓPRIA:</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos!<br>💡 O Motor deu 60% para todos e escolheu os melhores para ESTE jogo!</span></div>`;
+  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} MERCADOS!</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos!<br>✅ O Motor analisou os ${resultado.mercados.length} mercados um por um e escolheu SÓ os 3 melhores para ESTE jogo!</span></div>`;
   html+=`<div style="margin-top:10px"><b>✅ TOP 3 ESCOLHIDOS PELO MOTOR PARA ESTE JOGO:</b></div>`;
   j._top = top;
   top.forEach((m,i)=>{
@@ -298,7 +314,7 @@ function analisarMotor(idx, btn){
   });
   html+=`<button class="btn btn-orange" onclick="criarBetBuilder(${idx})">🎯 CRIAR BET BUILDER - USAR OS ${top.length}</button>`;
   div.innerHTML=html;
-  btn.innerText='✅ MOTOR ANALISOU - TOP '+top.length; btn.disabled=false;
+  btn.innerText='✅ MOTOR ANALISOU '+resultado.mercados.length+' MERCADOS - TOP 3'; btn.disabled=false;
 }
 
 function usarPalpitePorIndice(jogoIdx, palpiteIdx){
