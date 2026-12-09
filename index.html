@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMARTBET IA V3 - Previsão Oficial</title>
+<title>SMARTBET IA V3.2 - Final</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0a0f0d;color:#fff;margin:0;padding:12px;padding-bottom:120px}
@@ -34,13 +34,13 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <body>
 
 <div class="top">
-<h1>SMARTBET <span>IA V3</span> 🔥</h1>
-<div class="sub">Previsão Oficial API • Ligas A-Z • Só HOJE futuros • 1 Previsão + 2 Compatíveis • WhatsApp</div>
+<h1>SMARTBET <span>IA V3.2</span> 🔥</h1>
+<div class="sub">Previsão Oficial API • Ligas A-Z • Só HOJE futuros • TOP 3 Variado • WhatsApp</div>
 <input id="k1" placeholder="KEY 1 - API-Football">
 <input id="k2" placeholder="KEY 2 - API-Football (reserva)">
 <input id="k3" placeholder="KEY 3 - opcional">
 <button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE</button>
-<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> palpites</div>
+<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> palpites • Pedidos: <span id="countPedidos">0</span> / 300</div>
 </div>
 
 <div class="tabs">
@@ -66,6 +66,7 @@ let boletim = [];
 let keys = [];
 let ligaAtual = null;
 let filtroAtual = 'Todos';
+let pedidosHoje = 0;
 
 function getKeys(){
   keys = [document.getElementById('k1').value.trim(), document.getElementById('k2').value.trim(), document.getElementById('k3').value.trim()].filter(k=>k.length>10);
@@ -75,10 +76,16 @@ function getKeys(){
 window.onload=()=>{
   let s = localStorage.getItem('sb_keys'); if(s){ let k=JSON.parse(s); if(k[0]) document.getElementById('k1').value=k[0]; if(k[1]) document.getElementById('k2').value=k[1]; if(k[2]) document.getElementById('k3').value=k[2]; }
   let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
+  let p = localStorage.getItem('sb_pedidos'); if(p) pedidosHoje=parseInt(p)||0; atualizarPedidos();
+}
+function atualizarPedidos(){
+  document.getElementById('countPedidos').innerText = pedidosHoje;
+  localStorage.setItem('sb_pedidos', pedidosHoje);
 }
 async function apiFetch(url){
   getKeys();
   if(keys.length===0){ alert('Cola primeiro a KEY 1!'); throw new Error('sem key'); }
+  pedidosHoje++; atualizarPedidos();
   for(let i=0;i<keys.length;i++){
     try{ let r = await fetch(url,{headers:{'x-apisports-key':keys[i]}}); let j = await r.json(); if(j.response) return j.response; }catch(e){}
   }
@@ -87,7 +94,7 @@ async function apiFetch(url){
 async function buscarJogos(){
   let hoje = new Date().toISOString().slice(0,10);
   document.getElementById('loading').style.display='block';
-  document.getElementById('loading').innerText='⏳ A buscar jogos de HOJE...';
+  document.getElementById('loading').innerText='⏳ A buscar jogos de HOJE... (1 pedido só)';
   let res = await apiFetch('https://v3.football.api-sports.io/fixtures?date='+hoje);
   let agora = new Date();
   todosJogos = res.filter(f=> f.fixture.status.short==='NS' && new Date(f.fixture.date) > agora);
@@ -97,7 +104,7 @@ async function buscarJogos(){
     return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
   document.getElementById('loading').style.display='none';
-  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Organizados por Ligas A-Z.';
+  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z. Pedidos: '+pedidosHoje+' / 300';
   ligaAtual=null; renderLigas();
 }
 function renderLigas(){
@@ -122,24 +129,17 @@ function renderJogosDaLiga(){
   document.getElementById('areaJogos').innerHTML=html;
 }
 
-// === V3: PREVISÃO OFICIAL + 2 COMPATÍVEIS ===
 async function analisarPrevisao(idx, btn){
   let j = todosJogos[idx];
   let div = document.getElementById('analise-'+idx);
   btn.innerText='⏳ A BUSCAR PREVISÃO OFICIAL...'; btn.disabled=true;
-  div.innerHTML='<div class="loading" style="display:block">⏳ A buscar Previsão Oficial da API Football...</div>';
-
-  // 1. BUSCA SÓ A PREVISÃO OFICIAL - NÃO BUSCA ÚLTIMOS 5 JOGOS!
+  div.innerHTML='<div class="loading" style="display:block">⏳ A buscar Previsão Oficial...</div>';
   let pred = await apiFetch(`https://v3.football.api-sports.io/predictions?fixture=${j.fixture.id}`);
   if(!pred || pred.length===0){
-    div.innerHTML='<div class="tip"><b>⚠️ SEM PREVISÃO OFICIAL</b><br><span class="small">A API não tem previsão para este jogo. Tenta outro jogo. Algumas ligas pequenas não têm previsão.</span></div>';
+    div.innerHTML='<div class="tip"><b>⚠️ SEM PREVISÃO OFICIAL</b><br><span class="small">A API não tem previsão para este jogo. Tenta outro jogo.</span></div>';
     btn.innerText='🎯 ANALISAR PREVISÃO OFICIAL'; btn.disabled=false; return;
   }
   let p = pred[0].predictions;
-  let teams = pred[0].teams;
-  let h2h = pred[0].h2h || [];
-
-  // Dados reais da previsão
   let pctCasa = parseInt(p.percent.home||'50%');
   let pctEmpate = parseInt(p.percent.draw||'25%');
   let pctFora = parseInt(p.percent.away||'25%');
@@ -149,117 +149,108 @@ async function analisarPrevisao(idx, btn){
   let vencedor = p.winner ? p.winner.name : 'Empate';
   let conselho = p.advice || '';
   let underOver = p.under_over || '';
-
-  // 2. GERA TODOS OS TEUS MERCADOS PEDIDOS, MAS BASEADOS NA PREVISÃO
+  let casa = j.teams.home.name, fora = j.teams.away.name;
   let mercados = [];
   function add(nome, conf, motivo, categoria){
     conf = Math.round(conf);
     if(conf>=65 && conf<=96) mercados.push({nome, conf, motivo, categoria});
   }
-  let casa = j.teams.home.name, fora = j.teams.away.name;
-
-  // --- CASA / FORA GANHA ---
-  add(`Casa Ganha - ${casa}`, pctCasa, `Previsão Oficial: Casa ${pctCasa}% • ${conselho}`, 'vencedor');
-  add(`Fora Ganha - ${fora}`, pctFora, `Previsão Oficial: Fora ${pctFora}% • ${conselho}`, 'vencedor');
-  add(`Empate`, pctEmpate, `Previsão Oficial: Empate ${pctEmpate}%`, 'vencedor');
-
-  // --- HIPÓTESE DUPLA ---
-  add(`Hipótese Dupla 1X - ${casa} ou Empate`, pctCasa + pctEmpate*0.5, `Casa ${pctCasa}% + Empate ${pctEmpate}%`, 'dupla');
-  add(`Hipótese Dupla X2 - Empate ou ${fora}`, pctFora + pctEmpate*0.5, `Fora ${pctFora}% + Empate ${pctEmpate}%`, 'dupla');
-  add(`Hipótese Dupla 12 - ${casa} ou ${fora}`, 100 - pctEmpate*0.6, `Raro empatar: Empate só ${pctEmpate}%`, 'dupla');
-
-  // --- TOTAL GOLOS ---
-  add(`Total Golos Over 1.5`, totalGolosPrev>1.2 ? 60 + totalGolosPrev*12 : 45, `Previsão: ${golosCasaPrev} + ${golosForaPrev} = ${totalGolosPrev.toFixed(1)} golos`, 'total');
-  add(`Total Golos Over 2.5`, totalGolosPrev>2.2 ? 58 + totalGolosPrev*8 : 38 + totalGolosPrev*5, `Previsão Total: ${totalGolosPrev.toFixed(1)} golos • API diz: ${underOver}`, 'total');
-  add(`Total Golos Under 2.5`, totalGolosPrev<2.2 ? 62 + (2.5-totalGolosPrev)*15 : 38, `Previsão Total: ${totalGolosPrev.toFixed(1)} golos`, 'total');
-  add(`Total Golos Over 3.5`, totalGolosPrev>3 ? 55 + totalGolosPrev*5 : 30, `Previsão Total: ${totalGolosPrev.toFixed(1)}`, 'total');
-  add(`Total Golos Under 3.5`, totalGolosPrev<3 ? 70 + (3.5-totalGolosPrev)*8 : 50, `Previsão Total: ${totalGolosPrev.toFixed(1)}`, 'total');
-
-  // --- CASA TOTAL / FORA TOTAL ---
-  add(`Casa Total Over 0.5 - ${casa} marca`, golosCasaPrev>0.6 ? 60 + golosCasaPrev*15 : 45, `Previsão Casa marca ${golosCasaPrev} golos`, 'casaTotal');
-  add(`Casa Total Over 1.5 - ${casa} marca 2+`, golosCasaPrev>1.2 ? 55 + golosCasaPrev*10 : 35, `Previsão Casa ${golosCasaPrev} golos`, 'casaTotal');
-  add(`Casa Total Under 1.5`, golosCasaPrev<1.2 ? 65 + (1.5-golosCasaPrev)*20 : 45, `Previsão Casa só ${golosCasaPrev}`, 'casaTotal');
-  add(`Fora Total Over 0.5 - ${fora} marca`, golosForaPrev>0.6 ? 60 + golosForaPrev*15 : 45, `Previsão Fora marca ${golosForaPrev} golos`, 'foraTotal');
-  add(`Fora Total Over 1.5 - ${fora} marca 2+`, golosForaPrev>1.2 ? 55 + golosForaPrev*10 : 35, `Previsão Fora ${golosForaPrev} golos`, 'foraTotal');
-  add(`Fora Total Under 1.5`, golosForaPrev<1.2 ? 65 + (1.5-golosForaPrev)*20 : 45, `Previsão Fora só ${golosForaPrev}`, 'foraTotal');
-
-  // --- AMBAS MARCAM ---
-  let bttsProb = (golosCasaPrev>0.7 && golosForaPrev>0.7) ? 60 + (golosCasaPrev+golosForaPrev)*6 : 40 + (golosCasaPrev+golosForaPrev)*5;
-  add(`Ambas Marcam - SIM`, bttsProb, `Casa ${golosCasaPrev} + Fora ${golosForaPrev} = ambas com chance de marcar`, 'btts');
-  add(`Ambas Marcam - NÃO`, 95 - bttsProb, `Uma equipa com previsão baixa: Casa ${golosCasaPrev} / Fora ${golosForaPrev}`, 'btts');
-
-  // --- CASA / FORA MARCA SIM/NÃO ---
-  add(`Casa Marca - SIM`, golosCasaPrev>0.8 ? 65 + golosCasaPrev*10 : 50, `Previsão Casa ${golosCasaPrev} golos`, 'marca');
-  add(`Casa Marca - NÃO`, golosCasaPrev<0.8 ? 65 + (1-golosCasaPrev)*20 : 35, `Previsão Casa só ${golosCasaPrev}`, 'marca');
-  add(`Fora Marca - SIM`, golosForaPrev>0.8 ? 65 + golosForaPrev*10 : 50, `Previsão Fora ${golosForaPrev} golos`, 'marca');
-  add(`Fora Marca - NÃO`, golosForaPrev<0.8 ? 65 + (1-golosForaPrev)*20 : 35, `Previsão Fora só ${golosForaPrev}`, 'marca');
-
-  // --- 1ª / 2ª PARTE TOTAL ---
-  let golos1a = totalGolosPrev * 0.45; // Normalmente 45% dos golos são na 1ª parte
+  // === BTTS - FUTEBOL ATUAL MARCA MUITO! SIM FORTE, NÃO RARO! ===
+  let bttsSimConf = 0;
+  if(totalGolosPrev >= 2.8) bttsSimConf = 78 + (totalGolosPrev-2.8)*6;
+  else if(totalGolosPrev >= 2.4) bttsSimConf = 72 + (totalGolosPrev-2.4)*8;
+  else if(totalGolosPrev >= 1.8) bttsSimConf = 65 + (totalGolosPrev-1.8)*8;
+  else bttsSimConf = 55;
+  let bttsNaoConf = 0;
+  if(totalGolosPrev < 1.8) bttsNaoConf = 70 + (1.8-totalGolosPrev)*15;
+  else if(totalGolosPrev < 2.2) bttsNaoConf = 62;
+  else bttsNaoConf = 50;
+  add(`Ambas Marcam - SIM`, bttsSimConf, `Hoje as equipas marcam muito! Previsão ${totalGolosPrev.toFixed(1)} golos • Casa ${golosCasaPrev} + Fora ${golosForaPrev}`, 'btts');
+  add(`Ambas Marcam - NÃO`, bttsNaoConf, `Jogo muito fechado, previsão só ${totalGolosPrev.toFixed(1)} golos`, 'btts');
+  // === TOTAL GOLOS ===
+  add(`Total Golos Over 1.5`, 68 + totalGolosPrev*7, `Previsão Total ${totalGolosPrev.toFixed(1)} golos • API: ${underOver}`, 'total');
+  add(`Total Golos Over 2.5`, totalGolosPrev>=2.4 ? 70 + totalGolosPrev*5 : 55 + totalGolosPrev*4, `Previsão ${totalGolosPrev.toFixed(1)} golos`, 'total');
+  add(`Total Golos Under 2.5`, totalGolosPrev<2.0 ? 70 : 50, `Jogo fechado ${totalGolosPrev.toFixed(1)}`, 'total');
+  add(`Total Golos Over 3.5`, totalGolosPrev>=3.0 ? 68 + totalGolosPrev*3 : 45, `Jogo aberto ${totalGolosPrev.toFixed(1)}`, 'total');
+  add(`Total Golos Under 3.5`, totalGolosPrev<2.8 ? 72 : 55, `Previsão ${totalGolosPrev.toFixed(1)}`, 'total');
+  // === CASA MARCA / FORA MARCA ===
+  add(`Casa Marca - SIM`, 68 + golosCasaPrev*12, `Casa com previsão de ${golosCasaPrev} golos`, 'marca');
+  add(`Fora Marca - SIM`, 68 + golosForaPrev*12, `Fora com previsão de ${golosForaPrev} golos`, 'marca');
+  add(`Casa Marca - NÃO`, golosCasaPrev<0.7 ? 70 : 50, `Casa só ${golosCasaPrev}`, 'marca');
+  add(`Fora Marca - NÃO`, golosForaPrev<0.7 ? 70 : 50, `Fora só ${golosForaPrev}`, 'marca');
+  // === CASA TOTAL / FORA TOTAL ===
+  add(`Casa Total Over 0.5`, 70 + golosCasaPrev*10, `Casa ${golosCasaPrev} golos previstos`, 'casaTotal');
+  add(`Casa Total Over 1.5`, golosCasaPrev>1.3 ? 70 + golosCasaPrev*5 : 55, `Casa ${golosCasaPrev} golos`, 'casaTotal');
+  add(`Casa Total Under 1.5`, golosCasaPrev<1.0 ? 70 : 55, `Casa só ${golosCasaPrev}`, 'casaTotal');
+  add(`Fora Total Over 0.5`, 70 + golosForaPrev*10, `Fora ${golosForaPrev} golos previstos`, 'foraTotal');
+  add(`Fora Total Over 1.5`, golosForaPrev>1.3 ? 70 + golosForaPrev*5 : 55, `Fora ${golosForaPrev} golos`, 'foraTotal');
+  add(`Fora Total Under 1.5`, golosForaPrev<1.0 ? 70 : 55, `Fora só ${golosForaPrev}`, 'foraTotal');
+  // === 1ª / 2ª PARTE TOTAL ===
+  let golos1a = totalGolosPrev * 0.45;
   let golos2a = totalGolosPrev * 0.55;
-  add(`1ª Parte Total Over 0.5`, golos1a>0.4 ? 62 + golos1a*15 : 50, `Previsão 1ª parte ~${golos1a.toFixed(1)} golos`, 'parte');
-  add(`1ª Parte Total Over 1.5`, golos1a>1 ? 55 + golos1a*8 : 35, `1ª parte mais fraca`, 'parte');
-  add(`1ª Parte Total Under 1.5`, golos1a<1 ? 68 + (1.5-golos1a)*15 : 50, `1ª parte com poucos golos`, 'parte');
-  add(`2ª Parte Total Over 0.5`, golos2a>0.5 ? 65 + golos2a*12 : 50, `Previsão 2ª parte ~${golos2a.toFixed(1)} golos`, 'parte');
-  add(`2ª Parte Total Over 1.5`, golos2a>1.1 ? 58 + golos2a*8 : 35, `2ª parte mais forte`, 'parte');
-  add(`2ª Parte Total Under 1.5`, golos2a<1.1 ? 68 + (1.5-golos2a)*15 : 50, `2ª parte controlada`, 'parte');
+  add(`1ª Parte Total Over 0.5`, 68 + golos1a*10, `1ª parte ~${golos1a.toFixed(1)} golos`, 'parte');
+  add(`2ª Parte Total Over 0.5`, 72 + golos2a*10, `2ª parte ~${golos2a.toFixed(1)} golos - 2ª parte tem mais golos!`, 'parte');
+  add(`2ª Parte Total Over 1.5`, golos2a>1.1 ? 68 + golos2a*5 : 55, `2ª parte forte`, 'parte');
+  add(`1ª Parte Total Under 1.5`, golos1a<1.1 ? 70 : 55, `1ª parte cautelosa`, 'parte');
+  add(`1ª Parte Casa Total Over 0.5`, 65 + golosCasaPrev*8, `Casa entra forte`, 'parte');
+  add(`2ª Parte Casa Total Over 0.5`, 68 + golosCasaPrev*8, `Casa cresce na 2ª`, 'parte');
+  add(`1ª Parte Fora Total Over 0.5`, 65 + golosForaPrev*8, `Fora entra forte`, 'parte');
+  add(`2ª Parte Fora Total Over 0.5`, 68 + golosForaPrev*8, `Fora cresce na 2ª`, 'parte');
+  add(`Casa Ganha Qualquer Parte`, 65 + pctCasa*0.1, `Casa ${pctCasa}%`, 'parte');
+  add(`Fora Ganha Qualquer Parte`, 65 + pctFora*0.1, `Fora ${pctFora}%`, 'parte');
+  // === VENCEDOR ===
+  add(`Casa Ganha - ${casa}`, pctCasa - 5, `Previsão Casa ${pctCasa}% • ${conselho}`, 'vencedor');
+  add(`Fora Ganha - ${fora}`, pctFora - 5, `Previsão Fora ${pctFora}% • ${conselho}`, 'vencedor');
+  // === HIPÓTESE DUPLA - SÓ SE FOR MESMO FORTE, NÃO EM TODOS OS JOGOS! ===
+  if(pctCasa >= 58) add(`Hipótese Dupla 1X`, pctCasa + pctEmpate*0.3 - 2, `Casa ${pctCasa}% + Empate ${pctEmpate}% - Casa muito forte`, 'dupla');
+  if(pctFora >= 55) add(`Hipótese Dupla X2`, pctFora + pctEmpate*0.3 - 2, `Fora ${pctFora}% + Empate ${pctEmpate}% - Fora muito forte`, 'dupla');
+  if(pctEmpate <= 20) add(`Hipótese Dupla 12`, 76, `Empate muito raro só ${pctEmpate}%`, 'dupla');
+  add(`1ª Parte Hipótese Dupla 1X`, 68 + pctCasa*0.08, `Casa forte 1ª parte`, 'parte');
+  add(`1ª Parte Hipótese Dupla X2`, 68 + pctFora*0.08, `Fora forte 1ª parte`, 'parte');
+  // === HANDICAP - SÓ SE FOR GOLEADA ESPERADA, NÃO EM TODOS OS JOGOS! ===
+  if(pctCasa>68 && golosCasaPrev >= 2.0) add(`Handicap Casa -1.0`, pctCasa - 8, `Casa muito favorita ${pctCasa}% + ${golosCasaPrev} golos previstos = goleada`, 'handicap');
+  if(pctFora>65 && golosForaPrev >= 1.8) add(`Handicap Fora -1.0`, pctFora - 8, `Fora favorita ${pctFora}% + ${golosForaPrev} golos = goleada`, 'handicap');
+  // === CANTOS / REMATES ===
+  add(`Total Escanteios Over 8.5`, 70 + totalGolosPrev*3, `Jogo com ${totalGolosPrev.toFixed(1)} golos = aberto`, 'cantos');
+  add(`Total Escanteios Over 9.5`, 65 + totalGolosPrev*3, `Jogo aberto`, 'cantos');
+  add(`Total Escanteios Under 10.5`, totalGolosPrev<2.2 ? 70 : 58, `Jogo fechado`, 'cantos');
+  add(`Total Remates Over 20.5`, 68 + totalGolosPrev*3, `Previsão ${totalGolosPrev.toFixed(1)} golos`, 'remates');
+  add(`Total Remates Over 22.5`, 62 + totalGolosPrev*3, `Jogo ofensivo`, 'remates');
 
-  // --- 1ª PARTE CASA/FORA TOTAL ---
-  add(`1ª Parte Casa Total Over 0.5`, golosCasaPrev*0.45>0.35 ? 60 + golosCasaPrev*8 : 45, `Casa forte no início`, 'parte');
-  add(`1ª Parte Fora Total Over 0.5`, golosForaPrev*0.45>0.35 ? 60 + golosForaPrev*8 : 45, `Fora forte no início`, 'parte');
-  add(`2ª Parte Casa Total Over 0.5`, golosCasaPrev*0.55>0.4 ? 62 + golosCasaPrev*8 : 45, `Casa cresce na 2ª parte`, 'parte');
-  add(`2ª Parte Fora Total Over 0.5`, golosForaPrev*0.55>0.4 ? 62 + golosForaPrev*8 : 45, `Fora cresce na 2ª parte`, 'parte');
-
-  // --- CASA/FORA GANHA QUALQUER PARTE ---
-  add(`Casa Ganha Qualquer Parte`, pctCasa>40 ? 60 + pctCasa*0.2 : 55, `Casa com ${pctCasa}% de vitória`, 'parte');
-  add(`Fora Ganha Qualquer Parte`, pctFora>35 ? 60 + pctFora*0.2 : 55, `Fora com ${pctFora}% de vitória`, 'parte');
-
-  // --- 1ª PARTE HIPÓTESE DUPLA ---
-  add(`1ª Parte Hipótese Dupla 1X`, pctCasa>35 ? 68 + pctCasa*0.15 : 62, `Casa forte na 1ª parte`, 'parte');
-  add(`1ª Parte Hipótese Dupla X2`, pctFora>30 ? 68 + pctFora*0.15 : 62, `Fora forte na 1ª parte`, 'parte');
-  add(`1ª Parte Hipótese Dupla 12`, 72, `Raro empatar 1ª parte 0-0 e manter`, 'parte');
-
-  // --- HANDICAP ---
-  if(pctCasa>55) add(`Handicap Casa -1.0 - ${casa} ganha por 2+`, pctCasa - 15 + golosCasaPrev*5, `Casa muito favorita ${pctCasa}%`, 'handicap');
-  if(pctFora>50) add(`Handicap Fora -1.0 - ${fora} ganha por 2+`, pctFora - 15 + golosForaPrev*5, `Fora favorita ${pctFora}%`, 'handicap');
-  if(pctCasa>45) add(`Handicap Casa +1.5 - ${casa} não perde por 2+`, 78 + pctCasa*0.1, `Casa protegida`, 'handicap');
-  if(pctFora>40) add(`Handicap Fora +1.5 - ${fora} não perde por 2+`, 78 + pctFora*0.1, `Fora protegida`, 'handicap');
-
-  // --- TOTAL ESCANTEIOS / REMATES (baseado no total de golos previstos) ---
-  add(`Total Escanteios Over 8.5`, 62 + totalGolosPrev*4, `Jogo com previsão de ${totalGolosPrev.toFixed(1)} golos = jogo aberto`, 'cantos');
-  add(`Total Escanteios Over 9.5`, 55 + totalGolosPrev*4, `Jogo aberto`, 'cantos');
-  add(`Total Escanteios Under 10.5`, totalGolosPrev<2.5 ? 68 : 55, `Jogo mais fechado`, 'cantos');
-  add(`Total Remates Over 20.5`, 60 + totalGolosPrev*3, `Previsão ${totalGolosPrev.toFixed(1)} golos = muitos remates`, 'remates');
-  add(`Total Remates Over 22.5`, 55 + totalGolosPrev*3, `Jogo ofensivo`, 'remates');
-
-  // 3. ESCOLHE O TOP 3 COMPATÍVEIS COM A PREVISÃO PRINCIPAL
-  // Se a API diz que Casa ganha, os compatíveis têm de ser da Casa, não do Fora!
   mercados.sort((a,b)=>b.conf-a.conf);
-
-  // Aplica filtro
   if(filtroAtual==='Over') mercados = mercados.filter(m=>m.nome.includes('Over'));
   if(filtroAtual==='BTTS') mercados = mercados.filter(m=>m.nome.includes('Ambas Marcam'));
   if(filtroAtual==='+80%') mercados = mercados.filter(m=>m.conf>=80);
-
-  let top = mercados.slice(0,3);
-  if(top.length===0){ div.innerHTML='<div class="small">Sem mercados compatíveis com este filtro.</div>'; btn.innerText='🎯 ANALISAR'; btn.disabled=false; return; }
-
-  let html = `<div class="previsao"><b>🎯 PREVISÃO OFICIAL API FOOTBALL:</b><br><span class="small">🏆 Vencedor: <b>${vencedor}</b> • Casa ${pctCasa}% / Empate ${pctEmpate}% / Fora ${pctFora}%<br>⚽ Golos Previstos: Casa ${golosCasaPrev} - ${golosForaPrev} Fora (Total ${totalGolosPrev.toFixed(1)})<br>💡 Conselho API: "${conselho}"<br>📊 Under/Over API: ${underOver}</span></div>`;
-  html+=`<div style="margin-top:10px"><b>✅ TOP 3 COMPATÍVEIS COM A PREVISÃO:</b></div>`;
+  // DIVERSIDADE: 1 DE CADA CATEGORIA!
+  let top = [];
+  let usadas = new Set();
+  for(let m of mercados){ if(top.length>=3) break; if(!usadas.has(m.categoria)){ top.push(m); usadas.add(m.categoria); } }
+  for(let m of mercados){ if(top.length>=3) break; if(!top.includes(m)) top.push(m); }
+  if(top.length===0){ div.innerHTML='<div class="small">Sem mercados.</div>'; btn.innerText='🎯 ANALISAR'; btn.disabled=false; return; }
+  let html = `<div class="previsao"><b>🎯 PREVISÃO OFICIAL:</b><br><span class="small">🏆 ${vencedor} • Casa ${pctCasa}% / Empate ${pctEmpate}% / Fora ${pctFora}%<br>⚽ Golos: Casa ${golosCasaPrev} - ${golosForaPrev} Fora (Total ${totalGolosPrev.toFixed(1)})<br>💡 "${conselho}"<br>📊 ${underOver}</span></div>`;
+  html+=`<div style="margin-top:10px"><b>✅ TOP 3 COMPATÍVEIS - CATEGORIAS DIFERENTES:</b></div>`;
+  j._top = top;
   top.forEach((m,i)=>{
-    html+=`<div class="tip"><b>${i+1}º - ${m.nome} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-green" style="padding:10px;margin-top:8px" onclick="usarPalpite('${j.teams.home.name} vs ${j.teams.away.name}','${m.nome}',${m.conf})">✅ USAR ESTE - IR PARA BOLETIM</button></div>`;
+    html+=`<div class="tip"><b>${i+1}º - ${m.nome} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-green" style="padding:10px;margin-top:8px" onclick="usarPalpitePorIndice(${idx}, ${i})">✅ USAR ESTE - IR PARA BOLETIM</button></div>`;
   });
-  html+=`<button class="btn btn-orange" onclick="criarBetBuilder(${idx})">🎯 CRIAR BET BUILDER - USAR OS ${top.length} COMPATÍVEIS</button>`;
-  j._top=top;
+  html+=`<button class="btn btn-orange" onclick="criarBetBuilder(${idx})">🎯 CRIAR BET BUILDER - USAR OS ${top.length}</button>`;
   div.innerHTML=html;
-  btn.innerText='✅ PREVISÃO ANALISADA - TOP '+top.length; btn.disabled=false;
+  btn.innerText='✅ ANALISADO - TOP '+top.length; btn.disabled=false;
 }
-
+function usarPalpitePorIndice(jogoIdx, palpiteIdx){
+  let j = todosJogos[jogoIdx];
+  let m = j._top[palpiteIdx];
+  if(!m) return;
+  let nomeJogo = j.teams.home.name + ' vs ' + j.teams.away.name;
+  boletim.push({jogo: nomeJogo, mercado: m.nome, conf: m.conf});
+  localStorage.setItem('sb_boletim', JSON.stringify(boletim));
+  atualizarBoletim(); mostrar('boletim');
+  alert('✅ Adicionado!\n'+nomeJogo+'\n'+m.nome+' - '+m.conf+'%');
+}
 function usarPalpite(jogo, mercado, conf){
   boletim.push({jogo, mercado, conf});
   localStorage.setItem('sb_boletim', JSON.stringify(boletim));
   atualizarBoletim(); mostrar('boletim');
-  alert('✅ Adicionado!\n'+jogo+'\n'+mercado+' - '+conf+'%');
 }
 function criarBetBuilder(idx){
   let j=todosJogos[idx];
@@ -270,7 +261,7 @@ function criarBetBuilder(idx){
   alert('🎯 Bet Builder criado com os '+j._top.length+' compatíveis!');
 }
 function atualizarBoletim(){
-  document.getElementById('countBoletim').innerText=boletim.length;
+  let c1=document.getElementById('countBoletim'); if(c1) c1.innerText=boletim.length;
   document.getElementById('count2').innerText=boletim.length;
   let html='';
   boletim.forEach((b,i)=>{ html+=`<div class="tip"><b>${b.jogo}</b><br>✅ ${b.mercado} - ${b.conf}% <span onclick="remover(${i})" style="float:right;cursor:pointer">❌</span></div>`; });
@@ -286,7 +277,7 @@ function mostrar(qual){
 }
 function enviarWhatsApp(){
   if(boletim.length===0){ alert('Boletim vazio!'); return; }
-  let texto='🔥 *SMARTBET IA V3 - FICHA SEGURA* 🔥\n\n';
+  let texto='🔥 *SMARTBET IA V3.2 - FICHA SEGURA* 🔥\n\n';
   boletim.forEach(b=>{ texto+=`🏟️ ${b.jogo}\n✅ ${b.mercado} - ${b.conf}%\n\n`; });
   let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   texto+=`🎯 *Confiança Média: ${media}%*\n💰 *Boa sorte! - SMARTBET IA*`;
