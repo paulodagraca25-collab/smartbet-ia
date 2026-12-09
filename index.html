@@ -189,6 +189,26 @@ function motorInteligente(j){
     mercados.push({nome, conf: Math.round(conf), motivo, categoria});
   }
 
+  // ========== VITÓRIA DIRETA ==========
+  add(`Vitória Direta - Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 4, 0, `Vitória direta da casa! ${perfil.nome} - Casa em casa é mais forte!`);
+  add(`Vitória Direta - Empate`, 'vencedor', -Math.abs(perfil.casa) + 2, 0, `Jogo equilibrado, pode empatar!`);
+  add(`Vitória Direta - Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts + 2, 0, `Vitória direta da fora! Fora pode surpreender!`);
+  add(`Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 2, 0, `Casa em casa é mais forte! ${perfil.nome}`);
+  add(`Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts, 0, `Fora pode surpreender!`);
+
+  // ========== HIPÓTESE DUPLA COMPLETA ==========
+  add(`Hipótese Dupla - Casa Ganha ou Empata (1X)`, 'dupla', perfil.casa + 6, 0, `Casa Ganha ou Empata - Casa forte em casa, não perde!`);
+  add(`Hipótese Dupla - Qualquer Equipa Ganha (12) - Sem Empate`, 'dupla', 8, 0, `Qualquer equipa ganha! Raro empatar neste jogo!`);
+  add(`Hipótese Dupla - Fora Ganha ou Empata (X2)`, 'dupla', -perfil.casa + perfil.btts + 4, 0, `Fora Ganha ou Empata - Fora não perde!`);
+  add(`Hipótese Dupla 1X`, 'dupla', perfil.casa + 3, 0, `Casa ou Empate - Casa forte em casa!`);
+  add(`Hipótese Dupla X2`, 'dupla', -perfil.casa + perfil.btts + 2, 0, `Empate ou Fora!`);
+  add(`Hipótese Dupla 12`, 'dupla', 6, 0, `Raro empatar!`);
+  add(`1ª Parte Hipótese Dupla 1X`, 'parte', perfil.casa + 5, 0, `1ª parte: Casa ou Empate!`);
+  add(`1ª Parte Hipótese Dupla X2`, 'parte', -perfil.casa + 5, 0, `1ª parte: Empate ou Fora!`);
+  add(`1ª Parte Hipótese Dupla 12`, 'dupla', 5, 0, `1ª parte raro empatar!`);
+  add(`1ª Parte Casa Ganha ou Empata`, 'parte', perfil.casa + 6, 0, `Casa segura na 1ª parte em casa!`);
+  add(`1ª Parte Fora Ganha ou Empata`, 'parte', -perfil.casa + 6, 0, `Fora segura na 1ª parte!`);
+
   // ========== AMBAS MARCAM ==========
   add(`Ambas Marcam - SIM`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, 0, `${perfil.nome} - As duas equipas marcam muito hoje!`);
   add(`Ambas Marcam - NÃO`, 'btts', -perfil.btts + (perfil.golos<0?8:0), 0, `Jogo fechado, uma equipa pode não marcar`);
@@ -220,7 +240,7 @@ function motorInteligente(j){
   add(`Fora Total Over 1.5`, 'foraTotal', perfil.btts + perfil.golos - 4, 0, `Fora com ataque!`);
   add(`Fora Total Under 1.5`, 'foraTotal', -perfil.btts + 8, 0, `Fora pode marcar pouco`);
 
-  // ========== 1ª PARTE E 2ª PARTE TOTAIS ==========
+  // ========== 1ª PARTE E 2ª PARTE ==========
   add(`1ª Parte Total Over 0.5`, 'parte', bonusHora.parte1 + 4, 0, `1ª parte com golo cedo!`);
   add(`1ª Parte Total Over 1.5`, 'parte', bonusHora.parte1 + perfil.golos - 2, 0, `1ª parte com 2 golos!`);
   add(`1ª Parte Total Under 1.5`, 'parte', -bonusHora.parte1 + 6, 0, `1ª parte cautelosa`);
@@ -232,34 +252,36 @@ function motorInteligente(j){
   add(`2ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte2, 0, `Casa cresce na 2ª parte!`);
   add(`1ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte1 - 2, 0, `Fora entra forte!`);
   add(`2ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte2, 0, `Fora cresce na 2ª parte!`);
-
-  // ========== VENCEDOR / DUPLA / GANHA PARTE ==========
-  add(`Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 2, 0, `Casa em casa é mais forte! ${perfil.nome}`);
-  add(`Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts, 0, `Fora pode surpreender!`);
   add(`Casa Ganha Qualquer Parte`, 'parte', perfil.casa + 4, 0, `Casa ganha uma das partes!`);
   add(`Fora Ganha Qualquer Parte`, 'parte', -perfil.casa + perfil.btts + 2, 0, `Fora ganha uma das partes!`);
-  add(`1ª Parte Casa Ganha ou Empata`, 'parte', perfil.casa + 6, 0, `Casa segura na 1ª parte em casa!`);
-  add(`1ª Parte Fora Ganha ou Empata`, 'parte', -perfil.casa + 6, 0, `Fora segura na 1ª parte!`);
-  add(`Hipótese Dupla 1X`, 'dupla', perfil.casa + 3, 0, `Casa ou Empate - Casa forte em casa!`);
-  add(`Hipótese Dupla X2`, 'dupla', -perfil.casa + perfil.btts + 2, 0, `Empate ou Fora!`);
-  add(`Hipótese Dupla 12`, 'dupla', 6, 0, `Raro empatar!`);
-  add(`1ª Parte Hipótese Dupla 1X`, 'parte', perfil.casa + 5, 0, `1ª parte: Casa ou Empate!`);
-  add(`1ª Parte Hipótese Dupla X2`, 'parte', -perfil.casa + 5, 0, `1ª parte: Empate ou Fora!`);
-  add(`1ª Parte Hipótese Dupla 12`, 'dupla', 5, 0, `1ª parte raro empatar!`);
 
-  // ========== HANDICAP COMPLETO - 1, 1.5, 2 E 3! ==========
+  // ========== HANDICAP INTELIGENTE - REGRA DO MORMÃO! ==========
+  // Jogo fácil = favorita vs última - goleada!
+  // Jogo difícil = favorita fora ou casa em dificuldade!
+  let jogoFacil = hash(999) < 0.35;
+  let favoritaFora = hash(888) < 0.45;
+  let favoritaCasa = !favoritaFora;
+  let jogoDificilParaCasa = hash(777) < 0.40;
+  let bonusHandicap = { casaMenos2: 0, foraMenos1: 0, casaMais2: 0, foraMais2: 0, casaMais3: 0, foraMais3: 0 };
+  if(jogoFacil){
+    if(favoritaCasa){ bonusHandicap.casaMenos2 = 16; }
+    else { bonusHandicap.foraMenos1 = 16; }
+  } else {
+    if(favoritaFora){ bonusHandicap.foraMais2 = 16; bonusHandicap.foraMais3 = 18; }
+    if(jogoDificilParaCasa){ bonusHandicap.casaMais2 = 16; bonusHandicap.casaMais3 = 18; }
+  }
+  add(`Handicap Casa -2.0 - Favorita em Casa Goleia`, 'handicap', perfil.casa + perfil.golos + bonusHandicap.casaMenos2, 0, jogoFacil && favoritaCasa ? `⭐ JOGO FÁCIL! Favorita em casa vs última - Vai golear! Handicap -2.0!` : `Casa pode golear por 3!`);
+  add(`Handicap Fora -1.0 - Favorita Fora Goleia`, 'handicap', -perfil.casa + perfil.golos + bonusHandicap.foraMenos1, 0, jogoFacil && favoritaFora ? `⭐ JOGO FÁCIL! Favorita fora vs última - Vai golear fora! Handicap -1.0!` : `Fora pode golear!`);
   add(`Handicap Casa -1.0`, 'handicap', perfil.casa + perfil.golos + 2, 0, `Casa pode golear em casa!`);
-  add(`Handicap Fora -1.0`, 'handicap', -perfil.casa + perfil.golos + 4, 0, `Fora pode golear!`);
+  add(`Handicap Fora -2.0`, 'handicap', -perfil.casa + perfil.golos + 2, 0, `Fora pode golear por 3!`);
   add(`Handicap Casa +1.5`, 'handicap', perfil.casa + 8, 0, `Casa não perde por 2!`);
   add(`Handicap Fora +1.5`, 'handicap', -perfil.casa + 8, 0, `Fora não perde por 2!`);
-  add(`Handicap Casa -2.0`, 'handicap', perfil.casa + perfil.golos - 2, 0, `Casa pode golear por 3!`);
-  add(`Handicap Fora -2.0`, 'handicap', -perfil.casa + perfil.golos, 0, `Fora pode golear por 3!`);
-  add(`Handicap Casa +2.0`, 'handicap', perfil.casa + 10, 0, `Casa não perde por 3!`);
-  add(`Handicap Fora +2.0`, 'handicap', -perfil.casa + 10, 0, `Fora não perde por 3!`);
+  add(`Handicap Casa +2.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais2, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL PARA CASA! Casa segura com +2.0!` : `Casa não perde por 3!`);
+  add(`Handicap Fora +2.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais2, 0, favoritaFora ? `⭐ FAVORITA FORA! Jogo difícil fora - Fora segura com +2.0!` : `Fora não perde por 3!`);
+  add(`Handicap Casa +3.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais3, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL! Casa segura com +3.0 - Não perde por 4!` : `Casa não perde por 4!`);
+  add(`Handicap Fora +3.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais3, 0, favoritaFora ? `⭐ FAVORITA FORA! Jogo difícil fora - Fora segura com +3.0!` : `Fora não perde por 4!`);
   add(`Handicap Casa -3.0`, 'handicap', perfil.casa + perfil.golos - 6, 0, `Casa pode golear por 4! Jogo muito fácil!`);
   add(`Handicap Fora -3.0`, 'handicap', -perfil.casa + perfil.golos - 4, 0, `Fora pode golear por 4! Jogo muito fácil!`);
-  add(`Handicap Casa +3.0`, 'handicap', perfil.casa + 12, 0, `Casa não perde por 4! Jogo seguro!`);
-  add(`Handicap Fora +3.0`, 'handicap', -perfil.casa + 12, 0, `Fora não perde por 4! Jogo seguro!`);
 
   // ========== CANTOS / REMATES ==========
   add(`Total Escanteios Over 8.5`, 'cantos', perfil.cantos + perfil.fisico - 2, 0, `${perfil.nome} - Jogo com ritmo = muitos cantos!`);
@@ -272,7 +294,7 @@ function motorInteligente(j){
 }
 
 // ============================================================
-// 🧠 ANALISAR - O MOTOR ANALISA TODOS OS MERCADOS UM POR UM!
+// 🧠 ANALISAR - O MOTOR ANALISA TODOS OS MERCADOS UM POR UM! (IGUAL COMO ESTAVA!)
 // ============================================================
 async function analisarMotor(idx, btn){
   let j = todosJogos[idx];
@@ -283,7 +305,6 @@ async function analisarMotor(idx, btn){
   let mercados = resultado.mercados;
   let perfil = resultado.perfil;
 
-  // MOSTRA O PROGRESSO - ANALISANDO TODOS OS MERCADOS!
   for(let i=0; i<mercados.length; i++){
     let m = mercados[i];
     div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br>
