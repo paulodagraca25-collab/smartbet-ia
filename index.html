@@ -50,7 +50,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <div class="tabs">
 <div class="tab active" id="tabJogos" onclick="mostrar('jogos')">🎮 JOGOS</div>
 <div class="tab" id="tabBoletim" onclick="mostrar('boletim')">🧾 BOLETIM (<span id="count2">0</span>)</div>
-<div class="tab" id="tabHistorico" onclick="mostrar('historico')">[STRIPPED 3 bytes] history HISTÓRICO</div>
+<div class="tab" id="tabHistorico" onclick="mostrar('historico')">📜 HISTÓRICO</div>
 </div>
 
 <div id="loading" class="loading">⏳ A ANALISAR...</div>
@@ -70,7 +70,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 
 <div id="areaHistorico" style="display:none">
 <div class="card">
-<h3>[STRIPPED 3 bytes] history HISTÓRICO DE FICHAS</h3>
+<h3>📜 HISTÓRICO DE FICHAS</h3>
 <div id="statsHistorico" class="small"></div>
 <div id="listaHistorico"></div>
 <button class="btn" style="background:#333;color:#fff" onclick="limparHistorico()">🗑️ LIMPAR HISTÓRICO</button>
@@ -116,7 +116,7 @@ async function apiFetchJogos(url){
       let totalPages = 1;
       if(j0.paging){ totalPages = j0.paging.total || j0.paging.total_pages || 1; }
       let page = 2;
-      while(page <= totalPages && page <= 4){
+      while(page <= totalPages){
         let urlPagina = url + '&page=' + page;
         let r = await fetch(urlPagina,{headers:{'x-apisports-key':k}});
         let j = await r.json();
@@ -369,7 +369,6 @@ function salvarFichaHistorico(){
   let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   let agora = new Date();
   let data = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-  // Numeração: próxima ficha = total + 1, nunca repete mesmo que apagues
   let proximoNumero = 1;
   if(historico.length>0){ proximoNumero = Math.max(...historico.map(h=>h.numero||0)) + 1; }
   let novaFicha = { id: Date.now(), numero: proximoNumero, data: data, palpites: [...boletim], media: media, status: 'pendente' };
@@ -443,7 +442,6 @@ function enviarCanal(){
     window.open('https://whatsapp.com/channel/0029VbF0FOYBqbrBzySBDQ3K','_blank');
   });
 }
-// ========== IMAGEM CORRIGIDA - IPHONE - CRESCE SOZINHA ==========
 async function gerarImagemFicha(){
   if(boletim.length===0){ alert('Boletim vazio!'); return; }
   alert('A gerar imagem... aguarda 2 segundos!');
@@ -493,7 +491,6 @@ async function gerarImagemFicha(){
   }catch(e){}
   alert('✅ Imagem criada! Desce, ela está aqui em baixo no Boletim!');
 }
-// ========== PARTILHAR FICHA DO HISTÓRICO COM A COR DO RESULTADO ==========
 async function partilharFichaHistorico(id){
   let f = historico.find(x=>x.id===id);
   if(!f){ alert('Ficha não encontrada!'); return; }
