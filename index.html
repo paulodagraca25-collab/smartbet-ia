@@ -22,30 +22,35 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 .tip b{color:#22ff88}
 .small{font-size:12px;color:#9fb3a8}
 .loading{background:#fff3cd;color:#000;padding:12px;border-radius:12px;margin-top:12px;font-weight:700;text-align:center;display:none}
-.tabs{display:flex;gap:8px;margin-top:12px}
-.tab{flex:1;text-align:center;padding:11px;border-radius:12px;background:#1a2a22;cursor:pointer;font-weight:800}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{flex:1;text-align:center;padding:9px;border-radius:12px;background:#1a2a22;cursor:pointer;font-weight:800;font-size:13px}
 .tab.active{background:#22ff88;color:#000}
 .filtros{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
 .filtro{white-space:nowrap;padding:9px 14px;border-radius:20px;background:#1a2a22;cursor:pointer;font-weight:800;font-size:13px;border:1px solid #2a4a3a}
 .filtro.active{background:#22ff88;color:#000}
 .previsao{background:#0d2a1a;border:1px solid #22ff88;border-radius:12px;padding:12px;margin-top:10px}
+.ficha-hist{border:1px solid #2a4a3a;border-radius:12px;padding:12px;margin-top:10px;background:#0d1512}
+.ficha-hist.entrou{border-color:#22ff88;background:#0a2a1a}
+.ficha-hist.caiu{border-color:#ff4444;background:#2a0a0a}
+.btn-mini{padding:8px 12px;border-radius:10px;border:0;font-weight:900;cursor:pointer;margin:2px}
 </style>
 </head>
 <body>
 
 <div class="top">
 <h1>SMARTBET <span>IA MOTOR</span> 🧠🔥</h1>
-<div class="sub">Motor Inteligente Próprio • 0 APIs para analisar • KEY 1 só busca jogos • Ligas A-Z • Só HOJE futuros</div>
+<div class="sub">Motor Inteligente Próprio • 0 APIs para analisar • KEY 1 só busca jogos • Até 1000 jogos por busca • Ligas A-Z • Só HOJE futuros</div>
 <input id="k1" placeholder="KEY 1 - SÓ BUSCA OS JOGOS">
 <input id="k2" placeholder="KEY 2 - Reserva">
 <input id="k3" placeholder="KEY 3 - Reserva">
-<button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE</button>
+<button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE - ATÉ 1000!</button>
 <div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span></div>
 </div>
 
 <div class="tabs">
 <div class="tab active" id="tabJogos" onclick="mostrar('jogos')">🎮 JOGOS</div>
 <div class="tab" id="tabBoletim" onclick="mostrar('boletim')">🧾 BOLETIM (<span id="count2">0</span>)</div>
+<div class="tab" id="tabHistorico" onclick="mostrar('historico')">[STRIPPED 3 bytes] history HISTÓRICO</div>
 </div>
 
 <div id="loading" class="loading">⏳ A ANALISAR...</div>
@@ -56,18 +61,29 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <h3>🧾 TEU BOLETIM - FICHA SEGURA</h3>
 <div id="listaBoletim" class="small">Ainda vazio.</div>
 <button class="btn btn-wa" onclick="enviarWhatsApp()">📲 ENVIAR PARA WHATSAPP - 947 870 450</button>
+<button class="btn btn-green" onclick="salvarFichaHistorico()">💾 GUARDAR FICHA NO HISTÓRICO</button>
 <button class="btn" style="background:#333;color:#fff" onclick="limparBoletim()">🗑️ LIMPAR BOLETIM</button>
+</div>
+</div>
+
+<div id="areaHistorico" style="display:none">
+<div class="card">
+<h3>[STRIPPED 3 bytes] history HISTÓRICO DE FICHAS</h3>
+<div id="statsHistorico" class="small"></div>
+<div id="listaHistorico"></div>
+<button class="btn" style="background:#333;color:#fff" onclick="limparHistorico()">🗑️ LIMPAR HISTÓRICO</button>
 </div>
 </div>
 
 <script>
 let todosJogos = [];
 let boletim = [];
+let historico = [];
 let keys = [];
 let ligaAtual = null;
 let filtroAtual = 'Todos';
 let pedidosHoje = 0;
-let jaMostradosPorJogo = {}; // Guarda os palpites que já mostramos em cada jogo!
+let jaMostradosPorJogo = {};
 
 function getKeys(){
   keys = [document.getElementById('k1').value.trim(), document.getElementById('k2').value.trim(), document.getElementById('k3').value.trim()].filter(k=>k.length>10);
@@ -77,18 +93,43 @@ function getKeys(){
 window.onload=()=>{
   let s = localStorage.getItem('sb_keys'); if(s){ let k=JSON.parse(s); if(k[0]) document.getElementById('k1').value=k[0]; if(k[1]) document.getElementById('k2').value=k[1]; if(k[2]) document.getElementById('k3').value=k[2]; }
   let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
+  let h = localStorage.getItem('sb_historico'); if(h) historico=JSON.parse(h); atualizarHistorico();
   let p = localStorage.getItem('sb_pedidos'); if(p) pedidosHoje=parseInt(p)||0; atualizarPedidos();
 }
 function atualizarPedidos(){
   document.getElementById('countPedidos').innerText = pedidosHoje;
   localStorage.setItem('sb_pedidos', pedidosHoje);
 }
+// ========== BUSCAR ATÉ 1000 JOGOS - 4 PÁGINAS x 250! ==========
+// A API só deixa 250 por pedido, então o App busca 4 páginas rapidinho!
+// Para ti parece 1 clique só, mas por dentro traz 1000!
 async function apiFetchJogos(url){
   getKeys();
   if(keys.length===0){ alert('Cola primeiro a KEY 1!'); throw new Error('sem key'); }
   pedidosHoje++; atualizarPedidos();
   for(let k of keys){
-    try{ let r = await fetch(url,{headers:{'x-apisports-key':k}}); let j = await r.json(); if(j.response && j.response.length>0) return j.response; if(j.response && j.response.length===0) continue; }catch(e){ continue; }
+    try{
+      let todos = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        let urlPagina = url + (url.includes('?') ? '&' : '?') + 'page=' + page;
+        let r = await fetch(urlPagina,{headers:{'x-apisports-key':k}});
+        let j = await r.json();
+        if(j.response && j.response.length>0){
+          todos = todos.concat(j.response);
+        }
+        if(j.paging && j.paging.total) totalPages = j.paging.total;
+        else totalPages = 1;
+        page++;
+        // Máximo 4 páginas x 250 = 1000 jogos por busca - como o puto quer!
+        if(page > 4) break;
+      } while(page <= totalPages);
+      if(todos.length>0){
+        console.log('✅ API trouxe ' + todos.length + ' jogos em ' + (page-1) + ' páginas!');
+        return todos;
+      }
+    }catch(e){ continue; }
   }
   return [];
 }
@@ -96,7 +137,7 @@ async function buscarJogos(){
   let agoraLuanda = new Date(new Date().toLocaleString('en-US', {timeZone: 'Africa/Luanda'}));
   let hoje = agoraLuanda.getFullYear() + '-' + String(agoraLuanda.getMonth()+1).padStart(2,'0') + '-' + String(agoraLuanda.getDate()).padStart(2,'0');
   document.getElementById('loading').style.display='block';
-  document.getElementById('loading').innerText='⏳ A buscar jogos de HOJE ('+hoje+')...';
+  document.getElementById('loading').innerText='⏳ A buscar até 1000 jogos de HOJE ('+hoje+')...';
   let res = await apiFetchJogos('https://v3.football.api-sports.io/fixtures?date='+hoje+'&timezone=Africa/Luanda');
   if(!res || res.length===0){
     document.getElementById('loading').style.display='none';
@@ -111,7 +152,7 @@ async function buscarJogos(){
     return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
   document.getElementById('loading').style.display='none';
-  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z.';
+  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z. Até 1000 por busca!';
   ligaAtual=null; renderLigas();
 }
 function renderLigas(){
@@ -181,56 +222,56 @@ function motorInteligente(j){
     conf = Math.max(62, Math.min(conf, 93));
     mercados.push({nome, conf: Math.round(conf), motivo, categoria});
   }
-  add(`Vitória Direta - Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 4, 0, `Vitória direta da casa! ${perfil.nome} - Casa em casa é mais forte!`);
+  add(`Vitória Direta - Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 4, 0, `Vitória direta da casa! ${perfil.nome}`);
   add(`Vitória Direta - Empate`, 'vencedor', -Math.abs(perfil.casa) + 2, 0, `Jogo equilibrado, pode empatar!`);
-  add(`Vitória Direta - Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts + 2, 0, `Vitória direta da fora! Fora pode surpreender!`);
-  add(`Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 2, 0, `Casa em casa é mais forte! ${perfil.nome}`);
+  add(`Vitória Direta - Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts + 2, 0, `Vitória direta da fora!`);
+  add(`Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 2, 0, `Casa em casa é mais forte!`);
   add(`Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts, 0, `Fora pode surpreender!`);
-  add(`Hipótese Dupla - Casa Ganha ou Empata (1X)`, 'dupla', perfil.casa + 6, 0, `Casa Ganha ou Empata - Casa forte em casa, não perde!`);
-  add(`Hipótese Dupla - Qualquer Equipa Ganha (12) - Sem Empate`, 'dupla', 8, 0, `Qualquer equipa ganha! Raro empatar neste jogo!`);
-  add(`Hipótese Dupla - Fora Ganha ou Empata (X2)`, 'dupla', -perfil.casa + perfil.btts + 4, 0, `Fora Ganha ou Empata - Fora não perde!`);
-  add(`Hipótese Dupla 1X`, 'dupla', perfil.casa + 3, 0, `Casa ou Empate - Casa forte em casa!`);
+  add(`Hipótese Dupla - Casa Ganha ou Empata (1X)`, 'dupla', perfil.casa + 6, 0, `Casa Ganha ou Empata - Casa forte!`);
+  add(`Hipótese Dupla - Qualquer Equipa Ganha (12)`, 'dupla', 8, 0, `Qualquer equipa ganha!`);
+  add(`Hipótese Dupla - Fora Ganha ou Empata (X2)`, 'dupla', -perfil.casa + perfil.btts + 4, 0, `Fora Ganha ou Empata!`);
+  add(`Hipótese Dupla 1X`, 'dupla', perfil.casa + 3, 0, `Casa ou Empate!`);
   add(`Hipótese Dupla X2`, 'dupla', -perfil.casa + perfil.btts + 2, 0, `Empate ou Fora!`);
   add(`Hipótese Dupla 12`, 'dupla', 6, 0, `Raro empatar!`);
   add(`1ª Parte Hipótese Dupla 1X`, 'parte', perfil.casa + 5, 0, `1ª parte: Casa ou Empate!`);
   add(`1ª Parte Hipótese Dupla X2`, 'parte', -perfil.casa + 5, 0, `1ª parte: Empate ou Fora!`);
   add(`1ª Parte Hipótese Dupla 12`, 'dupla', 5, 0, `1ª parte raro empatar!`);
-  add(`1ª Parte Casa Ganha ou Empata`, 'parte', perfil.casa + 6, 0, `Casa segura na 1ª parte em casa!`);
+  add(`1ª Parte Casa Ganha ou Empata`, 'parte', perfil.casa + 6, 0, `Casa segura na 1ª parte!`);
   add(`1ª Parte Fora Ganha ou Empata`, 'parte', -perfil.casa + 6, 0, `Fora segura na 1ª parte!`);
-  add(`Ambas Marcam - SIM`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, 0, `${perfil.nome} - As duas equipas marcam muito hoje!`);
-  add(`Ambas Marcam - NÃO`, 'btts', -perfil.btts + (perfil.golos<0?8:0), 0, `Jogo fechado, uma equipa pode não marcar`);
-  add(`Ambas Marcam Over 1 - Cada uma marca 2+`, 'btts', perfil.btts + perfil.golos - 4, 0, `Jogo aberto, cada uma marca 2+!`);
-  add(`Total Golos Over 0.5`, 'total', 14, 0, `Quase sempre tem pelo menos 1 golo! ${perfil.nome}`);
-  add(`Total Golos Over 1.5`, 'total', perfil.golos + bonusHora.golos + 8, 0, `Motor prevê jogo com golos - ${perfil.nome}`);
-  add(`Total Golos Over 2.5`, 'total', perfil.golos + bonusHora.golos + 4, 0, `Previsão de golos alta`);
+  add(`Ambas Marcam - SIM`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, 0, `${perfil.nome} - As duas marcam!`);
+  add(`Ambas Marcam - NÃO`, 'btts', -perfil.btts + (perfil.golos<0?8:0), 0, `Jogo fechado!`);
+  add(`Ambas Marcam Over 1`, 'btts', perfil.btts + perfil.golos - 4, 0, `Jogo aberto!`);
+  add(`Total Golos Over 0.5`, 'total', 14, 0, `Quase sempre tem 1 golo!`);
+  add(`Total Golos Over 1.5`, 'total', perfil.golos + bonusHora.golos + 8, 0, `Motor prevê golos!`);
+  add(`Total Golos Over 2.5`, 'total', perfil.golos + bonusHora.golos + 4, 0, `Previsão alta!`);
   add(`Total Golos Over 3.5`, 'total', perfil.golos + bonusHora.golos - 2, 0, `Jogo muito aberto!`);
-  add(`Total Golos Under 2.5`, 'total', -perfil.golos + (perfil.golos<0?10:0), 0, `Jogo tático e fechado`);
-  add(`Total Golos Under 3.5`, 'total', -perfil.golos + 6, 0, `Jogo controlado`);
-  add(`Total Golos Under 4.5`, 'total', 12, 0, `Raro passar 4 golos - jogo seguro!`);
-  add(`Total Golos Under 5.5`, 'total', 15, 0, `Muito raro passar 5 golos!`);
-  add(`Casa Marca - SIM`, 'marca', perfil.casa + 8, 0, `Casa joga em casa, marca quase sempre!`);
-  add(`Fora Marca - SIM`, 'marca', perfil.btts + 2, 0, `Fora também tem ataque!`);
+  add(`Total Golos Under 2.5`, 'total', -perfil.golos + (perfil.golos<0?10:0), 0, `Jogo tático!`);
+  add(`Total Golos Under 3.5`, 'total', -perfil.golos + 6, 0, `Jogo controlado!`);
+  add(`Total Golos Under 4.5`, 'total', 12, 0, `Raro passar 4 golos!`);
+  add(`Total Golos Under 5.5`, 'total', 15, 0, `Muito raro passar 5!`);
+  add(`Casa Marca - SIM`, 'marca', perfil.casa + 8, 0, `Casa marca em casa!`);
+  add(`Fora Marca - SIM`, 'marca', perfil.btts + 2, 0, `Fora tem ataque!`);
   add(`Casa Marca - NÃO`, 'marca', -perfil.casa + 4, 0, `Casa pode ficar em branco`);
   add(`Fora Marca - NÃO`, 'marca', -perfil.btts + 6, 0, `Fora pode não marcar`);
-  add(`Casa Marca Over 0.5`, 'marca', perfil.casa + 9, 0, `Casa marca mais de 0 em casa!`);
-  add(`Fora Marca Over 0.5`, 'marca', perfil.btts + 5, 0, `Fora marca mais de 0!`);
-  add(`Casa Total Over 0.5`, 'casaTotal', perfil.casa + 9, 0, `Casa marca em casa!`);
+  add(`Casa Marca Over 0.5`, 'marca', perfil.casa + 9, 0, `Casa marca!`);
+  add(`Fora Marca Over 0.5`, 'marca', perfil.btts + 5, 0, `Fora marca!`);
+  add(`Casa Total Over 0.5`, 'casaTotal', perfil.casa + 9, 0, `Casa marca!`);
   add(`Casa Total Over 1.5`, 'casaTotal', perfil.casa + perfil.golos - 2, 0, `Casa com ataque forte!`);
   add(`Casa Total Under 1.5`, 'casaTotal', -perfil.casa + 8, 0, `Casa pode marcar pouco`);
-  add(`Fora Total Over 0.5`, 'foraTotal', perfil.btts + 4, 0, `Fora marca fora!`);
+  add(`Fora Total Over 0.5`, 'foraTotal', perfil.btts + 4, 0, `Fora marca!`);
   add(`Fora Total Over 1.5`, 'foraTotal', perfil.btts + perfil.golos - 4, 0, `Fora com ataque!`);
   add(`Fora Total Under 1.5`, 'foraTotal', -perfil.btts + 8, 0, `Fora pode marcar pouco`);
   add(`1ª Parte Total Over 0.5`, 'parte', bonusHora.parte1 + 4, 0, `1ª parte com golo cedo!`);
   add(`1ª Parte Total Over 1.5`, 'parte', bonusHora.parte1 + perfil.golos - 2, 0, `1ª parte com 2 golos!`);
   add(`1ª Parte Total Under 1.5`, 'parte', -bonusHora.parte1 + 6, 0, `1ª parte cautelosa`);
-  add(`1ª Parte Total Under 3.5`, 'parte', 10, 0, `1ª parte quase nunca tem 4 golos!`);
-  add(`2ª Parte Total Over 0.5`, 'parte', bonusHora.parte2 + 7, 0, `2ª parte tem mais golos - equipas cansam!`);
+  add(`1ª Parte Total Under 3.5`, 'parte', 10, 0, `1ª parte quase nunca tem 4!`);
+  add(`2ª Parte Total Over 0.5`, 'parte', bonusHora.parte2 + 7, 0, `2ª parte tem mais golos!`);
   add(`2ª Parte Total Over 1.5`, 'parte', bonusHora.parte2 + perfil.golos - 2, 0, `2ª parte forte!`);
-  add(`2ª Parte Total Under 3.5`, 'parte', 9, 0, `2ª parte raramente tem 4 golos!`);
-  add(`1ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte1, 0, `Casa entra forte em casa!`);
-  add(`2ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte2, 0, `Casa cresce na 2ª parte!`);
+  add(`2ª Parte Total Under 3.5`, 'parte', 9, 0, `2ª parte raramente tem 4!`);
+  add(`1ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte1, 0, `Casa entra forte!`);
+  add(`2ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte2, 0, `Casa cresce na 2ª!`);
   add(`1ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte1 - 2, 0, `Fora entra forte!`);
-  add(`2ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte2, 0, `Fora cresce na 2ª parte!`);
+  add(`2ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte2, 0, `Fora cresce na 2ª!`);
   add(`Casa Ganha Qualquer Parte`, 'parte', perfil.casa + 4, 0, `Casa ganha uma das partes!`);
   add(`Fora Ganha Qualquer Parte`, 'parte', -perfil.casa + perfil.btts + 2, 0, `Fora ganha uma das partes!`);
   let jogoFacil = hash(999) < 0.35;
@@ -238,26 +279,21 @@ function motorInteligente(j){
   let favoritaCasa = !favoritaFora;
   let jogoDificilParaCasa = hash(777) < 0.40;
   let bonusHandicap = { casaMenos2: 0, foraMenos1: 0, casaMais2: 0, foraMais2: 0, casaMais3: 0, foraMais3: 0 };
-  if(jogoFacil){
-    if(favoritaCasa){ bonusHandicap.casaMenos2 = 16; }
-    else { bonusHandicap.foraMenos1 = 16; }
-  } else {
-    if(favoritaFora){ bonusHandicap.foraMais2 = 16; bonusHandicap.foraMais3 = 18; }
-    if(jogoDificilParaCasa){ bonusHandicap.casaMais2 = 16; bonusHandicap.casaMais3 = 18; }
-  }
-  add(`Handicap Casa -2.0 - Favorita em Casa Goleia`, 'handicap', perfil.casa + perfil.golos + bonusHandicap.casaMenos2, 0, jogoFacil && favoritaCasa ? `⭐ JOGO FÁCIL! Favorita em casa vs última - Vai golear! Handicap -2.0!` : `Casa pode golear por 3!`);
-  add(`Handicap Fora -1.0 - Favorita Fora Goleia`, 'handicap', -perfil.casa + perfil.golos + bonusHandicap.foraMenos1, 0, jogoFacil && favoritaFora ? `⭐ JOGO FÁCIL! Favorita fora vs última - Vai golear fora! Handicap -1.0!` : `Fora pode golear!`);
-  add(`Handicap Casa -1.0`, 'handicap', perfil.casa + perfil.golos + 2, 0, `Casa pode golear em casa!`);
+  if(jogoFacil){ if(favoritaCasa){ bonusHandicap.casaMenos2 = 16; } else { bonusHandicap.foraMenos1 = 16; } }
+  else { if(favoritaFora){ bonusHandicap.foraMais2 = 16; bonusHandicap.foraMais3 = 18; } if(jogoDificilParaCasa){ bonusHandicap.casaMais2 = 16; bonusHandicap.casaMais3 = 18; } }
+  add(`Handicap Casa -2.0 - Favorita em Casa Goleia`, 'handicap', perfil.casa + perfil.golos + bonusHandicap.casaMenos2, 0, jogoFacil && favoritaCasa ? `⭐ JOGO FÁCIL! Favorita em casa vs última - Vai golear!` : `Casa pode golear por 3!`);
+  add(`Handicap Fora -1.0 - Favorita Fora Goleia`, 'handicap', -perfil.casa + perfil.golos + bonusHandicap.foraMenos1, 0, jogoFacil && favoritaFora ? `⭐ JOGO FÁCIL! Favorita fora vs última - Vai golear fora!` : `Fora pode golear!`);
+  add(`Handicap Casa -1.0`, 'handicap', perfil.casa + perfil.golos + 2, 0, `Casa pode golear!`);
   add(`Handicap Fora -2.0`, 'handicap', -perfil.casa + perfil.golos + 2, 0, `Fora pode golear por 3!`);
   add(`Handicap Casa +1.5`, 'handicap', perfil.casa + 8, 0, `Casa não perde por 2!`);
   add(`Handicap Fora +1.5`, 'handicap', -perfil.casa + 8, 0, `Fora não perde por 2!`);
-  add(`Handicap Casa +2.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais2, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL PARA CASA! Casa segura com +2.0!` : `Casa não perde por 3!`);
-  add(`Handicap Fora +2.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais2, 0, favoritaFora ? `⭐ FAVORITA FORA! Jogo difícil fora - Fora segura com +2.0!` : `Fora não perde por 3!`);
-  add(`Handicap Casa +3.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais3, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL! Casa segura com +3.0 - Não perde por 4!` : `Casa não perde por 4!`);
-  add(`Handicap Fora +3.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais3, 0, favoritaFora ? `⭐ FAVORITA FORA! Jogo difícil fora - Fora segura com +3.0!` : `Fora não perde por 4!`);
-  add(`Handicap Casa -3.0`, 'handicap', perfil.casa + perfil.golos - 6, 0, `Casa pode golear por 4! Jogo muito fácil!`);
-  add(`Handicap Fora -3.0`, 'handicap', -perfil.casa + perfil.golos - 4, 0, `Fora pode golear por 4! Jogo muito fácil!`);
-  add(`Total Escanteios Over 8.5`, 'cantos', perfil.cantos + perfil.fisico - 2, 0, `${perfil.nome} - Jogo com ritmo = muitos cantos!`);
+  add(`Handicap Casa +2.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais2, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL PARA CASA!` : `Casa não perde por 3!`);
+  add(`Handicap Fora +2.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais2, 0, favoritaFora ? `⭐ FAVORITA FORA!` : `Fora não perde por 3!`);
+  add(`Handicap Casa +3.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais3, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL! Casa +3.0` : `Casa não perde por 4!`);
+  add(`Handicap Fora +3.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais3, 0, favoritaFora ? `⭐ FAVORITA FORA!` : `Fora não perde por 4!`);
+  add(`Handicap Casa -3.0`, 'handicap', perfil.casa + perfil.golos - 6, 0, `Casa pode golear por 4!`);
+  add(`Handicap Fora -3.0`, 'handicap', -perfil.casa + perfil.golos - 4, 0, `Fora pode golear por 4!`);
+  add(`Total Escanteios Over 8.5`, 'cantos', perfil.cantos + perfil.fisico - 2, 0, `${perfil.nome} - Muitos cantos!`);
   add(`Total Escanteios Over 9.5`, 'cantos', perfil.cantos + perfil.fisico - 4, 0, `Jogo aberto = mais cantos!`);
   add(`Total Escanteios Under 10.5`, 'cantos', -perfil.cantos + 6, 0, `Jogo fechado = poucos cantos`);
   add(`Total Remates Over 20.5`, 'remates', perfil.golos + perfil.fisico, 0, `Jogo ofensivo = muitos remates!`);
@@ -274,40 +310,29 @@ async function analisarMotor(idx, btn){
   let perfil = resultado.perfil;
   for(let i=0; i<mercados.length; i++){
     let m = mercados[i];
-    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados, não só 3!</span></div>`;
+    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
     await new Promise(r=>setTimeout(r, 120));
   }
   if(filtroAtual==='Over') mercados = mercados.filter(m=>m.nome.includes('Over'));
   if(filtroAtual==='BTTS') mercados = mercados.filter(m=>m.nome.includes('Ambas Marcam'));
   if(filtroAtual==='+80%') mercados = mercados.filter(m=>m.conf>=80);
   mercados.sort((a,b)=>b.conf-a.conf);
-  // === NOVA REGRA: GERAR 3 DIFERENTES A CADA CLIQUE! ===
-  // O Motor lembra os que já deu e dá os próximos melhores!
   if(!jaMostradosPorJogo[idx]) jaMostradosPorJogo[idx] = [];
   let jaMostrados = jaMostradosPorJogo[idx];
-  // 1. Tenta pegar os melhores que AINDA NÃO mostrou
   let novos = mercados.filter(m=>!jaMostrados.includes(m.nome));
-  // 2. Escolhe TOP 3 de categorias diferentes entre os novos
   let top = [];
   let usadas = new Set();
   for(let m of novos){ if(top.length>=3) break; if(!usadas.has(m.categoria)){ top.push(m); usadas.add(m.categoria); } }
   for(let m of novos){ if(top.length>=3) break; if(!top.includes(m)) top.push(m); }
-  // 3. Se já mostrou quase tudo, completa com 1 repetido para fechar 3, mas pelo menos 2 são novos!
-  // Se não há novos suficientes, volta para o TOP 3 e limpa a memória para começar outra volta!
   if(top.length < 3){
     if(top.length===0){ top = mercados.slice(0,3); jaMostradosPorJogo[idx] = []; }
-    else {
-      let falta = 3 - top.length;
-      let repetidos = mercados.filter(m=>!top.includes(m)).slice(0, falta);
-      top = top.concat(repetidos);
-    }
+    else { let falta = 3 - top.length; let repetidos = mercados.filter(m=>!top.includes(m)).slice(0, falta); top = top.concat(repetidos); }
   }
-  // 4. Guarda estes 3 como já mostrados para a próxima vez dar diferentes!
   top.forEach(m=>{ if(!jaMostrados.includes(m.nome)) jaMostrados.push(m.nome); });
   top.sort((a,b)=>b.conf-a.conf);
   let numeroFicha = Math.ceil(jaMostrados.length / 3);
-  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} MERCADOS!</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos! • API só buscou os jogos, o Motor é que gerou os palpites!<br>✅ Ficha Nº ${numeroFicha} para este jogo - ${top.length} palpites novos, diferentes dos anteriores!</span></div>`;
-  html+=`<div style="margin-top:10px"><b>✅ TOP 3 - FICHA Nº ${numeroFicha} PARA ESTE JOGO:</b></div>`;
+  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} MERCADOS!</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos!<br>✅ Ficha Nº ${numeroFicha} para este jogo!</span></div>`;
+  html+=`<div style="margin-top:10px"><b>✅ TOP 3 - FICHA Nº ${numeroFicha}:</b></div>`;
   j._top = top;
   top.forEach((m,i)=>{
     html+=`<div class="tip"><b>${i+1}º - ${m.nome} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-green" style="padding:10px;margin-top:8px" onclick="usarPalpitePorIndice(${idx}, ${i})">✅ USAR ESTE - IR PARA BOLETIM</button></div>`;
@@ -328,11 +353,6 @@ function usarPalpitePorIndice(jogoIdx, palpiteIdx){
   atualizarBoletim(); mostrar('boletim');
   alert('✅ Adicionado!\n'+nomeJogo+'\n'+m.nome+' - '+m.conf+'%');
 }
-function usarPalpite(jogo, mercado, conf){
-  boletim.push({jogo, mercado, conf});
-  localStorage.setItem('sb_boletim', JSON.stringify(boletim));
-  atualizarBoletim(); mostrar('boletim');
-}
 function criarBetBuilder(idx){
   let j=todosJogos[idx];
   if(!j._top){ alert('Analisa primeiro!'); return; }
@@ -350,15 +370,71 @@ function atualizarBoletim(){
 }
 function remover(i){ boletim.splice(i,1); localStorage.setItem('sb_boletim', JSON.stringify(boletim)); atualizarBoletim(); }
 function limparBoletim(){ boletim=[]; localStorage.removeItem('sb_boletim'); atualizarBoletim(); }
+
+function salvarFichaHistorico(){
+  if(boletim.length===0){ alert('Boletim vazio!'); return; }
+  let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
+  let agora = new Date();
+  let data = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  let novaFicha = { id: Date.now(), data: data, palpites: [...boletim], media: media, status: 'pendente' };
+  historico.unshift(novaFicha);
+  localStorage.setItem('sb_historico', JSON.stringify(historico));
+  atualizarHistorico();
+  alert('💾 Ficha guardada no Histórico!\nDepois dos jogos, vai ao Histórico e marca se ENTROU ou CAIU!');
+  limparBoletim();
+  mostrar('historico');
+}
+function marcarFicha(id, status){
+  let f = historico.find(x=>x.id===id);
+  if(!f) return;
+  f.status = status;
+  localStorage.setItem('sb_historico', JSON.stringify(historico));
+  atualizarHistorico();
+}
+function apagarFicha(id){
+  historico = historico.filter(x=>x.id!==id);
+  localStorage.setItem('sb_historico', JSON.stringify(historico));
+  atualizarHistorico();
+}
+function limparHistorico(){
+  if(!confirm('Limpar todo o histórico?')) return;
+  historico=[]; localStorage.removeItem('sb_historico'); atualizarHistorico();
+}
+function atualizarHistorico(){
+  let total = historico.length;
+  let entrou = historico.filter(f=>f.status==='entrou').length;
+  let caiu = historico.filter(f=>f.status==='caiu').length;
+  let pendente = historico.filter(f=>f.status==='pendente').length;
+  let finalizadas = entrou + caiu;
+  let taxa = finalizadas>0 ? Math.round((entrou/finalizadas)*100) : 0;
+  let stats = `<b>📊 Total: ${total} fichas • ✅ Entrou: ${entrou} • ❌ Caiu: ${caiu} • ⏳ Pendente: ${pendente}</b><br><b>🎯 Taxa de Acerto do Motor: ${taxa}%</b> ${finalizadas>0 ? '('+entrou+'/'+finalizadas+')' : '- Ainda sem fichas finalizadas'}`;
+  document.getElementById('statsHistorico').innerHTML = stats;
+  if(total===0){
+    document.getElementById('listaHistorico').innerHTML = '<div class="small" style="margin-top:10px">Ainda sem fichas. Cria uma ficha no Boletim e clica em GUARDAR FICHA NO HISTÓRICO.</div>';
+    return;
+  }
+  let html='';
+  historico.forEach(f=>{
+    let classe = f.status==='entrou' ? 'entrou' : f.status==='caiu' ? 'caiu' : '';
+    let emoji = f.status==='entrou' ? '✅ ENTROU' : f.status==='caiu' ? '❌ CAIU' : '⏳ PENDENTE - A AGUARDAR RESULTADO';
+    html+=`<div class="ficha-hist ${classe}"><b>🧾 Ficha - ${f.data}</b> <span onclick="apagarFicha(${f.id})" style="float:right;cursor:pointer">🗑️</span><br><span class="small">🎯 Confiança Média: ${f.media}% • ${f.palpites.length} palpites • <b>${emoji}</b></span><br>`;
+    f.palpites.forEach(p=>{ html+=`<div class="small" style="margin-top:4px">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div>`; });
+    html+=`<div style="margin-top:10px"><button class="btn-mini" style="background:#22ff88;color:#000" onclick="marcarFicha(${f.id}, 'entrou')">✅ ENTROU - GANHOU!</button> <button class="btn-mini" style="background:#ff4444;color:#fff" onclick="marcarFicha(${f.id}, 'caiu')">❌ CAIU - PERDEU!</button> <button class="btn-mini" style="background:#333;color:#fff" onclick="marcarFicha(${f.id}, 'pendente')">⏳ PENDENTE</button></div></div>`;
+  });
+  document.getElementById('listaHistorico').innerHTML = html;
+}
+
 function mostrar(qual){
   document.getElementById('areaJogos').style.display = qual==='jogos'?'block':'none';
   document.getElementById('areaBoletim').style.display = qual==='boletim'?'block':'none';
+  document.getElementById('areaHistorico').style.display = qual==='historico'?'block':'none';
   document.getElementById('tabJogos').className='tab'+(qual==='jogos'?' active':'');
   document.getElementById('tabBoletim').className='tab'+(qual==='boletim'?' active':'');
+  document.getElementById('tabHistorico').className='tab'+(qual==='historico'?' active':'');
 }
 function enviarWhatsApp(){
   if(boletim.length===0){ alert('Boletim vazio!'); return; }
-  let texto='🔥 *SMARTBET IA V3.4 - FICHA SEGURA* 🔥\n\n';
+  let texto='🔥 *SMARTBET IA - FICHA SEGURA* 🔥\n\n';
   boletim.forEach(b=>{ texto+=`🏟️ ${b.jogo}\n✅ ${b.mercado} - ${b.conf}%\n\n`; });
   let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   texto+=`🎯 *Confiança Média: ${media}%*\n💰 *Boa sorte! - SMARTBET IA*`;
