@@ -100,36 +100,54 @@ function atualizarPedidos(){
   document.getElementById('countPedidos').innerText = pedidosHoje;
   localStorage.setItem('sb_pedidos', pedidosHoje);
 }
-// ========== BUSCAR ATÉ 1000 JOGOS - 4 PÁGINAS x 250! ==========
-// A API só deixa 250 por pedido, então o App busca 4 páginas rapidinho!
-// Para ti parece 1 clique só, mas por dentro traz 1000!
+// ========== BUSCAR ATÉ 1000 JOGOS - COM DIAGNÓSTICO! ==========
 async function apiFetchJogos(url){
   getKeys();
   if(keys.length===0){ alert('Cola primeiro a KEY 1!'); throw new Error('sem key'); }
   pedidosHoje++; atualizarPedidos();
   for(let k of keys){
     try{
-      let todos = [];
-      let page = 1;
+      // 1º TENTA SEM PAGE - Como era antes e funcionava!
+      let r0 = await fetch(url,{headers:{'x-apisports-key':k}});
+      let j0 = await r0.json();
+      console.log('API resposta:', j0);
+      // Se a API deu erro, mostra o erro!
+      if(j0.errors && Object.keys(j0.errors).length>0){
+        alert('❌ ERRO DA API: ' + JSON.stringify(j0.errors));
+        continue;
+      }
+      if(!j0.response){
+        alert('❌ API não devolveu response. Resposta: ' + JSON.stringify(j0).substring(0,200));
+        continue;
+      }
+      let todos = [...j0.response];
       let totalPages = 1;
-      do {
-        let urlPagina = url + (url.includes('?') ? '&' : '?') + 'page=' + page;
+      if(j0.paging){
+        totalPages = j0.paging.total || j0.paging.total_pages || 1;
+      }
+      console.log('Página 1 trouxe ' + todos.length + ' jogos. Total páginas: ' + totalPages);
+      // 2º Se tem mais páginas, busca as outras (até 1000!)
+      let page = 2;
+      while(page <= totalPages && page <= 4){
+        let urlPagina = url + '&page=' + page;
         let r = await fetch(urlPagina,{headers:{'x-apisports-key':k}});
         let j = await r.json();
         if(j.response && j.response.length>0){
           todos = todos.concat(j.response);
+          console.log('Página ' + page + ' trouxe ' + j.response.length);
         }
-        if(j.paging && j.paging.total) totalPages = j.paging.total;
-        else totalPages = 1;
         page++;
-        // Máximo 4 páginas x 250 = 1000 jogos por busca - como o puto quer!
-        if(page > 4) break;
-      } while(page <= totalPages);
-      if(todos.length>0){
-        console.log('✅ API trouxe ' + todos.length + ' jogos em ' + (page-1) + ' páginas!');
-        return todos;
       }
-    }catch(e){ continue; }
+      if(todos.length>0){
+        alert('✅ API trouxe ' + todos.length + ' jogos!');
+        return todos;
+      } else {
+        alert('⚠️ API trouxe 0 jogos para hoje. Pode ser que a KEY acabou o limite diário ou hoje não tem jogos com esse filtro.');
+      }
+    }catch(e){
+      alert('❌ Erro de rede: ' + e.message);
+      continue;
+    }
   }
   return [];
 }
