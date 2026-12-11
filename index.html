@@ -33,6 +33,11 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 .ficha-hist.entrou{border-color:#22ff88;background:#0a2a1a}
 .ficha-hist.caiu{border-color:#ff4444;background:#2a0a0a}
 .btn-mini{padding:8px 12px;border-radius:10px;border:0;font-weight:900;cursor:pointer;margin:2px}
+/* NOVA FUNÇÃO - JOGOS CULPADOS NO HISTÓRICO */
+.jogo-hist{border:1px solid #2a4a3a;border-radius:10px;padding:8px;margin-top:6px;cursor:pointer}
+.jogo-hist.cinzento{background:#1a1a1a;border-color:#555;color:#bbb}
+.jogo-hist.culpado{background:#2a0a0a;border-color:#ff4444;color:#fff}
+.jogo-hist.entrou-jogo{background:#0a2a1a;border-color:#22ff88}
 </style>
 </head>
 <body>
@@ -371,7 +376,7 @@ function salvarFichaHistorico(){
   let data = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
   let proximoNumero = 1;
   if(historico.length>0){ proximoNumero = Math.max(...historico.map(h=>h.numero||0)) + 1; }
-  let novaFicha = { id: Date.now(), numero: proximoNumero, data: data, palpites: [...boletim], media: media, status: 'pendente' };
+  let novaFicha = { id: Date.now(), numero: proximoNumero, data: data, palpites: [...boletim], media: media, status: 'pendente', culpados: [] };
   historico.unshift(novaFicha);
   localStorage.setItem('sb_historico', JSON.stringify(historico));
   atualizarHistorico();
@@ -383,6 +388,20 @@ function marcarFicha(id, status){
   let f = historico.find(x=>x.id===id);
   if(!f) return;
   f.status = status;
+  if(!f.culpados) f.culpados = [];
+  if(status!=='caiu') f.culpados = [];
+  localStorage.setItem('sb_historico', JSON.stringify(historico));
+  atualizarHistorico();
+}
+// NOVA FUNÇÃO - Marcar só o jogo que lixou a ficha
+function marcarJogoCulpado(id, idxPalpite){
+  let f = historico.find(x=>x.id===id);
+  if(!f) return;
+  if(f.status!=='caiu') return;
+  if(!f.culpados) f.culpados = [];
+  let pos = f.culpados.indexOf(idxPalpite);
+  if(pos>=0) f.culpados.splice(pos,1);
+  else f.culpados.push(idxPalpite);
   localStorage.setItem('sb_historico', JSON.stringify(historico));
   atualizarHistorico();
 }
@@ -413,8 +432,21 @@ function atualizarHistorico(){
     let classe = f.status==='entrou' ? 'entrou' : f.status==='caiu' ? 'caiu' : '';
     let emoji = f.status==='entrou' ? '✅ ENTROU' : f.status==='caiu' ? '❌ CAIU' : '⏳ PENDENTE - A AGUARDAR RESULTADO';
     let numero = f.numero || 1;
+    if(!f.culpados) f.culpados = [];
     html+=`<div class="ficha-hist ${classe}"><b>🧾 FICHA Nº ${numero} - ${f.data}</b> <span onclick="apagarFicha(${f.id})" style="float:right;cursor:pointer">🗑️</span><br><span class="small">🎯 Confiança Média: ${f.media}% • ${f.palpites.length} palpites • <b>${emoji}</b></span><br>`;
-    f.palpites.forEach(p=>{ html+=`<div class="small" style="margin-top:4px">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div>`; });
+    if(f.status==='caiu') html+=`<div class="small" style="margin-top:6px">👆 Clica no jogo que lixou a ficha para ficar vermelho. Clica outra vez para voltar a cinzento.</div>`;
+    f.palpites.forEach((p, pi)=>{
+      if(f.status==='caiu'){
+        let eCulpado = f.culpados.includes(pi);
+        let cls = eCulpado ? 'culpado' : 'cinzento';
+        let icone = eCulpado ? '❌ ESTE LIXOU!' : '⬜ Clica se foi este que lixou';
+        html+=`<div class="jogo-hist ${cls}" onclick="marcarJogoCulpado(${f.id}, ${pi})"><div class="small">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%<br><b>${icone}</b></div></div>`;
+      } else if(f.status==='entrou'){
+        html+=`<div class="jogo-hist entrou-jogo"><div class="small">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div></div>`;
+      } else {
+        html+=`<div class="small" style="margin-top:4px">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div>`;
+      }
+    });
     html+=`<div style="margin-top:10px"><button class="btn-mini" style="background:#22ff88;color:#000" onclick="marcarFicha(${f.id}, 'entrou')">✅ ENTROU - GANHOU!</button> <button class="btn-mini" style="background:#ff4444;color:#fff" onclick="marcarFicha(${f.id}, 'caiu')">❌ CAIU - PERDEU!</button> <button class="btn-mini" style="background:#333;color:#fff" onclick="marcarFicha(${f.id}, 'pendente')">⏳ PENDENTE</button></div>`;
     html+=`<div style="margin-top:8px"><button class="btn-mini" style="background:#25D366;color:#000;width:100%;padding:12px;font-size:14px" onclick="partilharFichaHistorico(${f.id})">📢 PARTILHAR FICHA Nº ${numero} NO CANAL</button></div></div>`;
   });
@@ -518,8 +550,13 @@ async function partilharFichaHistorico(id){
   c.fillText(f.data + '  •  Confianca Media: ' + f.media + '%', 540, 335);
   let y = 380;
   f.palpites.forEach((p, i) => {
+    let corLinha = corFaixa;
+    if(f.status==='caiu'){
+      let culp = f.culpados || [];
+      corLinha = culp.includes(i) ? '#ff4444' : '#888888';
+    }
     c.fillStyle = '#111a16'; c.fillRect(40, y, 1000, 140);
-    c.fillStyle = corFaixa; c.fillRect(40, y, 12, 140);
+    c.fillStyle = corLinha; c.fillRect(40, y, 12, 140);
     c.fillStyle = '#fff'; c.font = '900 30px Arial'; c.textAlign = 'left';
     let jogoCurto = p.jogo.length > 38 ? p.jogo.substring(0,38)+'...' : p.jogo;
     c.fillText((i+1) + '. ' + jogoCurto, 70, y+45);
