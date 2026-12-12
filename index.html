@@ -40,12 +40,12 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 
 <div class="top">
 <h1>SMARTBET <span>IA MOTOR</span> 🧠🔥</h1>
-<div class="sub">42 Mercados ElephantBet • Motor por Perfil da Liga • Só HOJE futuros • Ligas por ID + País • SEM Posição / SEM Últimos Jogos</div>
+<div class="sub">42 Mercados ElephantBet • Motor por Perfil da Liga + ESTATISTICAS REAIS DAS EQUIPAS (Jeito 2) • Só HOJE futuros • Ligas por ID + País</div>
 <input id="k1" placeholder="KEY 1 - SÓ BUSCA OS JOGOS">
 <input id="k2" placeholder="KEY 2 - Reserva">
 <input id="k3" placeholder="KEY 3 - Reserva">
 <button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE - ATÉ 1000!</button>
-<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span></div>
+<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span> • Cache Equipas: <span id="countCache">0</span></div>
 </div>
 
 <div class="tabs">
@@ -87,6 +87,8 @@ let ligaAtual = null;
 let filtroAtual = 'Todos';
 let pedidosHoje = 0;
 let jaMostradosPorJogo = {};
+// ===== NOVO JEITO 2 - CACHE DAS EQUIPAS PARA NAO GASTAR PEDIDOS =====
+let teamStatsCache = {};
 
 function getKeys()
 {
@@ -119,7 +121,45 @@ window.onload = () =>
 function atualizarPedidos()
 {
   document.getElementById('countPedidos').innerText = pedidosHoje;
+  let cc = document.getElementById('countCache');
+  if(cc) cc.innerText = Object.keys(teamStatsCache).length;
   localStorage.setItem('sb_pedidos', pedidosHoje);
+}
+
+// ===== NOVO JEITO 2 - BUSCAR ESTATISTICAS REAIS DE 1 EQUIPA =====
+// Link: https://v3.football.api-sports.io/teams/statistics?league=78&season=2025&team=165
+// So faz 1 pedido por equipa, se ja esta no cache nao gasta nada!
+async function getTeamStats(leagueId, season, teamId)
+{
+  let cacheKey = leagueId + '-' + season + '-' + teamId;
+  if(teamStatsCache[cacheKey])
+  {
+    return teamStatsCache[cacheKey];
+  }
+  getKeys();
+  if(keys.length === 0) return null;
+  for(let k of keys)
+  {
+    try
+    {
+      pedidosHoje++;
+      atualizarPedidos();
+      let url = 'https://v3.football.api-sports.io/teams/statistics?league=' + leagueId + '&season=' + season + '&team=' + teamId;
+      let r = await fetch(url, {headers:{'x-apisports-key':k}});
+      let j = await r.json();
+      if(j.response)
+      {
+        teamStatsCache[cacheKey] = j.response;
+        atualizarPedidos();
+        return j.response;
+      }
+    }
+    catch(e)
+    {
+      continue;
+    }
+  }
+  return null;
 }
 
 async function apiFetchJogos(url)
@@ -211,7 +251,7 @@ async function buscarJogos()
     return new Date(a.fixture.date) - new Date(b.fixture.date);
   });
   document.getElementById('loading').style.display = 'none';
-  document.getElementById('status').innerHTML = todosJogos.length + ' jogos de HOJE ainda por começar. Ligas por ID + País.';
+  document.getElementById('status').innerHTML = todosJogos.length + ' jogos de HOJE ainda por começar. Ligas por ID + País. Cache Equipas: ' + Object.keys(teamStatsCache).length;
   ligaAtual = null;
   renderLigas();
 }
@@ -512,8 +552,8 @@ function getPerfilLiga(nomeLiga, paisLiga)
   return { nome: 'Liga Equilibrada - Perfil genérico por país/região', golos: 5, btts: 8, casa: 6, cantos: 7, fisico: 6 };
 }
 
-// ===== MOTOR - 42 MERCADOS ELEPHANTBET - SEM TABELA =====
-function motorInteligente(j)
+// ===== MOTOR - 42 MERCADOS ELEPHANTBET - AGORA COM ESTATISTICAS REAIS DAS EQUIPAS (JEITO 2) =====
+function motorInteligente(j, statsCasa, statsFora)
 {
   let casa = j.teams.home.name;
   let fora = j.teams.away.name;
@@ -546,14 +586,75 @@ function motorInteligente(j)
   }
   let bonusFimSemana = (diaSemana === 0 || diaSemana === 6) ? 3 : 0;
 
-  let expTotal = 2.6 + perfil.golos / 10 + bonusHora.golos / 20;
-  let expCasa = expTotal * 0.55;
-  let expFora = expTotal * 0.45;
+  // ===== NOVO: CALCULO COM ESTATISTICAS REAIS DAS EQUIPAS =====
+  // Base antiga so com perfil da liga
+  let expTotalLiga = 2.6 + perfil.golos / 10 + bonusHora.golos / 20;
+  let expCasaLiga = expTotalLiga * 0.55;
+  let expForaLiga = expTotalLiga * 0.45;
+
+  // Valores finais - comecam iguais a liga, depois adaptam se houver stats reais
+  let expTotal = expTotalLiga;
+  let expCasa = expCasaLiga;
+  let expFora = expForaLiga;
+  let ajusteBTTS = 0;
+  let ajusteCasa = 0;
+  let ajusteFora = 0;
+  let infoStats = '';
+
+  if(statsCasa && statsFora)
+  {
+    let jogCasa = (statsCasa.fixtures && statsCasa.fixtures.played && statsCasa.fixtures.played.total) || 1;
+    let jogFora = (statsFora.fixtures && statsFora.fixtures.played && statsFora.fixtures.played.total) || 1;
+    let gfCasa = (statsCasa.goals && statsCasa.goals.for && statsCasa.goals.for.total && statsCasa.goals.for.total.total) || 0;
+    let gaCasa = (statsCasa.goals && statsCasa.goals.against && statsCasa.goals.against.total && statsCasa.goals.against.total.total) || 0;
+    let gfFora = (statsFora.goals && statsFora.goals.for && statsFora.goals.for.total && statsFora.goals.for.total.total) || 0;
+    let gaFora = (statsFora.goals && statsFora.goals.against && statsFora.goals.against.total && statsFora.goals.against.total.total) || 0;
+
+    let mediaGFCasa = gfCasa / jogCasa;
+    let mediaGACasa = gaCasa / jogCasa;
+    let mediaGFFora = gfFora / jogFora;
+    let mediaGAFora = gaFora / jogFora;
+
+    // Golos esperados reais: ataque de um + defesa do outro / 2
+    let expCasaReal = (mediaGFCasa + mediaGAFora) / 2;
+    let expForaReal = (mediaGFFora + mediaGACasa) / 2;
+    let expTotalReal = expCasaReal + expForaReal;
+
+    // MISTURA: 70% stats reais + 30% perfil da liga - assim nao fica louco se uma equipa tem poucos jogos
+    expCasa = expCasaReal * 0.7 + expCasaLiga * 0.3;
+    expFora = expForaReal * 0.7 + expForaLiga * 0.3;
+    expTotal = expCasa + expFora;
+
+    // Ajuste BTTS com clean sheets e jogos sem marcar
+    let cleanCasa = (statsCasa.clean_sheet && statsCasa.clean_sheet.total) || 0;
+    let cleanFora = (statsFora.clean_sheet && statsFora.clean_sheet.total) || 0;
+    let failedCasa = (statsCasa.failed_to_score && statsCasa.failed_to_score.total) || 0;
+    let failedFora = (statsFora.failed_to_score && statsFora.failed_to_score.total) || 0;
+
+    // Se equipa tem muitos clean sheets, BTTS desce. Se nunca falha a marcar, BTTS sobe.
+    if(cleanCasa > jogCasa * 0.35) ajusteBTTS -= 6;
+    if(cleanFora > jogFora * 0.35) ajusteBTTS -= 6;
+    if(failedCasa === 0) ajusteBTTS += 4;
+    if(failedFora === 0) ajusteBTTS += 4;
+    if(failedCasa > jogCasa * 0.3) ajusteBTTS -= 6;
+    if(failedFora > jogFora * 0.3) ajusteBTTS -= 6;
+
+    // Ajuste 1x2: se uma equipa marca muito mais que a outra, casa/fora sobe
+    let diffAtaque = mediaGFCasa - mediaGFFora;
+    ajusteCasa = diffAtaque * 4;
+    ajusteFora = -diffAtaque * 4;
+
+    let formaCasa = statsCasa.form || '';
+    let formaFora = statsFora.form || '';
+    infoStats = `<br>📊 <b>ESTATISTICAS REAIS:</b> ${casa} ${mediaGFCasa.toFixed(2)} golos/jogo, sofre ${mediaGACasa.toFixed(2)} | ${fora} ${mediaGFFora.toFixed(2)} golos/jogo, sofre ${mediaGAFora.toFixed(2)} | Forma: ${formaCasa} vs ${formaFora} | Clean: ${cleanCasa} vs ${cleanFora} | Sem marcar: ${failedCasa} vs ${failedFora}`;
+  }
+  else
+  {
+    infoStats = `<br>⚠️ <b>SEM ESTATISTICAS REAIS</b> - A usar só o perfil da liga. Verifica a KEY / limite.`;
+  }
 
   let mercados = [];
   // CORREÇÃO - NÃO CHUTAR TUDO PARA 95%!
-  // Antes: conf = 60 + base + variação grande = tudo 95%
-  // Agora: conf = 60 + (base * 0.30) + variação pequena = espalhado 60% até 95%!
   function add(nome, categoria, base, motivo)
   {
     let indice = mercados.length;
@@ -564,23 +665,23 @@ function motorInteligente(j)
     mercados.push({ nome, conf: Math.round(conf), motivo, categoria });
   }
 
-  // 1. 1x2
-  add(`1x2 - 1 - ${casa}`, '1x2', perfil.casa + 4, `Casa forte! ${perfil.nome}`);
+  // 1. 1x2 - AGORA COM AJUSTE DAS EQUIPAS
+  add(`1x2 - 1 - ${casa}`, '1x2', perfil.casa + 4 + ajusteCasa, `Casa forte! ${perfil.nome} ${infoStats}`);
   add(`1x2 - X - Empate`, '1x2', -Math.abs(perfil.casa) + 2, `Jogo equilibrado, pode empatar!`);
-  add(`1x2 - 2 - ${fora}`, '1x2', -perfil.casa + perfil.btts + 2, `Fora pode surpreender!`);
+  add(`1x2 - 2 - ${fora}`, '1x2', -perfil.casa + perfil.btts + 2 + ajusteFora, `Fora pode surpreender!`);
 
   // 2. Hipotese dupla
-  add(`Hipotese dupla - 1X - ${casa} ou Empate`, 'dupla', perfil.casa + 6, `Casa ou Empate - Casa forte!`);
+  add(`Hipotese dupla - 1X - ${casa} ou Empate`, 'dupla', perfil.casa + 6 + ajusteCasa, `Casa ou Empate - Casa forte!`);
   add(`Hipotese dupla - 12 - ${casa} ou ${fora}`, 'dupla', 8, `Qualquer equipa ganha!`);
-  add(`Hipotese dupla - X2 - Empate ou ${fora}`, 'dupla', -perfil.casa + perfil.btts + 4, `Empate ou Fora!`);
+  add(`Hipotese dupla - X2 - Empate ou ${fora}`, 'dupla', -perfil.casa + perfil.btts + 4 + ajusteFora, `Empate ou Fora!`);
 
   // 3. Empate devolve aposta
-  add(`Empate devolve aposta - 1 - ${casa}`, 'dnb', perfil.casa + 8, `Se empatar devolve! Casa forte!`);
-  add(`Empate devolve aposta - 2 - ${fora}`, 'dnb', -perfil.casa + perfil.btts + 6, `Se empatar devolve! Fora pode surpreender!`);
+  add(`Empate devolve aposta - 1 - ${casa}`, 'dnb', perfil.casa + 8 + ajusteCasa, `Se empatar devolve! Casa forte!`);
+  add(`Empate devolve aposta - 2 - ${fora}`, 'dnb', -perfil.casa + perfil.btts + 6 + ajusteFora, `Se empatar devolve! Fora pode surpreender!`);
 
-  // 4. 2 EQUIP MARCAM
-  add(`2 EQUIP MARCAM - Sim`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, `${perfil.nome} - As duas marcam!`);
-  add(`2 EQUIP MARCAM - Não`, 'btts', -perfil.btts + (perfil.golos < 0 ? 8 : 0), `Jogo fechado!`);
+  // 4. 2 EQUIP MARCAM - AGORA COM AJUSTE BTTS REAL
+  add(`2 EQUIP MARCAM - Sim`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana + ajusteBTTS, `${perfil.nome} - As duas marcam! ${infoStats}`);
+  add(`2 EQUIP MARCAM - Não`, 'btts', -perfil.btts - ajusteBTTS + (perfil.golos < 0 ? 8 : 0), `Jogo fechado!`);
 
   // 5. TOTAIS - ESCADA COMPLETA - USA O p DIRETO, SEM SOMAR 60 DE NOVO!
   function addTotais(prefixo, exp, categoria)
@@ -591,7 +692,7 @@ function motorInteligente(j)
     {
       let p = probMais(exp, l);
       let confFinal = Math.max(60, Math.min(95, Math.round(p)));
-      mercados.push({ nome: `${prefixo} - Mais ${l}`, conf: confFinal, motivo: `Esperado ${exp.toFixed(1)} golos. Escada completa.`, categoria });
+      mercados.push({ nome: `${prefixo} - Mais ${l}`, conf: confFinal, motivo: `Esperado ${exp.toFixed(1)} golos. Escada completa. ${infoStats}`, categoria });
     });
     linhasMenos.forEach(l =>
     {
@@ -623,42 +724,42 @@ function motorInteligente(j)
   add(`Parte mais produtiva - Empate`, 'parteProd', 4, `Mesmo nº de golos nas 2 partes!`);
 
   // 12-13. 1a parte 1x2 e hipotese dupla
-  add(`1a parte - 1x2 - 1 - ${casa}`, 'p1_1x2', perfil.casa + 2, `Casa entra forte!`);
+  add(`1a parte - 1x2 - 1 - ${casa}`, 'p1_1x2', perfil.casa + 2 + ajusteCasa, `Casa entra forte!`);
   add(`1a parte - 1x2 - X - Empate`, 'p1_1x2', 8, `1a parte muitas vezes empate!`);
-  add(`1a parte - 1x2 - 2 - ${fora}`, 'p1_1x2', -perfil.casa + 2, `Fora entra forte!`);
-  add(`1a parte - hipotese dupla - 1X`, 'p1_dupla', perfil.casa + 5, `1a parte: Casa ou Empate!`);
-  add(`1a parte - hipotese dupla - X2`, 'p1_dupla', -perfil.casa + 5, `1a parte: Empate ou Fora!`);
+  add(`1a parte - 1x2 - 2 - ${fora}`, 'p1_1x2', -perfil.casa + 2 + ajusteFora, `Fora entra forte!`);
+  add(`1a parte - hipotese dupla - 1X`, 'p1_dupla', perfil.casa + 5 + ajusteCasa, `1a parte: Casa ou Empate!`);
+  add(`1a parte - hipotese dupla - X2`, 'p1_dupla', -perfil.casa + 5 + ajusteFora, `1a parte: Empate ou Fora!`);
   add(`1a parte - hipotese dupla - 12`, 'p1_dupla', 5, `1a parte raro empatar!`);
 
   // 16. 1a parte ambas marcam
-  add(`1a parte - ambas as equipas marcam - Sim`, 'p1_btts', perfil.btts - 4, `Ambas podem marcar na 1a parte!`);
+  add(`1a parte - ambas as equipas marcam - Sim`, 'p1_btts', perfil.btts - 4 + ajusteBTTS, `Ambas podem marcar na 1a parte!`);
 
   // 17-21. 2a parte
-  add(`2a parte - 1x2 - 1 - ${casa}`, 'p2_1x2', perfil.casa + 2, `Casa cresce na 2a parte!`);
-  add(`2a parte - 1x2 - 2 - ${fora}`, 'p2_1x2', -perfil.casa + 2, `Fora cresce na 2a parte!`);
-  add(`2a parte - ambas marcam - Sim`, 'p2_btts', perfil.btts - 2, `2a parte mais aberta!`);
+  add(`2a parte - 1x2 - 1 - ${casa}`, 'p2_1x2', perfil.casa + 2 + ajusteCasa, `Casa cresce na 2a parte!`);
+  add(`2a parte - 1x2 - 2 - ${fora}`, 'p2_1x2', -perfil.casa + 2 + ajusteFora, `Fora cresce na 2a parte!`);
+  add(`2a parte - ambas marcam - Sim`, 'p2_btts', perfil.btts - 2 + ajusteBTTS, `2a parte mais aberta!`);
 
   // 22-27. Ganha / Marca partes
-  add(`1 ganha qualq. Pt - ${casa}`, 'ganhaPt', perfil.casa + 4, `Casa ganha uma das partes!`);
-  add(`2 ganha qualq. Pt - ${fora}`, 'ganhaPt', -perfil.casa + perfil.btts + 2, `Fora ganha uma das partes!`);
-  add(`1 ganha 2 partes - ${casa}`, 'ganha2Pt', perfil.casa - 10, `Casa domina o jogo todo!`);
-  add(`2 ganha 2 partes - ${fora}`, 'ganha2Pt', -perfil.casa - 10, `Fora domina o jogo todo!`);
-  add(`1 marca 2 partes - ${casa}`, 'marca2Pt', perfil.casa + 6, `Casa marca nas 2 partes!`);
-  add(`2 marca 2 partes - ${fora}`, 'marca2Pt', perfil.btts + 2, `Fora marca nas 2 partes!`);
+  add(`1 ganha qualq. Pt - ${casa}`, 'ganhaPt', perfil.casa + 4 + ajusteCasa, `Casa ganha uma das partes!`);
+  add(`2 ganha qualq. Pt - ${fora}`, 'ganhaPt', -perfil.casa + perfil.btts + 2 + ajusteFora, `Fora ganha uma das partes!`);
+  add(`1 ganha 2 partes - ${casa}`, 'ganha2Pt', perfil.casa - 10 + ajusteCasa, `Casa domina o jogo todo!`);
+  add(`2 ganha 2 partes - ${fora}`, 'ganha2Pt', -perfil.casa - 10 + ajusteFora, `Fora domina o jogo todo!`);
+  add(`1 marca 2 partes - ${casa}`, 'marca2Pt', perfil.casa + 6 + ajusteCasa, `Casa marca nas 2 partes!`);
+  add(`2 marca 2 partes - ${fora}`, 'marca2Pt', perfil.btts + 2 + ajusteFora, `Fora marca nas 2 partes!`);
 
   // 28-29. 2 partes mais / menos 1.5
   add(`2partes mais1.5 - Sim`, 'duasPartes', perfil.golos + bonusHora.golos - 2, `Ambas as partes com +1.5 golos!`);
   add(`2partes menos1.5 - Sim`, 'duasPartes', -perfil.golos + 6, `Ambas as partes com -1.5 golos!`);
 
   // 30-34. Combinações
-  add(`Combinacao - 1X e Total golos Mais 1.5`, 'comb', perfil.casa + 8, `Casa ou Empate + golos!`);
-  add(`1x2 e ambas as equipas para marcar - 1 e Sim - ${casa} e Sim`, 'comb', perfil.casa - 2, `Casa ganha e ambas marcam!`);
-  add(`1x2 e ambas as equipas para marcar - 2 e Sim - ${fora} e Sim`, 'comb', -perfil.casa - 2, `Fora ganha e ambas marcam!`);
-  add(`1x2 e golos - 1 e Mais 2.5 - ${casa} e Mais 2.5`, 'comb', perfil.casa + perfil.golos - 2, `Casa ganha e +2.5 golos!`);
-  add(`1x2 e golos - 2 e Mais 2.5 - ${fora} e Mais 2.5`, 'comb', -perfil.casa + perfil.golos - 2, `Fora ganha e +2.5 golos!`);
-  add(`Total e ambas as equipas para marcar - Mais 2.5 e Sim`, 'comb', perfil.golos + perfil.btts, `+2.5 golos e ambas marcam!`);
-  add(`Hipotese dupla e ambas as equipas para marcar - 1X e Sim`, 'comb', perfil.casa + perfil.btts, `Casa ou Empate + ambas marcam!`);
-  add(`Hipotese dupla e ambas as equipas para marcar - X2 e Sim`, 'comb', -perfil.casa + perfil.btts, `Empate ou Fora + ambas marcam!`);
+  add(`Combinacao - 1X e Total golos Mais 1.5`, 'comb', perfil.casa + 8 + ajusteCasa, `Casa ou Empate + golos!`);
+  add(`1x2 e ambas as equipas para marcar - 1 e Sim - ${casa} e Sim`, 'comb', perfil.casa - 2 + ajusteCasa + ajusteBTTS, `Casa ganha e ambas marcam!`);
+  add(`1x2 e ambas as equipas para marcar - 2 e Sim - ${fora} e Sim`, 'comb', -perfil.casa - 2 + ajusteFora + ajusteBTTS, `Fora ganha e ambas marcam!`);
+  add(`1x2 e golos - 1 e Mais 2.5 - ${casa} e Mais 2.5`, 'comb', perfil.casa + perfil.golos - 2 + ajusteCasa, `Casa ganha e +2.5 golos!`);
+  add(`1x2 e golos - 2 e Mais 2.5 - ${fora} e Mais 2.5`, 'comb', -perfil.casa + perfil.golos - 2 + ajusteFora, `Fora ganha e +2.5 golos!`);
+  add(`Total e ambas as equipas para marcar - Mais 2.5 e Sim`, 'comb', perfil.golos + perfil.btts + ajusteBTTS, `+2.5 golos e ambas marcam!`);
+  add(`Hipotese dupla e ambas as equipas para marcar - 1X e Sim`, 'comb', perfil.casa + perfil.btts + ajusteCasa + ajusteBTTS, `Casa ou Empate + ambas marcam!`);
+  add(`Hipotese dupla e ambas as equipas para marcar - X2 e Sim`, 'comb', -perfil.casa + perfil.btts + ajusteFora + ajusteBTTS, `Empate ou Fora + ambas marcam!`);
 
   // 35-37. Impar / Par
   add(`Impar/Par - Par`, 'imparpar', 8, `Total de golos par!`);
@@ -674,50 +775,55 @@ function motorInteligente(j)
   add(`Nro exato golos - 3`, 'exato', perfil.golos, `Exatamente 3 golos no jogo!`);
 
   // 40. Intervalo / final
-  add(`Intervalo/final do jogo - 1/1 - ${casa}/${casa}`, 'intfim', perfil.casa, `Casa ganha 1a parte e jogo!`);
-  add(`Intervalo/final do jogo - X/1 - Empate/${casa}`, 'intfim', perfil.casa + 2, `Empate na 1a, Casa ganha no fim!`);
-  add(`Intervalo/final do jogo - X/2 - Empate/${fora}`, 'intfim', -perfil.casa + 2, `Empate na 1a, Fora ganha no fim!`);
-  add(`Intervalo/final do jogo - 2/2 - ${fora}/${fora}`, 'intfim', -perfil.casa, `Fora ganha 1a parte e jogo!`);
+  add(`Intervalo/final do jogo - 1/1 - ${casa}/${casa}`, 'intfim', perfil.casa + ajusteCasa, `Casa ganha 1a parte e jogo!`);
+  add(`Intervalo/final do jogo - X/1 - Empate/${casa}`, 'intfim', perfil.casa + 2 + ajusteCasa, `Empate na 1a, Casa ganha no fim!`);
+  add(`Intervalo/final do jogo - X/2 - Empate/${fora}`, 'intfim', -perfil.casa + 2 + ajusteFora, `Empate na 1a, Fora ganha no fim!`);
+  add(`Intervalo/final do jogo - 2/2 - ${fora}/${fora}`, 'intfim', -perfil.casa + ajusteFora, `Fora ganha 1a parte e jogo!`);
 
   // 41-42. Empate reemb 1a e 2a parte
-  add(`1aPT-empate reemb. - 1 - ${casa}`, 'reemb', perfil.casa + 4, `1a parte: se empatar devolve!`);
-  add(`1aPT-empate reemb. - 2 - ${fora}`, 'reemb', -perfil.casa + 4, `1a parte: se empatar devolve!`);
-  add(`2aPT-empate reemb - 1 - ${casa}`, 'reemb', perfil.casa + 4, `2a parte: se empatar devolve!`);
-  add(`2aPT-empate reemb - 2 - ${fora}`, 'reemb', -perfil.casa + 4, `2a parte: se empatar devolve!`);
+  add(`1aPT-empate reemb. - 1 - ${casa}`, 'reemb', perfil.casa + 4 + ajusteCasa, `1a parte: se empatar devolve!`);
+  add(`1aPT-empate reemb. - 2 - ${fora}`, 'reemb', -perfil.casa + 4 + ajusteFora, `1a parte: se empatar devolve!`);
+  add(`2aPT-empate reemb - 1 - ${casa}`, 'reemb', perfil.casa + 4 + ajusteCasa, `2a parte: se empatar devolve!`);
+  add(`2aPT-empate reemb - 2 - ${fora}`, 'reemb', -perfil.casa + 4 + ajusteFora, `2a parte: se empatar devolve!`);
 
   // 8. HANDICAP ElephantBet - até 3 para todos, SEM TABELA!
-  add(`Handicap - ${casa} vs ${fora} (0:1)`, 'handicap', perfil.casa + perfil.golos + 2, `ElephantBet (0:1) - ${casa} tem que ganhar por 2!`);
-  add(`Handicap - ${casa} vs ${fora} (0:2)`, 'handicap', perfil.casa + perfil.golos - 2, `ElephantBet (0:2) - ${casa} tem que ganhar por 3!`);
-  add(`Handicap - ${casa} vs ${fora} (0:3)`, 'handicap', perfil.casa + perfil.golos - 6, `ElephantBet (0:3) - ${casa} tem que ganhar por 4!`);
-  add(`Handicap - ${casa} vs ${fora} (1:0)`, 'handicap', perfil.casa + 8, `ElephantBet (1:0) - ${casa} já começa 1-0!`);
-  add(`Handicap - ${casa} vs ${fora} (2:0)`, 'handicap', perfil.casa + 10, `ElephantBet (2:0) - ${casa} já começa 2-0!`);
-  add(`Handicap - ${casa} vs ${fora} (3:0)`, 'handicap', perfil.casa + 12, `ElephantBet (3:0) - ${casa} já começa 3-0!`);
-  add(`Handicap - ${casa} vs ${fora} (1:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos + 2, `ElephantBet (1:0) - ${fora} tem que ganhar por 2!`);
-  add(`Handicap - ${casa} vs ${fora} (2:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos - 2, `ElephantBet (2:0) - ${fora} tem que ganhar por 3!`);
-  add(`Handicap - ${casa} vs ${fora} (3:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos - 6, `ElephantBet (3:0) - ${fora} tem que ganhar por 4!`);
+  add(`Handicap - ${casa} vs ${fora} (0:1)`, 'handicap', perfil.casa + perfil.golos + 2 + ajusteCasa, `ElephantBet (0:1) - ${casa} tem que ganhar por 2!`);
+  add(`Handicap - ${casa} vs ${fora} (0:2)`, 'handicap', perfil.casa + perfil.golos - 2 + ajusteCasa, `ElephantBet (0:2) - ${casa} tem que ganhar por 3!`);
+  add(`Handicap - ${casa} vs ${fora} (0:3)`, 'handicap', perfil.casa + perfil.golos - 6 + ajusteCasa, `ElephantBet (0:3) - ${casa} tem que ganhar por 4!`);
+  add(`Handicap - ${casa} vs ${fora} (1:0)`, 'handicap', perfil.casa + 8 + ajusteCasa, `ElephantBet (1:0) - ${casa} já começa 1-0!`);
+  add(`Handicap - ${casa} vs ${fora} (2:0)`, 'handicap', perfil.casa + 10 + ajusteCasa, `ElephantBet (2:0) - ${casa} já começa 2-0!`);
+  add(`Handicap - ${casa} vs ${fora} (3:0)`, 'handicap', perfil.casa + 12 + ajusteCasa, `ElephantBet (3:0) - ${casa} já começa 3-0!`);
+  add(`Handicap - ${casa} vs ${fora} (1:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos + 2 + ajusteFora, `ElephantBet (1:0) - ${fora} tem que ganhar por 2!`);
+  add(`Handicap - ${casa} vs ${fora} (2:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos - 2 + ajusteFora, `ElephantBet (2:0) - ${fora} tem que ganhar por 3!`);
+  add(`Handicap - ${casa} vs ${fora} (3:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos - 6 + ajusteFora, `ElephantBet (3:0) - ${fora} tem que ganhar por 4!`);
 
   // Remontada
-  add(`Handicap Remontada - ${casa} vs ${fora} (0:1)`, 'remontada', perfil.casa + 2, `Remontada! ${casa} começa a perder 0-1 e vira!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (0:2)`, 'remontada', perfil.casa - 6, `Remontada! ${casa} começa a perder 0-2 e vira!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (1:0) - ${fora} vira`, 'remontada', -perfil.casa + 2, `Remontada! ${fora} começa a perder 1-0 e vira!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (2:0) - ${fora} vira`, 'remontada', -perfil.casa - 6, `Remontada! ${fora} começa a perder 2-0 e vira!`);
+  add(`Handicap Remontada - ${casa} vs ${fora} (0:1)`, 'remontada', perfil.casa + 2 + ajusteCasa, `Remontada! ${casa} começa a perder 0-1 e vira!`);
+  add(`Handicap Remontada - ${casa} vs ${fora} (0:2)`, 'remontada', perfil.casa - 6 + ajusteCasa, `Remontada! ${casa} começa a perder 0-2 e vira!`);
+  add(`Handicap Remontada - ${casa} vs ${fora} (1:0) - ${fora} vira`, 'remontada', -perfil.casa + 2 + ajusteFora, `Remontada! ${fora} começa a perder 1-0 e vira!`);
+  add(`Handicap Remontada - ${casa} vs ${fora} (2:0) - ${fora} vira`, 'remontada', -perfil.casa - 6 + ajusteFora, `Remontada! ${fora} começa a perder 2-0 e vira!`);
 
-  return { mercados, perfil, expTotal, expCasa, expFora };
+  return { mercados, perfil, expTotal, expCasa, expFora, infoStats };
 }
 
 async function analisarMotor(idx, btn)
 {
   let j = todosJogos[idx];
   let div = document.getElementById('analise-' + idx);
-  btn.innerText = '🧠 MOTOR A ANALISAR...';
+  btn.innerText = '🧠 MOTOR A BUSCAR ESTATISTICAS DAS 2 EQUIPAS...';
   btn.disabled = true;
-  let resultado = motorInteligente(j);
+  div.innerHTML = `<div class="previsao"><b>⏳ A BUSCAR ESTATISTICAS REAIS...</b><br><span class="small">🏠 ${j.teams.home.name} - 1 pedido<br>✈️ ${j.teams.away.name} - 1 pedido<br>Se já buscou hoje, usa o cache e não gasta!</span></div>`;
+  // ===== JEITO 2 - 2 PEDIDOS: 1 PARA CADA EQUIPA DESTE JOGO =====
+  let statsCasa = await getTeamStats(j.league.id, j.league.season, j.teams.home.id);
+  let statsFora = await getTeamStats(j.league.id, j.league.season, j.teams.away.id);
+  btn.innerText = '🧠 MOTOR A ANALISAR...';
+  let resultado = motorInteligente(j, statsCasa, statsFora);
   let mercados = resultado.mercados;
   let perfil = resultado.perfil;
   for(let i = 0; i < mercados.length; i++)
   {
     let m = mercados[i];
-    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${perfil.nome}</span><br><br><b>Analisando ${i+1}/${mercados.length} opções...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
+    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${perfil.nome}</span><br><span class="small">${resultado.infoStats || ''}</span><br><br><b>Analisando ${i+1}/${mercados.length} opções...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
     await new Promise(r => setTimeout(r, 30));
   }
   if(filtroAtual === 'Over') mercados = mercados.filter(m => m.nome.includes('Mais'));
@@ -763,7 +869,7 @@ async function analisarMotor(idx, btn)
   });
   top.sort((a,b) => b.conf - a.conf);
   let numeroFicha = Math.ceil(jaMostrados.length / 3);
-  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} OPÇÕES (42 MERCADOS)!</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Golos esperados: ${resultado.expTotal.toFixed(1)}<br>✅ Ficha Nº ${numeroFicha} para este jogo!</span></div>`;
+  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} OPÇÕES (42 MERCADOS)!</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Golos esperados: ${resultado.expTotal.toFixed(1)} (Casa ${resultado.expCasa.toFixed(2)} - Fora ${resultado.expFora.toFixed(2)})<br>${resultado.infoStats || ''}<br>✅ Ficha Nº ${numeroFicha} para este jogo!</span></div>`;
   html += `<div style="margin-top:10px"><b>✅ TOP 3 - FICHA Nº ${numeroFicha}:</b></div>`;
   j._top = top;
   top.forEach((m,i) =>
