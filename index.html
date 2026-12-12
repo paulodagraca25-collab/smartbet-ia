@@ -200,7 +200,6 @@ async function buscarJogos()
   }
   let agora = new Date();
   todosJogos = res.filter(f => f.fixture.status.short === 'NS' && new Date(f.fixture.date) > agora);
-  // ALTERAÇÃO 1 - LIGAS DE A-Z: ordena pelo nome da liga A-Z, depois pelo país
   todosJogos.sort((a,b) =>
   {
     let la = (a.league.name || '').toLowerCase();
@@ -235,7 +234,6 @@ function renderLigas()
     }
     ligas[id].lista.push(j);
   });
-  // ALTERAÇÃO 1 - LIGAS DE A-Z: ordena pelo nome A-Z, se nome igual desempata pelo país
   let arr = Object.values(ligas).sort((a,b) =>
   {
     let na = (a.nome || '').toLowerCase();
@@ -297,7 +295,7 @@ function renderJogosDaLiga()
   document.getElementById('areaJogos').innerHTML = html;
 }
 
-// ALTERAÇÃO 2 - PERCENTAGEM 60% ATÉ 95% MÁXIMO
+// ===== CORREÇÃO - PERCENTAGEM ESPALHADA 60% ATÉ 95% - NÃO TUDO 95% =====
 function clamp(v)
 {
   return Math.max(60, Math.min(95, Math.round(v)));
@@ -553,13 +551,15 @@ function motorInteligente(j)
   let expFora = expTotal * 0.45;
 
   let mercados = [];
+  // CORREÇÃO - NÃO CHUTAR TUDO PARA 95%!
+  // Antes: conf = 60 + base + variação grande = tudo 95%
+  // Agora: conf = 60 + (base * 0.30) + variação pequena = espalhado 60% até 95%!
   function add(nome, categoria, base, motivo)
   {
     let indice = mercados.length;
-    let variacaoJogo = Math.round((hash(indice * 7 + 1) - 0.5) * 14);
-    let variacaoCategoria = Math.round((hash(indice * 13 + 5) - 0.5) * 8);
-    let conf = 60 + base + variacaoJogo + variacaoCategoria;
-    // ALTERAÇÃO 2 - PERCENTAGEM 60% ATÉ 95% MÁXIMO
+    let variacaoJogo = Math.round((hash(indice * 7 + 1) - 0.5) * 8);
+    let variacaoCategoria = Math.round((hash(indice * 13 + 5) - 0.5) * 4);
+    let conf = 60 + (base * 0.30) + variacaoJogo + variacaoCategoria;
     conf = Math.max(60, Math.min(conf, 95));
     mercados.push({ nome, conf: Math.round(conf), motivo, categoria });
   }
@@ -582,7 +582,7 @@ function motorInteligente(j)
   add(`2 EQUIP MARCAM - Sim`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, `${perfil.nome} - As duas marcam!`);
   add(`2 EQUIP MARCAM - Não`, 'btts', -perfil.btts + (perfil.golos < 0 ? 8 : 0), `Jogo fechado!`);
 
-  // 5. TOTAIS - ESCADA COMPLETA
+  // 5. TOTAIS - ESCADA COMPLETA - USA O p DIRETO, SEM SOMAR 60 DE NOVO!
   function addTotais(prefixo, exp, categoria)
   {
     let linhasMais = [0.5, 1.5, 2.5, 3.5, 4.5];
@@ -590,14 +590,16 @@ function motorInteligente(j)
     linhasMais.forEach(l =>
     {
       let p = probMais(exp, l);
-      add(`${prefixo} - Mais ${l}`, categoria, p - 60, `Esperado ${exp.toFixed(1)} golos. Escada completa.`);
+      let confFinal = Math.max(60, Math.min(95, Math.round(p)));
+      mercados.push({ nome: `${prefixo} - Mais ${l}`, conf: confFinal, motivo: `Esperado ${exp.toFixed(1)} golos. Escada completa.`, categoria });
     });
     linhasMenos.forEach(l =>
     {
       let pMais = probMais(exp, l);
       let p = 100 - pMais + 8;
       if(l === 0.5) p = 100 - probMais(exp, 0.5) + 2;
-      add(`${prefixo} - Menos ${l}`, categoria, p - 60, `Esperado ${exp.toFixed(1)} golos. Escada completa.`);
+      let confFinal = Math.max(60, Math.min(95, Math.round(p)));
+      mercados.push({ nome: `${prefixo} - Menos ${l}`, conf: confFinal, motivo: `Esperado ${exp.toFixed(1)} golos. Escada completa.`, categoria });
     });
   }
   addTotais(`Total golos`, expTotal, 'total');
