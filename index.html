@@ -42,12 +42,12 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <body>
 <div class="top">
 <h1>SMARTBET <span>IA - ELEPHANTBET FISICA</span> 🧠🔥</h1>
-<div class="sub">Só Física • Totais escada completa • Handicap (0:1) (0:2) (0:3) + (0:4) (0:5) só se Top 5 vs Fim da tabela • Alcance 0-1, 2-3, 4-5, 6+ • Margem Vencedora 1, 2, 3+ • Liga = 1 pedido • Jogo = 1 pedido H2H • Motor TOP 3 = 0 pedidos</div>
+<div class="sub">SEM TABELA • Liga = 0 pedidos • Jogo = 1 pedido H2H • Motor TOP 3 = 0 pedidos • Totais escada • Handicap até 3 + 4/5 só se H2H mostrar goleada • Alcance 0-1, 2-3, 4-5, 6+ • Margem Vencedora 1, 2, 3+</div>
 <input id="k1" placeholder="KEY 1">
 <input id="k2" placeholder="KEY 2">
 <input id="k3" placeholder="KEY 3">
 <button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE</button>
-<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span> • Tabelas: <span id="countTabelas">0</span></div>
+<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span></div>
 </div>
 <div class="tabs">
 <div class="tab active" id="tabJogos" onclick="mostrar('jogos')">🎮 JOGOS</div>
@@ -84,7 +84,6 @@ let ligaAtual = null;
 let filtroAtual = 'Todos';
 let pedidosHoje = 0;
 let jaMostradosPorJogo = {};
-let tabelasCache = {};
 let h2hCache = {};
 function getKeys(){
   keys = [document.getElementById('k1').value.trim(), document.getElementById('k2').value.trim(), document.getElementById('k3').value.trim()].filter(k=>k.length>10);
@@ -99,13 +98,7 @@ window.onload=()=>{
 }
 function atualizarPedidos(){
   document.getElementById('countPedidos').innerText = pedidosHoje;
-  document.getElementById('countTabelas').innerText = Object.keys(tabelasCache).length;
   localStorage.setItem('sb_pedidos', pedidosHoje);
-}
-function getSeason(){
-  let agora = new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Luanda'}));
-  let ano = agora.getFullYear(); let mes = agora.getMonth()+1;
-  return mes>=7 ? ano : ano-1;
 }
 async function fetchComKeys(url){
   getKeys();
@@ -169,7 +162,7 @@ async function buscarJogos(){
     return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
   document.getElementById('loading').style.display='none';
-  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas separadas por ID + País!';
+  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas separadas por ID + País! SEM TABELA - Liga abre logo!';
   ligaAtual=null; renderLigas();
 }
 function renderLigas(){
@@ -185,31 +178,16 @@ function renderLigas(){
     return (ligas[a].pais||'').localeCompare(ligas[b].pais||'');
   });
   if(ids.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos futuros hoje.</div>'; return; }
-  let html=`<div class="card"><b>📚 LIGAS A-Z - ${ids.length} ligas • ${todosJogos.length} jogos</b><br><span class="small">Separadas por ID + País • Clicar na liga = 1 pedido (tabela)</span></div>`;
+  let html=`<div class="card"><b>📚 LIGAS A-Z - ${ids.length} ligas • ${todosJogos.length} jogos</b><br><span class="small">Sem tabela classificativa • Clicar na liga = 0 pedidos - abre logo!</span></div>`;
   ids.forEach(id=>{
     let L = ligas[id];
-    let temTabela = tabelasCache[id] ? '✅ Tabela guardada' : '⏳ Sem tabela ainda';
-    html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga(${id})"><b>🏆 ${L.nome}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${L.jogos.length} jogos</span><br><span class="small">🌍 ${L.pais} • ${temTabela} ➡️</span></div>`;
+    html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga(${id})"><b>🏆 ${L.nome}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${L.jogos.length} jogos</span><br><span class="small">🌍 ${L.pais} • 0 pedidos ➡️</span></div>`;
   });
   document.getElementById('areaJogos').innerHTML=html;
 }
-async function abrirLiga(id){
+// SEM TABELA - ABRE LOGO, 0 PEDIDOS!
+function abrirLiga(id){
   ligaAtual=Number(id); filtroAtual='Todos';
-  if(tabelasCache[id]){ renderJogosDaLiga(); return; }
-  document.getElementById('areaJogos').innerHTML='<div class="card"><b>⏳ A buscar tabela da liga... 1 pedido...</b><br><span class="small">Posição, pontos, golos, forma dos últimos 5!</span></div>';
-  let season = getSeason();
-  let j = await fetchComKeys(`https://v3.football.api-sports.io/standings?league=${id}&season=${season}`);
-  if(j && j.response && j.response.length>0){
-    let standings = j.response[0].league.standings[0];
-    let mapa = {};
-    standings.forEach(s=>{
-      let formaStr = s.form||'';
-      let pontosForma = 0;
-      for(let ch of formaStr){ if(ch==='W') pontosForma+=3; else if(ch==='D') pontosForma+=1; }
-      mapa[s.team.id] = { pos: s.rank, pontos: s.points, gm: s.all.goals.for, gs: s.all.goals.against, forma: formaStr, pontosForma: pontosForma, jogos: s.all.played, vit: s.all.win, emp: s.all.draw, der: s.all.lose };
-    });
-    tabelasCache[id]=mapa; atualizarPedidos();
-  } else { tabelasCache[id]={}; atualizarPedidos(); }
   renderJogosDaLiga();
 }
 function voltarLigas(){ ligaAtual=null; renderLigas(); }
@@ -219,44 +197,18 @@ function renderJogosDaLiga(){
   if(lista.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos.</div>'; return; }
   let nomeLiga = lista[0].league.name;
   let paisLiga = lista[0].league.country||'';
-  let html=`<div class="card"><b>🏆 ${nomeLiga} - ${paisLiga} - ${lista.length} Jogos</b><br><span class="small">✅ Tabela guardada - Clicar no jogo = 1 pedido (frente a frente)</span><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z</button></div>`;
+  let html=`<div class="card"><b>🏆 ${nomeLiga} - ${paisLiga} - ${lista.length} Jogos</b><br><span class="small">✅ Sem tabela - Motor usa Frente a Frente + Perfil da Liga • Clicar no jogo = 1 pedido (frente a frente)</span><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z</button></div>`;
   html+=`<div class="filtros"><div class="filtro ${filtroAtual==='Todos'?'active':''}" onclick="setFiltro('Todos')">Todos</div><div class="filtro ${filtroAtual==='+80%'?'active':''}" onclick="setFiltro('+80%')">🔥 +80%</div><div class="filtro ${filtroAtual==='Total golos'?'active':''}" onclick="setFiltro('Total golos')">Total golos</div><div class="filtro ${filtroAtual==='2 EQUIP MARCAM'?'active':''}" onclick="setFiltro('2 EQUIP MARCAM')">2 EQUIP MARCAM</div></div>`;
   lista.forEach(j=>{
     let idx=todosJogos.indexOf(j);
-    let tab = tabelasCache[ligaAtual]||{};
-    let infoCasa = tab[j.teams.home.id] ? `#${tab[j.teams.home.id].pos} • ${tab[j.teams.home.id].pontos} pts • Forma ${tab[j.teams.home.id].forma}` : 'Sem tabela';
-    let infoFora = tab[j.teams.away.id] ? `#${tab[j.teams.away.id].pos} • ${tab[j.teams.away.id].pontos} pts • Forma ${tab[j.teams.away.id].forma}` : 'Sem tabela';
-    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country||''} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}</span><br><span class="badge">🏠 ${j.teams.home.name} - ${infoCasa}</span><br><span class="badge">✈️ ${j.teams.away.name} - ${infoFora}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR ELEPHANTBET - ANALISAR! (1 pedido H2H + TOP 3 grátis)</button><div id="analise-${idx}"></div></div>`;
+    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country||''} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}</span><br><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR ELEPHANTBET - ANALISAR! (1 pedido H2H + TOP 3 grátis)</button><div id="analise-${idx}"></div></div>`;
   });
   document.getElementById('areaJogos').innerHTML=html;
-}
-function calcularForca(j, h2h){
-  let tab = tabelasCache[j.league.id]||{};
-  let casa = tab[j.teams.home.id];
-  let fora = tab[j.teams.away.id];
-  if(!casa || !fora) return null;
-  let diffPontos = casa.pontos - fora.pontos;
-  let diffPos = fora.pos - casa.pos;
-  let diffGolos = (casa.gm - casa.gs) - (fora.gm - fora.gs);
-  let diffForma = casa.pontosForma - fora.pontosForma;
-  let h2hBonus = 0;
-  if(h2h) h2hBonus = (h2h.casaWins - h2h.foraWins)*2;
-  let forcaCasa = diffPontos*1.2 + diffPos*1.5 + diffGolos*0.4 + diffForma*1.0 + h2hBonus;
-  let mediaGolosCasa = casa.gm/Math.max(1,casa.jogos);
-  let mediaGolosFora = fora.gm/Math.max(1,fora.jogos);
-  let mediaSofridosCasa = casa.gs/Math.max(1,casa.jogos);
-  let mediaSofridosFora = fora.gs/Math.max(1,fora.jogos);
-  let golosEsperadosTotal = (mediaGolosCasa + mediaGolosFora + mediaSofridosCasa + mediaSofridosFora)/2;
-  golosEsperadosTotal = Math.max(0.8, Math.min(4.5, golosEsperadosTotal));
-  let golosEsperadosCasa = Math.max(0.3, Math.min(3.5, (mediaGolosCasa + mediaSofridosFora)/2));
-  let golosEsperadosFora = Math.max(0.2, Math.min(3.0, (mediaGolosFora + mediaSofridosCasa)/2));
-  let bttsScore = mediaGolosCasa + mediaGolosFora;
-  return { forcaCasa, diffPontos, diffPos, diffGolos, diffForma, h2hBonus, golosEsperadosTotal, golosEsperadosCasa, golosEsperadosFora, bttsScore, casa, fora };
 }
 function motorInteligente(j, h2h){
   let casaNome = j.teams.home.name, foraNome = j.teams.away.name;
   let liga = (j.league.name||'').toLowerCase();
-  let perfilNome = 'Dados Reais da Tabela';
+  let perfilNome = 'Perfil da Liga + Frente a Frente';
   let base = { golos: 0, btts: 0, casa: 0, cantos: 0, fisico: 0 };
   if(liga.includes('champions') || liga.includes('europa league')){ perfilNome='Champions - Jogo aberto'; base={golos:12,btts:14,casa:2,cantos:10,fisico:8}; }
   else if(liga.includes('premier')){ perfilNome='Premier League - Ritmo louco'; base={golos:14,btts:15,casa:4,cantos:14,fisico:10}; }
@@ -266,17 +218,29 @@ function motorInteligente(j, h2h){
   else if(liga.includes('ligue 1')){ perfilNome='Ligue 1 - Jovem e ofensiva'; base={golos:8,btts:10,casa:5,cantos:8,fisico:4}; }
   else if(liga.includes('eredivisie') || liga.includes('portugal')){ perfilNome='Liga ofensiva'; base={golos:11,btts:12,casa:5,cantos:9,fisico:3}; }
   else if(liga.includes('girabola')){ perfilNome='Girabola - Casa muito forte'; base={golos:-4,btts:-2,casa:15,cantos:3,fisico:12}; }
-  let real = calcularForca(j, h2h);
+  // Ajuste só com Frente a Frente - SEM TABELA!
   let ajusteCasa = 0, ajusteGolos = 0, ajusteBtts = 0;
-  let textoReal = 'Sem tabela - a usar perfil da liga';
+  let textoReal = 'Perfil da liga + Frente a Frente - Sem tabela';
   let expTotal = 2.6, expCasa = 1.4, expFora = 1.1;
-  if(real){
-    ajusteCasa = Math.max(-20, Math.min(20, real.forcaCasa));
-    ajusteGolos = Math.max(-10, Math.min(10, (real.golosEsperadosTotal-2.6)*8));
-    ajusteBtts = Math.max(-10, Math.min(10, (real.bttsScore-2.5)*6));
-    expTotal = real.golosEsperadosTotal; expCasa = real.golosEsperadosCasa; expFora = real.golosEsperadosFora;
-    textoReal = `📊 DADOS REAIS: Casa #${real.casa.pos} (${real.casa.pontos} pts, Forma ${real.casa.forma}) vs Fora #${real.fora.pos} (${real.fora.pontos} pts, Forma ${real.fora.forma}) • Diff ${real.diffPontos} pts • Golos esperados ${expTotal.toFixed(1)} • H2H Bónus ${real.h2hBonus}`;
-    if(h2h) textoReal += ` • H2H: ${h2h.casaWins}V - ${h2h.empates}E - ${h2h.foraWins}V`;
+  let h2hBonus = 0;
+  let goleadaH2H = false;
+  let goleadaLado = '';
+  if(h2h){
+    h2hBonus = (h2h.casaWins - h2h.foraWins)*3;
+    ajusteCasa = Math.max(-15, Math.min(15, h2hBonus));
+    let totalJogosH2H = Math.max(1, h2h.casaWins + h2h.foraWins + h2h.empates);
+    let mediaGolosH2H = (h2h.golosCasa + h2h.golosFora) / totalJogosH2H;
+    expTotal = Math.max(1.2, Math.min(4.2, mediaGolosH2H));
+    expCasa = Math.max(0.4, Math.min(3.2, (h2h.golosCasa / totalJogosH2H) + 0.4));
+    expFora = Math.max(0.3, Math.min(2.8, (h2h.golosFora / totalJogosH2H)));
+    ajusteGolos = Math.max(-8, Math.min(8, (expTotal-2.6)*6));
+    ajusteBtts = Math.max(-8, Math.min(8, (expTotal-2.5)*5));
+    textoReal = `⚔️ FRENTE A FRENTE: ${h2h.casaWins}V - ${h2h.empates}E - ${h2h.foraWins}V • Golos H2H: ${h2h.golosCasa} - ${h2h.golosFora} • Esperados ${expTotal.toFixed(1)} golos • ${perfilNome}`;
+    // REGRA DO COTA - GOLEADA NO H2H: se uma equipa ganhou quase todos os H2H por muitos golos, pode dar Handicap 4 e 5
+    let diffGolosH2H = h2h.golosCasa - h2h.golosFora;
+    if(h2h.casaWins >= 4 && h2h.foraWins === 0 && diffGolosH2H >= 8){ goleadaH2H = true; goleadaLado = 'casa'; }
+    if(h2h.foraWins >= 4 && h2h.casaWins === 0 && diffGolosH2H <= -8){ goleadaH2H = true; goleadaLado = 'fora'; }
+    if(goleadaH2H) textoReal += ` • 🔥 GOLEADA NO H2H! Handicap 4 e 5 liberado!`;
   }
   let hora = new Date(j.fixture.date).getHours();
   let bonusHora = hora>=20 ? {golos:6,parte2:8,parte1:2} : hora>=18 ? {golos:3,parte2:5,parte1:3} : hora<14 ? {golos:-3,parte2:0,parte1:6} : {golos:0,parte2:0,parte1:0};
@@ -306,7 +270,7 @@ function motorInteligente(j, h2h){
   let g = base.golos + ajusteGolos;
   let b = base.btts + ajusteBtts;
   add(`1x2 - 1 - ${casaNome}`, '1x2', c+4, `1 = Casa ganha! ${textoReal}`);
-  add(`1x2 - X - Empate`, '1x2', -Math.abs(c)+2, `X = Empate! Jogo equilibrado pelos dados!`);
+  add(`1x2 - X - Empate`, '1x2', -Math.abs(c)+2, `X = Empate! Jogo equilibrado!`);
   add(`1x2 - 2 - ${foraNome}`, '1x2', -c + b + 2, `2 = Fora ganha! ${textoReal}`);
   add(`Hipotese dupla - 1X - Casa ou Empate`, 'hipotese', c+6, `1X - Casa ganha ou empata!`);
   add(`Hipotese dupla - 12 - Casa ou Fora`, 'hipotese', 8, `12 - Qualquer equipa ganha, sem empate!`);
@@ -336,31 +300,20 @@ function motorInteligente(j, h2h){
     let conf = Math.max(62, Math.min(93, 60 + confBase + variacao));
     mercados.push({nome, conf: Math.round(conf), motivo, categoria: 'handicap'});
   }
-  // HANDICAP NORMAL - SEMPRE APARECE - ATÉ 3
   addHandicap(`Handicap - ${jogo} (0:1) - Fora +1, Casa precisa ganhar por 2`, c+4, `Casa forte? ${textoReal}`);
   addHandicap(`Handicap - ${jogo} (0:2) - Fora +2, Casa precisa ganhar por 3`, c-2, `Handicap de goleada da casa! ${textoReal}`);
   addHandicap(`Handicap - ${jogo} (0:3) - Fora +3, Casa precisa ganhar por 4`, c-8, `Casa só ganha este handicap se golear por 4!`);
   addHandicap(`Handicap - ${jogo} (1:0) - Casa +1, Fora precisa ganhar por 2`, -c+4, `Casa com vantagem! Fora precisa ganhar por 2! ${textoReal}`);
   addHandicap(`Handicap - ${jogo} (2:0) - Casa +2, Fora precisa ganhar por 3`, -c-2, `Handicap de remontada! Casa já começa 2-0!`);
   addHandicap(`Handicap - ${jogo} (3:0) - Casa +3, Fora precisa ganhar por 4`, -c-8, `Casa já começa 3-0! Fora só ganha se golear por 4!`);
-  // === NOVA REGRA DO COTA - HANDICAP 4 E 5 SÓ SE FOR DAVID CONTRA GOLIAS ===
-  // Só se: equipa forte no Top 3 ou Top 5 + equipa fraca no fim da tabela (10+ posições abaixo) + 15+ pontos de diferença
-  // Dados vêm da API - tabela real!
-  if(real){
-    let casaTop = real.casa.pos <= 5;
-    let foraTop = real.fora.pos <= 5;
-    let casaFim = real.casa.pos >= real.fora.pos + 10;
-    let foraFim = real.fora.pos >= real.casa.pos + 10;
-    // Casa é Top 5 e Fora está no fim, com 15+ pontos a menos
-    if(casaTop && foraFim && real.diffPontos >= 15){
-      addHandicap(`Handicap - ${jogo} (0:4) - Fora +4, Casa precisa ganhar por 5`, c-12, `GOLEADA! Casa #${real.casa.pos} Top 5 vs Fora #${real.fora.pos} fim da tabela, ${real.diffPontos} pts de diferença! ${textoReal}`);
-      addHandicap(`Handicap - ${jogo} (0:5) - Fora +5, Casa precisa ganhar por 6`, c-16, `GOLEADA HISTÓRICA! Casa #${real.casa.pos} Top 5 vs Fora #${real.fora.pos} fim da tabela, ${real.diffPontos} pts de diferença!`);
-    }
-    // Fora é Top 5 e Casa está no fim, com 15+ pontos a menos
-    if(foraTop && casaFim && real.diffPontos <= -15){
-      addHandicap(`Handicap - ${jogo} (4:0) - Casa +4, Fora precisa ganhar por 5`, -c-12, `GOLEADA FORA! Fora #${real.fora.pos} Top 5 vs Casa #${real.casa.pos} fim da tabela, ${Math.abs(real.diffPontos)} pts de diferença! ${textoReal}`);
-      addHandicap(`Handicap - ${jogo} (5:0) - Casa +5, Fora precisa ganhar por 6`, -c-16, `GOLEADA HISTÓRICA FORA! Fora #${real.fora.pos} Top 5 vs Casa #${real.casa.pos} fim da tabela, ${Math.abs(real.diffPontos)} pts de diferença!`);
-    }
+  // REGRA DO COTA - HANDICAP 4 E 5 SÓ SE H2H MOSTRAR GOLEADA - SEM TABELA!
+  if(goleadaH2H && goleadaLado==='casa'){
+    addHandicap(`Handicap - ${jogo} (0:4) - Fora +4, Casa precisa ganhar por 5`, c-12, `GOLEADA NO H2H! Casa ganhou quase todos os frente a frente por muitos golos! ${textoReal}`);
+    addHandicap(`Handicap - ${jogo} (0:5) - Fora +5, Casa precisa ganhar por 6`, c-16, `GOLEADA HISTÓRICA NO H2H! ${textoReal}`);
+  }
+  if(goleadaH2H && goleadaLado==='fora'){
+    addHandicap(`Handicap - ${jogo} (4:0) - Casa +4, Fora precisa ganhar por 5`, -c-12, `GOLEADA NO H2H! Fora ganhou quase todos os frente a frente por muitos golos! ${textoReal}`);
+    addHandicap(`Handicap - ${jogo} (5:0) - Casa +5, Fora precisa ganhar por 6`, -c-16, `GOLEADA HISTÓRICA NO H2H! ${textoReal}`);
   }
   add(`Total cantos - Mais 8.5`, 'cantos', base.cantos+base.fisico-2, `${perfilNome} - Muitos cantos!`);
   add(`Total cantos - Mais 9.5`, 'cantos', base.cantos+base.fisico-4, `Jogo aberto = mais cantos!`);
@@ -473,7 +426,7 @@ async function analisarMotor(idx, btn){
   let resultado = motorInteligente(j, h2h);
   let mercados = resultado.mercados;
   for(let i=0; i<mercados.length; i++){
-    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR ELEPHANTBET A ANALISAR COM DADOS REAIS...</b><br><span class="small">${resultado.textoReal}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados reais...</b><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div></div>`;
+    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR ELEPHANTBET A ANALISAR...</b><br><span class="small">${resultado.textoReal}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados...</b><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div></div>`;
     await new Promise(r=>setTimeout(r, 20));
   }
   if(filtroAtual==='Total golos') mercados = mercados.filter(m=>m.nome.includes('Total golos'));
