@@ -33,7 +33,6 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 .ficha-hist.entrou{border-color:#22ff88;background:#0a2a1a}
 .ficha-hist.caiu{border-color:#ff4444;background:#2a0a0a}
 .btn-mini{padding:8px 12px;border-radius:10px;border:0;font-weight:900;cursor:pointer;margin:2px}
-/* NOVA FUNÇÃO - JOGOS CULPADOS NO HISTÓRICO */
 .jogo-hist{border:1px solid #2a4a3a;border-radius:10px;padding:8px;margin-top:6px;cursor:pointer}
 .jogo-hist.cinzento{background:#1a1a1a;border-color:#555;color:#bbb}
 .jogo-hist.culpado{background:#2a0a0a;border-color:#ff4444;color:#fff}
@@ -157,23 +156,39 @@ async function buscarJogos(){
   ligaAtual=null; renderLigas();
 }
 function renderLigas(){
-  let ligas={}; todosJogos.forEach(j=>{ if(!ligas[j.league.name]) ligas[j.league.name]=[]; ligas[j.league.name].push(j); });
-  let nomes=Object.keys(ligas).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
-  if(nomes.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos futuros hoje.</div>'; return; }
-  let html=`<div class="card"><b>📚 LIGAS A-Z - ${nomes.length} ligas • ${todosJogos.length} jogos</b></div>`;
-  nomes.forEach(nome=>{ html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga('${nome.replace(/'/g,"\\'")}')"><b>🏆 ${nome}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${ligas[nome].length} jogos</span><br><span class="small">${ligas[nome][0].league.country||''} ➡️</span></div>`; });
+  let ligas={};
+  todosJogos.forEach(j=>{
+    let id = j.league.id;
+    if(!ligas[id]) ligas[id] = { nome: j.league.name, pais: j.league.country||'', jogos: [] };
+    ligas[id].jogos.push(j);
+  });
+  let ids = Object.keys(ligas).sort((a,b)=>{
+    let la = (ligas[a].nome||'').toLowerCase(), lb = (ligas[b].nome||'').toLowerCase();
+    if(la!==lb) return la.localeCompare(lb);
+    return (ligas[a].pais||'').localeCompare(ligas[b].pais||'');
+  });
+  if(ids.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos futuros hoje.</div>'; return; }
+  let html=`<div class="card"><b>📚 LIGAS A-Z - ${ids.length} ligas • ${todosJogos.length} jogos</b><br><span class="small">Agora separado por País - Premier League Inglaterra ≠ Hong Kong!</span></div>`;
+  ids.forEach(id=>{
+    let L = ligas[id];
+    let nomeSeguro = (L.nome||'').replace(/'/g,"\\'");
+    html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga(${id})"><b>🏆 ${L.nome}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${L.jogos.length} jogos</span><br><span class="small">🌍 ${L.pais} ➡️</span></div>`;
+  });
   document.getElementById('areaJogos').innerHTML=html;
 }
-function abrirLiga(nome){ ligaAtual=nome; filtroAtual='Todos'; renderJogosDaLiga(); }
+function abrirLiga(id){ ligaAtual=Number(id); filtroAtual='Todos'; renderJogosDaLiga(); }
 function voltarLigas(){ ligaAtual=null; renderLigas(); }
 function setFiltro(f){ filtroAtual=f; renderJogosDaLiga(); }
 function renderJogosDaLiga(){
-  let lista = todosJogos.filter(j=>j.league.name===ligaAtual);
-  let html=`<div class="card"><b>🏆 ${ligaAtual} - ${lista.length} Jogos</b><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z</button></div>`;
+  let lista = todosJogos.filter(j=>j.league.id===ligaAtual);
+  if(lista.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos.</div>'; return; }
+  let nomeLiga = lista[0].league.name;
+  let paisLiga = lista[0].league.country||'';
+  let html=`<div class="card"><b>🏆 ${nomeLiga} - ${paisLiga} - ${lista.length} Jogos</b><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z</button></div>`;
   html+=`<div class="filtros"><div class="filtro ${filtroAtual==='Todos'?'active':''}" onclick="setFiltro('Todos')">Todos</div><div class="filtro ${filtroAtual==='+80%'?'active':''}" onclick="setFiltro('+80%')">🔥 +80%</div><div class="filtro ${filtroAtual==='Over'?'active':''}" onclick="setFiltro('Over')">Over</div><div class="filtro ${filtroAtual==='BTTS'?'active':''}" onclick="setFiltro('BTTS')">BTTS</div><div class="filtro ${filtroAtual==='Seleções'?'active':''}" onclick="setFiltro('Seleções')">🌍 Seleções</div></div>`;
   lista.forEach(j=>{
     let idx=todosJogos.indexOf(j);
-    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br><span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR INTELIGENTE - ANALISAR!</button><div id="analise-${idx}"></div></div>`;
+    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country||''} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br><span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR INTELIGENTE - ANALISAR!</button><div id="analise-${idx}"></div></div>`;
   });
   document.getElementById('areaJogos').innerHTML=html;
 }
@@ -393,7 +408,6 @@ function marcarFicha(id, status){
   localStorage.setItem('sb_historico', JSON.stringify(historico));
   atualizarHistorico();
 }
-// NOVA FUNÇÃO - Marcar só o jogo que lixou a ficha
 function marcarJogoCulpado(id, idxPalpite){
   let f = historico.find(x=>x.id===id);
   if(!f) return;
