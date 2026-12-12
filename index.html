@@ -200,14 +200,15 @@ async function buscarJogos()
   }
   let agora = new Date();
   todosJogos = res.filter(f => f.fixture.status.short === 'NS' && new Date(f.fixture.date) > agora);
+  // ALTERAÇÃO 1 - LIGAS DE A-Z: ordena pelo nome da liga A-Z, depois pelo país
   todosJogos.sort((a,b) =>
   {
-    let pa = (a.league.country || '').toLowerCase();
-    let pb = (b.league.country || '').toLowerCase();
-    if(pa !== pb) return pa.localeCompare(pb);
     let la = (a.league.name || '').toLowerCase();
     let lb = (b.league.name || '').toLowerCase();
     if(la !== lb) return la.localeCompare(lb);
+    let pa = (a.league.country || '').toLowerCase();
+    let pb = (b.league.country || '').toLowerCase();
+    if(pa !== pb) return pa.localeCompare(pb);
     return new Date(a.fixture.date) - new Date(b.fixture.date);
   });
   document.getElementById('loading').style.display = 'none';
@@ -234,19 +235,22 @@ function renderLigas()
     }
     ligas[id].lista.push(j);
   });
+  // ALTERAÇÃO 1 - LIGAS DE A-Z: ordena pelo nome A-Z, se nome igual desempata pelo país
   let arr = Object.values(ligas).sort((a,b) =>
   {
+    let na = (a.nome || '').toLowerCase();
+    let nb = (b.nome || '').toLowerCase();
+    if(na !== nb) return na.localeCompare(nb);
     let pa = (a.pais || '').toLowerCase();
     let pb = (b.pais || '').toLowerCase();
-    if(pa !== pb) return pa.localeCompare(pb);
-    return a.nome.toLowerCase().localeCompare(b.nome.toLowerCase());
+    return pa.localeCompare(pb);
   });
   if(arr.length === 0)
   {
     document.getElementById('areaJogos').innerHTML = '<div class="card">Sem jogos futuros hoje.</div>';
     return;
   }
-  let html = `<div class="card"><b>📚 LIGAS POR PAÍS - ${arr.length} ligas • ${todosJogos.length} jogos</b><br><span class="small">Organizado por ID + País. Bundesliga Alemanha (ID 78) ≠ Bundesliga Áustria (ID 218)!</span></div>`;
+  let html = `<div class="card"><b>📚 LIGAS A-Z - ${arr.length} ligas • ${todosJogos.length} jogos</b><br><span class="small">Organizado por ID + País, de A-Z. Bundesliga Alemanha (ID 78) ≠ Bundesliga Áustria (ID 218)!</span></div>`;
   arr.forEach(l =>
   {
     html += `<div class="card" style="cursor:pointer" onclick="abrirLiga(${l.id})"><b>🏆 ${l.nome}</b><br><span class="small">🌍 ${l.pais} • ID ${l.id}</span><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${l.lista.length} jogos</span><br><span class="small">${l.pais} ➡️</span></div>`;
@@ -293,9 +297,10 @@ function renderJogosDaLiga()
   document.getElementById('areaJogos').innerHTML = html;
 }
 
+// ALTERAÇÃO 2 - PERCENTAGEM 60% ATÉ 95% MÁXIMO
 function clamp(v)
 {
-  return Math.max(62, Math.min(93, Math.round(v)));
+  return Math.max(60, Math.min(95, Math.round(v)));
 }
 
 function probMais(exp, linha)
@@ -554,7 +559,8 @@ function motorInteligente(j)
     let variacaoJogo = Math.round((hash(indice * 7 + 1) - 0.5) * 14);
     let variacaoCategoria = Math.round((hash(indice * 13 + 5) - 0.5) * 8);
     let conf = 60 + base + variacaoJogo + variacaoCategoria;
-    conf = Math.max(62, Math.min(conf, 93));
+    // ALTERAÇÃO 2 - PERCENTAGEM 60% ATÉ 95% MÁXIMO
+    conf = Math.max(60, Math.min(conf, 95));
     mercados.push({ nome, conf: Math.round(conf), motivo, categoria });
   }
 
