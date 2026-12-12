@@ -90,6 +90,7 @@ let jaMostradosPorJogo = {};
 let teamStatsCache = {};
 let espnStandingsCache = {};
 let espnScheduleCache = {};
+let espnTeamsCache = {};
 
 function getKeys()
 {
@@ -127,8 +128,9 @@ function atualizarPedidos()
   localStorage.setItem('sb_pedidos', pedidosHoje);
 }
 
-// ===== ESPN - MAPA API-FOOTBALL ID -> ESPN SLUG =====
+// ===== CORRIGIDO - ESPN - MAPA API-FOOTBALL ID -> ESPN SLUG =====
 // API-Football usa ID numero, ESPN usa slug tipo ger.1, eng.1
+// Ex: API-Football 140 = La Liga = ESPN esp.1 - É a mesma liga, só o nome muda!
 function getEspnSlug(leagueId, nomeLiga, paisLiga)
 {
   let mapa = {
@@ -146,7 +148,9 @@ function getEspnSlug(leagueId, nomeLiga, paisLiga)
     71: 'bra.1', 72: 'bra.2', 128: 'arg.1',
     239: 'col.1', 265: 'chi.1', 281: 'peru.1', 268: 'uru.1', 284: 'par.1', 242: 'ecu.1'
   };
+  // 1º Tenta pelo ID - Mais certo! Ex: 140 -> esp.1
   if(mapa[leagueId]) return mapa[leagueId];
+  // 2º Se não achou pelo ID, tenta pelo nome + país - Ex: La Liga + Spain -> esp.1
   let liga = (nomeLiga || '').toLowerCase();
   let pais = (paisLiga || '').toLowerCase();
   if(liga.includes('champions')) return 'uefa.champions';
@@ -176,7 +180,7 @@ function getEspnSlug(leagueId, nomeLiga, paisLiga)
 
 function normalizaNome(n)
 {
-  return (n || '').toLowerCase().replace(/fc|sc|cf|cd|ss|as|ac|rc|real|club|atletico|athletic/g,'').replace(/[^a-z0-9]/g,'').trim();
+  return (n || '').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 }
 
 function nomesParecidos(a, b)
@@ -185,23 +189,38 @@ function nomesParecidos(a, b)
   let nb = normalizaNome(b);
   if(!na || !nb) return false;
   if(na === nb) return true;
+  // Tira palavras pequenas que confundem: fc, sc, real, club, etc - mas guarda a palavra principal!
+  function limpa(s)
+  {
+    let palavras = s.split(' ').filter(w => !['fc','sc','cf','cd','ss','as','ac','rc','club','de','la','el','real'].includes(w));
+    return palavras.join(' ');
+  }
+  let la = limpa(na);
+  let lb = limpa(nb);
+  if(la && lb && la === lb) return true;
+  if(la && lb && (la.includes(lb) || lb.includes(la))) return true;
   if(na.includes(nb) || nb.includes(na)) return true;
-  let partesA = (a || '').toLowerCase().split(' ');
-  let partesB = (b || '').toLowerCase().split(' ');
+  let partesA = na.split(' ');
+  let partesB = nb.split(' ');
   for(let pa of partesA)
   {
     if(pa.length < 4) continue;
+    if(pa === 'real') continue;
     for(let pb of partesB)
     {
       if(pa === pb) return true;
     }
   }
+  // Casos especiais Espanha
+  if(na.includes('betis') && nb.includes('betis')) return true;
+  if(na.includes('sevilla') && nb.includes('sevilla')) return true;
+  if(na.includes('como') && nb.includes('como')) return true;
   return false;
 }
 
-// ===== ESPN - BUSCA ESTATISTICAS REAIS - SEM KEY, SEM PROXY =====
-// 1. standings -> tabela, golos, pontos
-// 2. schedule -> ultimos 5 jogos, forma W/D/L, clean sheets, sem marcar
+// ===== CORRIGIDO - ESPN - BUSCA NA LISTA DE EQUIPAS PRIMEIRO, DEPOIS NA TABELA =====
+// Antes só buscava na tabela e falhava quando o nome era diferente!
+// Agora: 1º Lista de equipas -> 2º Tabela -> 3º Schedule
 async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLiga)
 {
   let chave = leagueId + '_' + teamName;
@@ -210,46 +229,97 @@ async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLi
   if(!slug) return null;
   try
   {
-    // 1. TABELA ESPN
-    if(!espnStandingsCache[slug])
-    {
-      let urlTab = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/standings';
-      let rTab = await fetch(urlTab);
-      let jTab = await rTab.json();
-      espnStandingsCache[slug] = jTab;
-    }
-    let jTab = espnStandingsCache[slug];
-    let entries = [];
+    let espnTeamId = null;
+    let nomeEspnAchado = '';
+    let statsMap = {};
+
+    // PASSO 1 - LISTA DE EQUIPAS DA ESPN - Mais fácil de achar!
+    // Ex: https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams?limit=100
     try
     {
-      if(jTab.children) entries = jTab.children[0].standings.entries;
-      else if(jTab.standings) entries = jTab.standings[0].standings[0].entries || jTab.standings[0].entries || [];
-      else if(jTab.groups) entries = jTab.groups[0].standings.entries;
-    }
-    catch(e){ entries = []; }
-    // Procura equipa na tabela
-    let achada = null;
-    for(let e of entries)
+      if(!espnTeamsCache[slug])
+      {
+        let urlTeams = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/teams?limit=100';
+        let rTeams = await fetch(urlTeams);
+        let jTeams = await rTeams.json();
+        espnTeamsCache[slug] = jTeams;
+      }
+      let jTeams = espnTeamsCache[slug];
+      let lista = [];
+      if(jTeams.sports && jTeams.sports[0] && jTeams.sports[0].leagues && jTeams.sports[0].leagues[0] && jTeams.sports[0].leagues[0].teams) lista = jTeams.sports[0].leagues[0].teams;
+      else if(jTeams.teams) lista = jTeams.teams;
+      for(let t of lista)
+      {
+        let teamObj = t.team || t;
+        let nomeESPN = teamObj.displayName || teamObj.name || teamObj.shortDisplayName || '';
+        if(nomesParecidos(nomeESPN, teamName))
+        {
+          espnTeamId = teamObj.id;
+          nomeEspnAchado = nomeESPN;
+          break;
+        }
+      }
+      // Se não achou com nomesParecidos, tenta palavra por palavra
+      if(!espnTeamId)
+      {
+        let palavras = (teamName || '').toLowerCase().split(' ').filter(p => p.length >= 4 && p !== 'real');
+        for(let t of lista)
+        {
+          let teamObj = t.team || t;
+          let nomeESPN = (teamObj.displayName || teamObj.name || '').toLowerCase();
+          let achou = false;
+          for(let pal of palavras)
+          {
+            if(nomeESPN.includes(pal)) { achou = true; break; }
+          }
+          if(achou) { espnTeamId = teamObj.id; nomeEspnAchado = teamObj.displayName || teamObj.name; break; }
+        }
+      }
+    } catch(e){}
+
+    // PASSO 2 - TABELA ESPN - Para pegar golos, pontos, etc
+    try
     {
-      let nomeEspn = e.team.displayName || e.team.name || '';
-      if(nomesParecidos(nomeEspn, teamName) || nomesParecidos(teamName, nomeEspn)) { achada = e; break; }
-    }
-    if(!achada)
-    {
-      // Tenta buscar por nome exato no array
+      if(!espnStandingsCache[slug])
+      {
+        let urlTab = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/standings';
+        let rTab = await fetch(urlTab);
+        let jTab = await rTab.json();
+        espnStandingsCache[slug] = jTab;
+      }
+      let jTab = espnStandingsCache[slug];
+      let entries = [];
+      try
+      {
+        if(jTab.children) entries = jTab.children[0].standings.entries;
+        else if(jTab.standings) entries = jTab.standings[0].standings ? jTab.standings[0].standings[0].entries : (jTab.standings[0].entries || []);
+        else if(jTab.groups) entries = jTab.groups[0].standings.entries;
+        else if(jTab.standings && Array.isArray(jTab.standings)) entries = jTab.standings;
+      }
+      catch(e){ entries = []; }
       for(let e of entries)
       {
-        if((e.team.displayName || '').toLowerCase().includes(teamName.split(' ')[0].toLowerCase())) { achada = e; break; }
+        let teamObj = e.team || {};
+        let nomeEspn = teamObj.displayName || teamObj.name || '';
+        // Se já achou na lista, procura pelo ID para pegar os stats
+        if(espnTeamId && String(teamObj.id) === String(espnTeamId))
+        {
+          if(e.stats) for(let s of e.stats) statsMap[s.name] = s.value;
+          if(!nomeEspnAchado) nomeEspnAchado = nomeEspn;
+          break;
+        }
+        // Se ainda não achou, procura pelo nome na tabela
+        if(!espnTeamId && nomesParecidos(nomeEspn, teamName))
+        {
+          espnTeamId = teamObj.id;
+          nomeEspnAchado = nomeEspn;
+          if(e.stats) for(let s of e.stats) statsMap[s.name] = s.value;
+          break;
+        }
       }
-    }
-    if(!achada) return null;
-    let espnTeamId = achada.team.id;
-    // Extrai stats da tabela: stats é array com name/value
-    let statsMap = {};
-    if(achada.stats)
-    {
-      for(let s of achada.stats) statsMap[s.name] = s.value;
-    }
+    } catch(e){}
+
+    if(!espnTeamId) return null;
     let jogadosTab = statsMap.gamesPlayed || statsMap.played || 1;
     let gfTab = statsMap.goalsFor || statsMap.for || 0;
     let gaTab = statsMap.goalsAgainst || statsMap.against || 0;
@@ -258,7 +328,7 @@ async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLi
     let empates = statsMap.ties || 0;
     let derrotas = statsMap.losses || 0;
 
-    // 2. ULTIMOS JOGOS - SCHEDULE ESPN
+    // PASSO 3 - ULTIMOS JOGOS - SCHEDULE ESPN
     let jogados = jogadosTab;
     let gf = gfTab;
     let ga = gaTab;
@@ -278,7 +348,6 @@ async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLi
       }
       let jS = espnScheduleCache[chaveSched];
       let eventos = jS.events || [];
-      // Filtra só jogos já jogados, ordena do mais antigo para o mais recente, pega últimos 5
       let finalizados = eventos.filter(ev => {
         try {
           let comp = ev.competitions[0];
@@ -310,9 +379,7 @@ async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLi
       }
       else
       {
-        // Se não achou schedule, usa forma aproximada da tabela
         forma = '';
-        // Estima clean e failed a partir da média
         clean = Math.round(jogadosTab * 0.25);
         failed = Math.round(jogadosTab * 0.15);
       }
@@ -331,7 +398,9 @@ async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLi
       vitorias: vitorias,
       empates: empates,
       derrotas: derrotas,
-      ultimos5: ultimos5
+      ultimos5: ultimos5,
+      nomeEspn: nomeEspnAchado,
+      slugUsado: slug
     };
     teamStatsCache[chave] = stats;
     atualizarPedidos();
@@ -627,7 +696,7 @@ function motorInteligente(j, statsCasa, statsFora)
     ajusteFora = -diffAtaque * 4;
     let formaCasa = statsCasa.form || '';
     let formaFora = statsFora.form || '';
-    infoStats = `<br>📊 <b>ESTATISTICAS REAIS - ESPN:</b> ${casa} ${mediaGFCasa.toFixed(2)} golos/jogo (ultimos ${jogCasa}), sofre ${mediaGACasa.toFixed(2)} | ${fora} ${mediaGFFora.toFixed(2)} golos/jogo (ultimos ${jogFora}), sofre ${mediaGAFora.toFixed(2)} | Forma: ${formaCasa} vs ${formaFora} | Clean: ${cleanCasa} vs ${cleanFora} | Sem marcar: ${failedCasa} vs ${failedFora} | Pontos: ${statsCasa.pontos || 0} vs ${statsFora.pontos || 0}`;
+    infoStats = `<br>📊 <b>ESTATISTICAS REAIS - ESPN (${statsCasa.slugUsado || ''}):</b> ${casa} ${mediaGFCasa.toFixed(2)} golos/jogo (ultimos ${jogCasa}), sofre ${mediaGACasa.toFixed(2)} | ${fora} ${mediaGFFora.toFixed(2)} golos/jogo (ultimos ${jogFora}), sofre ${mediaGAFora.toFixed(2)} | Forma: ${formaCasa} vs ${formaFora} | Clean: ${cleanCasa} vs ${cleanFora} | Sem marcar: ${failedCasa} vs ${failedFora} | Pontos: ${statsCasa.pontos || 0} vs ${statsFora.pontos || 0} | ESPN: ${statsCasa.nomeEspn || ''} vs ${statsFora.nomeEspn || ''}`;
   }
   else
   {
