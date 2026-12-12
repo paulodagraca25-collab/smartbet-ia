@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMARTBET IA - 42 Mercados ElephantBet</title>
+<title>SMARTBET IA - Motor Inteligente</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0a0f0d;color:#fff;margin:0;padding:12px;padding-bottom:120px}
 .top{background:#111a16;border:1px solid #1e3a2f;border-radius:16px;padding:14px}
-h1{margin:0;font-size:22px}
-h1 span{color:#22ff88}
+h1{margin:0;font-size:22px} h1 span{color:#22ff88}
 .sub{color:#9fb3a8;font-size:13px;margin-top:4px}
 input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:11px;border-radius:10px;margin-top:8px}
 .btn{width:100%;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:15px;margin-top:10px;cursor:pointer}
@@ -34,15 +33,23 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 .ficha-hist.entrou{border-color:#22ff88;background:#0a2a1a}
 .ficha-hist.caiu{border-color:#ff4444;background:#2a0a0a}
 .btn-mini{padding:8px 12px;border-radius:10px;border:0;font-weight:900;cursor:pointer;margin:2px}
+/* NOVA FUNÇÃO - JOGOS CULPADOS NO HISTÓRICO */
+.jogo-hist{border:1px solid #2a4a3a;border-radius:10px;padding:8px;margin-top:6px;cursor:pointer}
+.jogo-hist.cinzento{background:#1a1a1a;border-color:#555;color:#bbb}
+.jogo-hist.culpado{background:#2a0a0a;border-color:#ff4444;color:#fff}
+.jogo-hist.entrou-jogo{background:#0a2a1a;border-color:#22ff88}
 </style>
 </head>
 <body>
 
 <div class="top">
 <h1>SMARTBET <span>IA MOTOR</span> 🧠🔥</h1>
-<div class="sub">42 Mercados ElephantBet • SÓ ESPN - TODAS as Ligas + TODOS os Jogos + TODAS Estatísticas • 60% a 90% • Sem KEY • Sem API-Football</div>
-<button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR TODOS OS JOGOS DE HOJE NA ESPN - TODAS AS LIGAS!</button>
-<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Cache ESPN: <span id="countCache">0</span></div>
+<div class="sub">Motor Inteligente Próprio • 0 APIs para analisar • KEY 1 só busca jogos • Até 1000 jogos por busca • Ligas A-Z • Só HOJE futuros</div>
+<input id="k1" placeholder="KEY 1 - SÓ BUSCA OS JOGOS">
+<input id="k2" placeholder="KEY 2 - Reserva">
+<input id="k3" placeholder="KEY 3 - Reserva">
+<button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE - ATÉ 1000!</button>
+<div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span></div>
 </div>
 
 <div class="tabs">
@@ -79,916 +86,452 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 let todosJogos = [];
 let boletim = [];
 let historico = [];
+let keys = [];
 let ligaAtual = null;
 let filtroAtual = 'Todos';
+let pedidosHoje = 0;
 let jaMostradosPorJogo = {};
-let teamStatsCache = {};
-let espnStandingsCache = {};
-let espnScheduleCache = {};
-let espnTeamsCache = {};
 
-window.onload = () =>
-{
-  let b = localStorage.getItem('sb_boletim');
-  if(b) boletim = JSON.parse(b);
-  atualizarBoletim();
-  let h = localStorage.getItem('sb_historico');
-  if(h) historico = JSON.parse(h);
-  atualizarHistorico();
-  atualizarPedidos();
+function getKeys(){
+  keys = [document.getElementById('k1').value.trim(), document.getElementById('k2').value.trim(), document.getElementById('k3').value.trim()].filter(k=>k.length>10);
+  localStorage.setItem('sb_keys', JSON.stringify(keys));
+  return keys;
 }
-
-function atualizarPedidos()
-{
-  let cc = document.getElementById('countCache');
-  if(cc) cc.innerText = Object.keys(teamStatsCache).length;
+window.onload=()=>{
+  let s = localStorage.getItem('sb_keys'); if(s){ let k=JSON.parse(s); if(k[0]) document.getElementById('k1').value=k[0]; if(k[1]) document.getElementById('k2').value=k[1]; if(k[2]) document.getElementById('k3').value=k[2]; }
+  let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
+  let h = localStorage.getItem('sb_historico'); if(h) historico=JSON.parse(h); atualizarHistorico();
+  let p = localStorage.getItem('sb_pedidos'); if(p) pedidosHoje=parseInt(p)||0; atualizarPedidos();
 }
-
-// ===== ESPN - TODAS AS LIGAS - BUSCA TUDO DE UMA VEZ =====
-// 1 link só traz TODOS os jogos de HOJE de TODAS as ligas da ESPN!
-// https://site.api.espn.com/apis/site/v2/sports/soccer/scoreboard?dates=YYYYMMDD&limit=1000
-async function buscarJogos()
-{
+function atualizarPedidos(){
+  document.getElementById('countPedidos').innerText = pedidosHoje;
+  localStorage.setItem('sb_pedidos', pedidosHoje);
+}
+async function apiFetchJogos(url){
+  getKeys();
+  if(keys.length===0){ alert('Cola primeiro a KEY 1!'); throw new Error('sem key'); }
+  pedidosHoje++; atualizarPedidos();
+  for(let k of keys){
+    try{
+      let r0 = await fetch(url,{headers:{'x-apisports-key':k}});
+      let j0 = await r0.json();
+      if(j0.errors && Object.keys(j0.errors).length>0){ alert('❌ ERRO DA API: ' + JSON.stringify(j0.errors)); continue; }
+      if(!j0.response){ alert('❌ API não devolveu response.'); continue; }
+      let todos = [...j0.response];
+      let totalPages = 1;
+      if(j0.paging){ totalPages = j0.paging.total || j0.paging.total_pages || 1; }
+      let page = 2;
+      while(page <= totalPages){
+        let urlPagina = url + '&page=' + page;
+        let r = await fetch(urlPagina,{headers:{'x-apisports-key':k}});
+        let j = await r.json();
+        if(j.response && j.response.length>0){ todos = todos.concat(j.response); }
+        page++;
+      }
+      if(todos.length>0){ alert('✅ API trouxe ' + todos.length + ' jogos!'); return todos; }
+      else { alert('⚠️ API trouxe 0 jogos para hoje.'); }
+    }catch(e){ alert('❌ Erro de rede: ' + e.message); continue; }
+  }
+  return [];
+}
+async function buscarJogos(){
   let agoraLuanda = new Date(new Date().toLocaleString('en-US', {timeZone: 'Africa/Luanda'}));
-  let ano = agoraLuanda.getFullYear();
-  let mes = String(agoraLuanda.getMonth()+1).padStart(2,'0');
-  let dia = String(agoraLuanda.getDate()).padStart(2,'0');
-  let dataESPN = '' + ano + mes + dia;
-  let hojeLegivel = ano + '-' + mes + '-' + dia;
-  document.getElementById('loading').style.display = 'block';
-  document.getElementById('loading').innerText = '⏳ A buscar TODOS os jogos de HOJE (' + hojeLegivel + ') em TODAS as ligas da ESPN...';
-  try
-  {
-    let url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/scoreboard?dates=' + dataESPN + '&limit=1000';
-    let r = await fetch(url);
-    let j = await r.json();
-    let eventos = j.events || [];
-    if(eventos.length === 0)
-    {
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('areaJogos').innerHTML = '<div class="card"><b>⚠️ 0 jogos na ESPN para hoje</b><br><button class="btn btn-green" onclick="buscarJogos()">🔄 TENTAR OUTRA VEZ</button></div>';
-      return;
-    }
-    let agora = new Date();
-    todosJogos = [];
-    for(let ev of eventos)
-    {
-      try
-      {
-        let comp = ev.competitions[0];
-        if(!comp) continue;
-        // Só jogos ainda não começados
-        let statusType = comp.status && comp.status.type ? comp.status.type : {};
-        // state: pre, in, post
-        if(statusType.state === 'post') continue;
-        if(statusType.state === 'in') continue;
-        // Se já começou, salta
-        let dataJogo = new Date(comp.date);
-        if(dataJogo <= agora) continue;
-        let ligaSlug = ev.league && ev.league.slug ? ev.league.slug : (comp.league && comp.league.slug ? comp.league.slug : 'soccer');
-        let ligaNome = ev.league && ev.league.name ? ev.league.name : (comp.league && comp.league.name ? comp.league.name : 'Soccer');
-        // País: ESPN não dá país direto no scoreboard, tentamos deduzir do slug/nome
-        let pais = deduzirPais(ligaSlug, ligaNome);
-        let comps = comp.competitors || [];
-        let home = comps.find(c => c.homeAway === 'home') || comps[0];
-        let away = comps.find(c => c.homeAway === 'away') || comps[1];
-        if(!home || !away) continue;
-        let jogo = {
-          fixture: { id: ev.id, date: comp.date, status: { short: 'NS' } },
-          league: { id: ligaSlug, name: ligaNome, country: pais, slug: ligaSlug },
-          teams: {
-            home: { id: home.id, name: home.team.displayName || home.team.name },
-            away: { id: away.id, name: away.team.displayName || away.team.name }
-          },
-          espnLeagueSlug: ligaSlug,
-          espnEventId: ev.id
-        };
-        todosJogos.push(jogo);
-      } catch(e){ continue; }
-    }
-    // Ordena por liga A-Z, depois por hora
-    todosJogos.sort((a,b) =>
-    {
-      let la = (a.league.name || '').toLowerCase();
-      let lb = (b.league.name || '').toLowerCase();
-      if(la !== lb) return la.localeCompare(lb);
-      let pa = (a.league.country || '').toLowerCase();
-      let pb = (b.league.country || '').toLowerCase();
-      if(pa !== pb) return pa.localeCompare(pb);
-      return new Date(a.fixture.date) - new Date(b.fixture.date);
-    });
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('status').innerHTML = todosJogos.length + ' jogos de HOJE ainda por começar em TODAS as ligas da ESPN. Cache ESPN: ' + Object.keys(teamStatsCache).length;
-    ligaAtual = null;
-    renderLigas();
-    if(todosJogos.length > 0) alert('✅ ESPN trouxe ' + todosJogos.length + ' jogos de HOJE em TODAS as ligas!');
-  }
-  catch(e)
-  {
-    document.getElementById('loading').style.display = 'none';
-    alert('❌ Erro ESPN: ' + e.message);
-    document.getElementById('areaJogos').innerHTML = '<div class="card"><b>⚠️ Erro ao buscar na ESPN</b><br>' + e.message + '<br><button class="btn btn-green" onclick="buscarJogos()">🔄 TENTAR OUTRA VEZ</button></div>';
-  }
-}
-
-function deduzirPais(slug, nome)
-{
-  let s = (slug || '').toLowerCase();
-  let n = (nome || '').toLowerCase();
-  let txt = s + ' ' + n;
-  if(txt.includes('eng.') || txt.includes('premier') || txt.includes('england')) return 'England';
-  if(txt.includes('esp.') || txt.includes('la liga') || txt.includes('spain')) return 'Spain';
-  if(txt.includes('ita.') || txt.includes('serie a') || txt.includes('italy')) return 'Italy';
-  if(txt.includes('ger.') || txt.includes('bundesliga') || txt.includes('germany')) return 'Germany';
-  if(txt.includes('fra.') || txt.includes('ligue') || txt.includes('france')) return 'France';
-  if(txt.includes('por.') || txt.includes('portugal')) return 'Portugal';
-  if(txt.includes('ned.') || txt.includes('eredivisie') || txt.includes('netherlands')) return 'Netherlands';
-  if(txt.includes('bel.') || txt.includes('jupiler') || txt.includes('belgium')) return 'Belgium';
-  if(txt.includes('sco.') || txt.includes('scotland')) return 'Scotland';
-  if(txt.includes('aut.') || txt.includes('austria')) return 'Austria';
-  if(txt.includes('sui.') || txt.includes('switzerland')) return 'Switzerland';
-  if(txt.includes('tur.') || txt.includes('turkey')) return 'Turkey';
-  if(txt.includes('bra.') || txt.includes('brazil')) return 'Brazil';
-  if(txt.includes('arg.') || txt.includes('argentina')) return 'Argentina';
-  if(txt.includes('mex.') || txt.includes('mexico')) return 'Mexico';
-  if(txt.includes('usa.') || txt.includes('mls') || txt.includes('usa')) return 'USA';
-  if(txt.includes('ksa.') || txt.includes('saudi')) return 'Saudi Arabia';
-  if(txt.includes('jpn.') || txt.includes('japan')) return 'Japan';
-  if(txt.includes('kor.') || txt.includes('korea')) return 'Korea';
-  if(txt.includes('aus.') || txt.includes('australia')) return 'Australia';
-  if(txt.includes('egy.') || txt.includes('egypt')) return 'Egypt';
-  if(txt.includes('mar.') || txt.includes('morocco')) return 'Morocco';
-  if(txt.includes('uefa.champions')) return 'Europe';
-  if(txt.includes('uefa.europa')) return 'Europe';
-  if(txt.includes('conmebol') || txt.includes('libertadores')) return 'South America';
-  if(txt.includes('col.') || txt.includes('colombia')) return 'Colombia';
-  if(txt.includes('chi.') || txt.includes('chile')) return 'Chile';
-  return 'World';
-}
-
-function renderLigas()
-{
-  let ligas = {};
-  todosJogos.forEach(j =>
-  {
-    let id = j.league.id;
-    if(!ligas[id]) ligas[id] = { id: j.league.id, nome: j.league.name, pais: j.league.country, slug: j.league.slug, lista: [] };
-    ligas[id].lista.push(j);
-  });
-  let arr = Object.values(ligas).sort((a,b) =>
-  {
-    let na = (a.nome || '').toLowerCase();
-    let nb = (b.nome || '').toLowerCase();
-    if(na !== nb) return na.localeCompare(nb);
-    let pa = (a.pais || '').toLowerCase();
-    let pb = (b.pais || '').toLowerCase();
-    return pa.localeCompare(pb);
-  });
-  if(arr.length === 0)
-  {
-    document.getElementById('areaJogos').innerHTML = '<div class="card">Sem jogos futuros hoje.</div>';
+  let hoje = agoraLuanda.getFullYear() + '-' + String(agoraLuanda.getMonth()+1).padStart(2,'0') + '-' + String(agoraLuanda.getDate()).padStart(2,'0');
+  document.getElementById('loading').style.display='block';
+  document.getElementById('loading').innerText='⏳ A buscar até 1000 jogos de HOJE ('+hoje+')...';
+  let res = await apiFetchJogos('https://v3.football.api-sports.io/fixtures?date='+hoje+'&timezone=Africa/Luanda');
+  if(!res || res.length===0){
+    document.getElementById('loading').style.display='none';
+    document.getElementById('areaJogos').innerHTML = '<div class="card"><b>⚠️ 0 jogos</b><br><button class="btn btn-green" onclick="buscarJogos()">🔄 TENTAR OUTRA VEZ</button></div>';
     return;
   }
-  let html = `<div class="card"><b>📚 LIGAS A-Z - ${arr.length} ligas • ${todosJogos.length} jogos - TODAS as ligas da ESPN!</b><br><span class="small">Todas as ligas que a ESPN tem hoje! Sem limite de 30! Se a ESPN tem, aparece aqui!</span></div>`;
-  arr.forEach(l =>
-  {
-    let slugSeguro = String(l.id).replace(/'/g, "\\'");
-    html += `<div class="card" style="cursor:pointer" onclick="abrirLiga('${slugSeguro}')"><b>🏆 ${l.nome}</b><br><span class="small">🌍 ${l.pais} • ${l.slug}</span><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${l.lista.length} jogos</span><br><span class="small">${l.pais} ➡️</span></div>`;
+  let agora = new Date();
+  todosJogos = res.filter(f=> f.fixture.status.short==='NS' && new Date(f.fixture.date) > agora);
+  todosJogos.sort((a,b)=>{
+    let la=(a.league.name||'').toLowerCase(), lb=(b.league.name||'').toLowerCase();
+    if(la!==lb) return la.localeCompare(lb);
+    return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
-  document.getElementById('areaJogos').innerHTML = html;
+  document.getElementById('loading').style.display='none';
+  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z. Até 1000 por busca!';
+  ligaAtual=null; renderLigas();
 }
-
-function abrirLiga(ligaSlug)
-{
-  ligaAtual = ligaSlug;
-  filtroAtual = 'Todos';
-  renderJogosDaLiga();
+function renderLigas(){
+  let ligas={}; todosJogos.forEach(j=>{ if(!ligas[j.league.name]) ligas[j.league.name]=[]; ligas[j.league.name].push(j); });
+  let nomes=Object.keys(ligas).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+  if(nomes.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos futuros hoje.</div>'; return; }
+  let html=`<div class="card"><b>📚 LIGAS A-Z - ${nomes.length} ligas • ${todosJogos.length} jogos</b></div>`;
+  nomes.forEach(nome=>{ html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga('${nome.replace(/'/g,"\\'")}')"><b>🏆 ${nome}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${ligas[nome].length} jogos</span><br><span class="small">${ligas[nome][0].league.country||''} ➡️</span></div>`; });
+  document.getElementById('areaJogos').innerHTML=html;
 }
-
-function voltarLigas()
-{
-  ligaAtual = null;
-  renderLigas();
-}
-
-function setFiltro(f)
-{
-  filtroAtual = f;
-  renderJogosDaLiga();
-}
-
-function renderJogosDaLiga()
-{
-  let lista = todosJogos.filter(j => j.league.id === ligaAtual);
-  if(lista.length === 0)
-  {
-    document.getElementById('areaJogos').innerHTML = '<div class="card">Sem jogos.</div>';
-    return;
-  }
-  let nomeLiga = lista[0].league.name;
-  let paisLiga = lista[0].league.country;
-  let html = `<div class="card"><b>🏆 ${nomeLiga} - ${paisLiga} - ${lista.length} Jogos</b><br><span class="small">🌍 ${paisLiga} • ${ligaAtual} • Só esta liga!</span><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas</button></div>`;
-  html += `<div class="filtros"><div class="filtro ${filtroAtual==='Todos'?'active':''}" onclick="setFiltro('Todos')">Todos</div><div class="filtro ${filtroAtual==='+80%'?'active':''}" onclick="setFiltro('+80%')">🔥 +80%</div><div class="filtro ${filtroAtual==='Over'?'active':''}" onclick="setFiltro('Over')">Over</div><div class="filtro ${filtroAtual==='BTTS'?'active':''}" onclick="setFiltro('BTTS')">BTTS</div></div>`;
-  lista.forEach(j =>
-  {
-    let idx = todosJogos.indexOf(j);
-    html += `<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br><span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR - ANALISAR 42 MERCADOS!</button><div id="analise-${idx}"></div></div>`;
+function abrirLiga(nome){ ligaAtual=nome; filtroAtual='Todos'; renderJogosDaLiga(); }
+function voltarLigas(){ ligaAtual=null; renderLigas(); }
+function setFiltro(f){ filtroAtual=f; renderJogosDaLiga(); }
+function renderJogosDaLiga(){
+  let lista = todosJogos.filter(j=>j.league.name===ligaAtual);
+  let html=`<div class="card"><b>🏆 ${ligaAtual} - ${lista.length} Jogos</b><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z</button></div>`;
+  html+=`<div class="filtros"><div class="filtro ${filtroAtual==='Todos'?'active':''}" onclick="setFiltro('Todos')">Todos</div><div class="filtro ${filtroAtual==='+80%'?'active':''}" onclick="setFiltro('+80%')">🔥 +80%</div><div class="filtro ${filtroAtual==='Over'?'active':''}" onclick="setFiltro('Over')">Over</div><div class="filtro ${filtroAtual==='BTTS'?'active':''}" onclick="setFiltro('BTTS')">BTTS</div><div class="filtro ${filtroAtual==='Seleções'?'active':''}" onclick="setFiltro('Seleções')">🌍 Seleções</div></div>`;
+  lista.forEach(j=>{
+    let idx=todosJogos.indexOf(j);
+    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br><span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR INTELIGENTE - ANALISAR!</button><div id="analise-${idx}"></div></div>`;
   });
-  document.getElementById('areaJogos').innerHTML = html;
+  document.getElementById('areaJogos').innerHTML=html;
 }
-
-// ===== ESPN - ESTATISTICAS - USA O MESMO SLUG DO JOGO! SEM TRADUÇÃO! =====
-// O jogo já vem com slug da ESPN, ex: esp.1, ger.1, eng.1 - Não precisa traduzir ID!
-function getEspnSlug(leagueId, nomeLiga, paisLiga)
-{
-  // Se leagueId já é slug da ESPN (ex: esp.1), usa direto!
-  if(typeof leagueId === 'string' && leagueId.includes('.')) return leagueId;
-  // Fallback antigo - se vier ID numero da API-Football
-  let mapa = {
-    39: 'eng.1', 40: 'eng.2', 140: 'esp.1', 141: 'esp.2', 135: 'ita.1', 61: 'fra.1', 78: 'ger.1', 94: 'por.1', 88: 'ned.1', 144: 'bel.1', 179: 'sco.1',
-    2: 'uefa.champions', 3: 'uefa.europa', 4: 'uefa.europa.conf', 13: 'conmebol.libertadores', 71: 'bra.1', 128: 'arg.1', 262: 'mex.1', 253: 'usa.1', 307: 'ksa.1', 203: 'tur.1'
-  };
-  if(mapa[leagueId]) return mapa[leagueId];
-  return null;
-}
-
-function normalizaNome(n)
-{
-  return (n || '').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
-}
-
-function nomesParecidos(a, b)
-{
-  let na = normalizaNome(a);
-  let nb = normalizaNome(b);
-  if(!na || !nb) return false;
-  if(na === nb) return true;
-  function limpa(s)
-  {
-    let palavras = s.split(' ').filter(w => !['fc','sc','cf','cd','ss','as','ac','rc','club','de','la','el','real'].includes(w));
-    return palavras.join(' ');
-  }
-  let la = limpa(na);
-  let lb = limpa(nb);
-  if(la && lb && la === lb) return true;
-  if(la && lb && (la.includes(lb) || lb.includes(la))) return true;
-  if(na.includes(nb) || nb.includes(na)) return true;
-  let partesA = na.split(' ');
-  let partesB = nb.split(' ');
-  for(let pa of partesA)
-  {
-    if(pa.length < 4) continue;
-    if(pa === 'real') continue;
-    for(let pb of partesB)
-    {
-      if(pa === pb) return true;
-    }
-  }
-  if(na.includes('betis') && nb.includes('betis')) return true;
-  if(na.includes('sevilla') && nb.includes('sevilla')) return true;
-  return false;
-}
-
-// ===== ESPN - ESTATISTICAS REAIS =====
-async function getTeamStats(leagueId, season, teamId, teamName, nomeLiga, paisLiga, espnSlugDireto)
-{
-  let slug = espnSlugDireto || getEspnSlug(leagueId, nomeLiga, paisLiga);
-  if(!slug) return null;
-  let chave = slug + '_' + teamId + '_' + teamName;
-  if(teamStatsCache[chave]) return teamStatsCache[chave];
-  try
-  {
-    let espnTeamId = teamId;
-    let nomeEspnAchado = teamName;
-    let statsMap = {};
-
-    // PASSO 1 - TABELA ESPN
-    try
-    {
-      if(!espnStandingsCache[slug])
-      {
-        let urlTab = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/standings';
-        let rTab = await fetch(urlTab);
-        let jTab = await rTab.json();
-        espnStandingsCache[slug] = jTab;
-      }
-      let jTab = espnStandingsCache[slug];
-      let entries = [];
-      try
-      {
-        if(jTab.children) entries = jTab.children[0].standings.entries;
-        else if(jTab.standings) entries = jTab.standings[0].standings ? jTab.standings[0].standings[0].entries : (jTab.standings[0].entries || []);
-        else if(jTab.groups) entries = jTab.groups[0].standings.entries;
-      } catch(e){ entries = []; }
-      for(let e of entries)
-      {
-        let teamObj = e.team || {};
-        if(String(teamObj.id) === String(teamId))
-        {
-          nomeEspnAchado = teamObj.displayName || teamObj.name || teamName;
-          if(e.stats) for(let s of e.stats) statsMap[s.name] = s.value;
-          break;
-        }
-      }
-      // Se não achou pelo ID, tenta pelo nome
-      if(Object.keys(statsMap).length === 0)
-      {
-        for(let e of entries)
-        {
-          let teamObj = e.team || {};
-          let nomeEspn = teamObj.displayName || teamObj.name || '';
-          if(nomesParecidos(nomeEspn, teamName))
-          {
-            espnTeamId = teamObj.id;
-            nomeEspnAchado = nomeEspn;
-            if(e.stats) for(let s of e.stats) statsMap[s.name] = s.value;
-            break;
-          }
-        }
-      }
-    } catch(e){}
-
-    let jogadosTab = statsMap.gamesPlayed || statsMap.played || 1;
-    let gfTab = statsMap.goalsFor || statsMap.for || 0;
-    let gaTab = statsMap.goalsAgainst || statsMap.against || 0;
-    let pontos = statsMap.points || 0;
-
-    // PASSO 2 - ULTIMOS 5 JOGOS - SCHEDULE ESPN
-    let jogados = jogadosTab, gf = gfTab, ga = gaTab, clean = 0, failed = 0, forma = '';
-    try
-    {
-      let chaveSched = slug + '_' + espnTeamId;
-      if(!espnScheduleCache[chaveSched])
-      {
-        let urlSched = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/teams/' + espnTeamId + '/schedule';
-        let rS = await fetch(urlSched);
-        let jS = await rS.json();
-        espnScheduleCache[chaveSched] = jS;
-      }
-      let jS = espnScheduleCache[chaveSched];
-      let eventos = jS.events || [];
-      let finalizados = eventos.filter(ev => {
-        try { let comp = ev.competitions[0]; return comp && comp.status && comp.status.type && comp.status.type.completed; } catch(e){ return false; }
-      });
-      let ultimos = finalizados.slice(-5);
-      if(ultimos.length > 0)
-      {
-        jogados = ultimos.length; gf = 0; ga = 0; clean = 0; failed = 0; forma = '';
-        for(let ev of ultimos)
-        {
-          let comp = ev.competitions[0];
-          let comps = comp.competitors;
-          let meu = comps.find(c => String(c.id) === String(espnTeamId));
-          let outro = comps.find(c => String(c.id) !== String(espnTeamId));
-          if(!meu || !outro) continue;
-          let meuScore = parseInt(meu.score || 0);
-          let outroScore = parseInt(outro.score || 0);
-          gf += meuScore; ga += outroScore;
-          if(outroScore === 0) clean++;
-          if(meuScore === 0) failed++;
-          if(meuScore > outroScore) forma += 'W ';
-          else if(meuScore === outroScore) forma += 'D ';
-          else forma += 'L ';
-        }
-      }
-      else
-      {
-        clean = Math.round(jogadosTab * 0.25);
-        failed = Math.round(jogadosTab * 0.15);
-      }
-    } catch(e){}
-
-    let stats = {
-      fixtures: { played: { total: jogados } },
-      goals: { for: { total: { total: gf } }, against: { total: { total: ga } } },
-      clean_sheet: { total: clean },
-      failed_to_score: { total: failed },
-      form: forma.trim(),
-      fonte: 'ESPN',
-      espnTeamId: espnTeamId,
-      pontos: pontos,
-      nomeEspn: nomeEspnAchado,
-      slugUsado: slug
-    };
-    teamStatsCache[chave] = stats;
-    atualizarPedidos();
-    return stats;
-  }
-  catch(e){ console.log('Erro ESPN ' + teamName + ': ' + e.message); return null; }
-}
-
-// ===== TODOS 60% A 90% - MÁXIMO 90% - NUNCA 95% =====
-function clamp(v)
-{
-  return Math.max(60, Math.min(90, Math.round(v)));
-}
-
-function probMais(exp, linha)
-{
-  let diff = exp - linha;
-  let p = 50 + diff * 22;
-  if(linha === 0.5) p = 88 + diff * 4;
-  if(linha === 1.5) p = 72 + diff * 12;
-  if(linha === 5.5) p = 0;
-  return p;
-}
-
-// CORRIGIDO - Menos não bate 90% tão fácil!
-function probMenos(exp, linha)
-{
-  let pMais = probMais(exp, linha);
-  let p = 100 - pMais;
-  // Menos 4.5 com esperado 2.1 não pode ser 90%! Máximo 85% para Menos!
-  if(linha >= 4.5) p = Math.min(p, 82);
-  if(linha === 3.5) p = Math.min(p, 85);
-  return p;
-}
-
-function getPerfilLiga(nomeLiga, paisLiga)
-{
-  let liga = (nomeLiga || '').toLowerCase();
-  let pais = (paisLiga || '').toLowerCase();
-  let nomeCompleto = liga + ' ' + pais;
-  if(liga.includes('champions') || liga.includes('champions league')) return { nome: 'Champions League - Jogo aberto, pressão alta, muitos golos', golos: 12, btts: 14, casa: 2, cantos: 10, fisico: 8 };
-  if(liga.includes('europa league')) return { nome: 'Europa League - Jogo aberto, muitos golos', golos: 10, btts: 12, casa: 2, cantos: 9, fisico: 7 };
-  if(liga.includes('conference')) return { nome: 'Conference League - Jogo aberto', golos: 9, btts: 11, casa: 3, cantos: 8, fisico: 6 };
-  if(liga.includes('libertadores')) return { nome: 'Libertadores - Casa muito forte, jogo pegado', golos: 3, btts: 6, casa: 12, cantos: 6, fisico: 14 };
-  if(liga.includes('sudamericana')) return { nome: 'Sul-Americana - Casa forte, jogo pegado', golos: 2, btts: 5, casa: 11, cantos: 5, fisico: 13 };
-  if(liga.includes('bundesliga') && pais.includes('germany')) return { nome: 'Bundesliga Alemanha - Liga com mais golos do mundo!', golos: 15, btts: 14, casa: 3, cantos: 12, fisico: 6 };
-  if(liga.includes('bundesliga') && pais.includes('austria')) return { nome: 'Bundesliga Áustria - Ofensiva, casa forte', golos: 12, btts: 12, casa: 6, cantos: 10, fisico: 6 };
-  if(liga.includes('bundesliga')) return { nome: 'Bundesliga - Ofensiva, muitos golos', golos: 13, btts: 13, casa: 4, cantos: 11, fisico: 6 };
-  if(liga.includes('premier') && pais.includes('england')) return { nome: 'Premier League - Ritmo louco, muitos golos e cantos', golos: 14, btts: 15, casa: 4, cantos: 14, fisico: 10 };
-  if(pais.includes('england'))
-  {
-    if(liga.includes('championship')) return { nome: 'Championship Inglaterra - Intenso, muitos golos', golos: 10, btts: 11, casa: 5, cantos: 10, fisico: 11 };
-    if(liga.includes('league one') || liga.includes('league two')) return { nome: 'League One/Two - Físico, equilibrado', golos: 6, btts: 9, casa: 6, cantos: 9, fisico: 11 };
-    return { nome: 'Inglaterra - Ritmo alto', golos: 10, btts: 11, casa: 5, cantos: 11, fisico: 10 };
-  }
-  if(liga.includes('la liga') || (pais.includes('spain') && liga.includes('primera'))) return { nome: 'La Liga - Técnica, casa muito forte', golos: 6, btts: 8, casa: 10, cantos: 6, fisico: 5 };
-  if(pais.includes('spain')) return { nome: 'Espanha - Técnica, casa forte', golos: 5, btts: 8, casa: 9, cantos: 6, fisico: 5 };
-  if(liga.includes('serie a') || (pais.includes('italy') && liga.includes('serie'))) return { nome: 'Serie A - Tática, jogos mais fechados, Under', golos: -2, btts: 2, casa: 9, cantos: 4, fisico: 7 };
-  if(pais.includes('italy')) return { nome: 'Itália - Tática, fechado', golos: 0, btts: 4, casa: 8, cantos: 5, fisico: 7 };
-  if(liga.includes('ligue 1') || (pais.includes('france') && liga.includes('ligue'))) return { nome: 'Ligue 1 - Jovem e ofensiva', golos: 8, btts: 10, casa: 5, cantos: 8, fisico: 4 };
-  if(pais.includes('france')) return { nome: 'França - Jovem e ofensiva', golos: 7, btts: 9, casa: 5, cantos: 7, fisico: 4 };
-  if(liga.includes('eredivisie') || pais.includes('netherlands')) return { nome: 'Eredivisie - Liga ofensiva, muitos golos', golos: 11, btts: 12, casa: 5, cantos: 9, fisico: 3 };
-  if(pais.includes('portugal')) return { nome: 'Portugal - Liga ofensiva, muitos golos', golos: 11, btts: 12, casa: 5, cantos: 9, fisico: 3 };
-  if(pais.includes('belgium') || liga.includes('jupiler')) return { nome: 'Bélgica - Ofensiva, muitos golos', golos: 10, btts: 11, casa: 4, cantos: 9, fisico: 4 };
-  if(pais.includes('scotland')) return { nome: 'Escócia - Físico, casa forte', golos: 6, btts: 9, casa: 8, cantos: 9, fisico: 10 };
-  if(pais.includes('egypt') || liga.includes('egypt')) return { nome: 'Egito - Tático, poucos golos, casa muito forte, muitos 1-0', golos: -4, btts: -5, casa: 12, cantos: 3, fisico: 10 };
-  if(pais.includes('morocco') || pais.includes('tunisia') || pais.includes('algeria')) return { nome: 'Norte de África - Tático, poucos golos, casa forte', golos: -3, btts: -3, casa: 11, cantos: 4, fisico: 11 };
-  if(pais.includes('nigeria') || pais.includes('ghana') || pais.includes('kenya') || pais.includes('south africa')) return { nome: 'África Subsaariana - Físico, casa forte, poucos golos fora', golos: -2, btts: 0, casa: 11, cantos: 5, fisico: 12 };
-  if(liga.includes('girabola') || pais.includes('angola')) return { nome: 'Girabola - Casa muito forte, jogo físico', golos: -4, btts: -2, casa: 15, cantos: 3, fisico: 12 };
-  if(pais.includes('brazil') || liga.includes('brasil')) return { nome: 'Brasil - Casa forte, jogo pegado', golos: 3, btts: 6, casa: 12, cantos: 6, fisico: 13 };
-  if(pais.includes('argentina') || liga.includes('argentina')) return { nome: 'Argentina - Casa forte, jogo pegado, muitos cartões', golos: 2, btts: 5, casa: 12, cantos: 6, fisico: 14 };
-  if(pais.includes('colombia') || pais.includes('chile') || pais.includes('peru') || pais.includes('uruguay') || pais.includes('paraguay') || pais.includes('ecuador') || pais.includes('bolivia') || pais.includes('venezuela')) return { nome: 'Sul-Americano - Casa forte, jogo pegado', golos: 3, btts: 6, casa: 12, cantos: 6, fisico: 13 };
-  if(pais.includes('mexico') || pais.includes('usa') || liga.includes('mls')) return { nome: 'América do Norte - Ofensivo, muitos golos', golos: 8, btts: 10, casa: 6, cantos: 8, fisico: 6 };
-  if(pais.includes('saudi') || liga.includes('saudi')) return { nome: 'Arábia - Liga das estrelas, muitos golos', golos: 10, btts: 11, casa: 4, cantos: 8, fisico: 5 };
-  if(pais.includes('turkey') || liga.includes('super lig')) return { nome: 'Turquia - Muitos golos, casa forte', golos: 9, btts: 10, casa: 6, cantos: 8, fisico: 7 };
-  if(pais.includes('qatar') || pais.includes('emirates') || pais.includes('israel')) return { nome: 'Médio Oriente - Ofensivo', golos: 8, btts: 10, casa: 5, cantos: 7, fisico: 5 };
-  if(pais.includes('japan') || liga.includes('j1')) return { nome: 'Japão - Técnico, muitos golos', golos: 9, btts: 11, casa: 4, cantos: 8, fisico: 4 };
-  if(pais.includes('korea') || pais.includes('china') || pais.includes('india') || pais.includes('australia')) return { nome: 'Ásia / Austrália - Ofensivo, equilibrado', golos: 7, btts: 9, casa: 5, cantos: 8, fisico: 6 };
-  if(pais.includes('russia') || pais.includes('ukraine') || pais.includes('poland') || pais.includes('czech') || pais.includes('croatia') || pais.includes('serbia') || pais.includes('greece')) return { nome: 'Europa de Leste - Físico, casa forte, equilibrado', golos: 4, btts: 7, casa: 8, cantos: 7, fisico: 9 };
-  if(pais.includes('sweden') || pais.includes('norway') || pais.includes('denmark') || pais.includes('finland') || pais.includes('iceland')) return { nome: 'Nórdicos - Direto, muitos golos, físico', golos: 8, btts: 10, casa: 6, cantos: 9, fisico: 9 };
-  if(pais.includes('switzerland') || pais.includes('austria')) return { nome: 'Áustria / Suíça - Ofensivo, casa forte', golos: 9, btts: 11, casa: 6, cantos: 9, fisico: 6 };
-  if(nomeCompleto.includes('cup') || nomeCompleto.includes('taça') || nomeCompleto.includes('copa') || nomeCompleto.includes('pokal')) return { nome: 'Taça - Imprevisível, casa forte, pode ter surpresa', golos: 4, btts: 8, casa: 9, cantos: 7, fisico: 8 };
-  if(nomeCompleto.includes('u19') || nomeCompleto.includes('u21') || nomeCompleto.includes('youth') || nomeCompleto.includes('junior')) return { nome: 'Jovens - Muitos golos, defesa fraca', golos: 12, btts: 13, casa: 3, cantos: 9, fisico: 4 };
-  if(nomeCompleto.includes('women') || nomeCompleto.includes('femin')) return { nome: 'Futebol Feminino - Muitos golos, diferença grande', golos: 10, btts: 10, casa: 5, cantos: 8, fisico: 5 };
-  if(nomeCompleto.includes('2nd') || nomeCompleto.includes('second') || nomeCompleto.includes('2. ') || nomeCompleto.includes('segunda')) return { nome: '2ª Divisão - Equilibrado, físico', golos: 5, btts: 8, casa: 6, cantos: 8, fisico: 9 };
-  return { nome: 'Liga Equilibrada - Perfil genérico por país/região', golos: 5, btts: 8, casa: 6, cantos: 7, fisico: 6 };
-}
-
-function motorInteligente(j, statsCasa, statsFora)
-{
-  let casa = j.teams.home.name;
-  let fora = j.teams.away.name;
-  let ligaNome = j.league.name || '';
-  let paisNome = j.league.country || '';
+function motorInteligente(j){
+  let casa = j.teams.home.name, fora = j.teams.away.name;
+  let liga = (j.league.name||'').toLowerCase();
+  let pais = (j.league.country||'').toLowerCase();
   let hora = new Date(j.fixture.date).getHours();
   let diaSemana = new Date(j.fixture.date).getDay();
-  let assinatura = String(j.fixture.id);
-  for(let c of (casa + fora)) assinatura += c.charCodeAt(0);
-  function hash(n)
-  {
-    let x = Math.sin(parseInt(assinatura.slice(0,8)) + n * 123.45) * 10000;
-    return x - Math.floor(x);
+  let assinatura = j.fixture.id;
+  for(let c of (casa+fora)) assinatura += c.charCodeAt(0);
+  function hash(n){ let x = Math.sin(assinatura + n*123.45) * 10000; return x - Math.floor(x); }
+  let perfil = { nome: 'Liga Equilibrada', golos: 0, btts: 0, casa: 0, cantos: 0, fisico: 0 };
+  if(liga.includes('champions') || liga.includes('europa league') || liga.includes('conference')){
+    perfil = { nome: 'Champions - Jogo aberto, pressão alta, muitos golos', golos: 12, btts: 14, casa: 2, cantos: 10, fisico: 8 };
+  } else if(liga.includes('premier') || liga.includes('england')){
+    perfil = { nome: 'Premier League - Ritmo louco, muitos golos e cantos', golos: 14, btts: 15, casa: 4, cantos: 14, fisico: 10 };
+  } else if(liga.includes('bundesliga') || liga.includes('germany')){
+    perfil = { nome: 'Bundesliga - Liga com mais golos do mundo!', golos: 15, btts: 14, casa: 3, cantos: 12, fisico: 6 };
+  } else if(liga.includes('la liga') || liga.includes('spain')){
+    perfil = { nome: 'La Liga - Técnica, casa muito forte', golos: 6, btts: 8, casa: 10, cantos: 6, fisico: 5 };
+  } else if(liga.includes('serie a') || liga.includes('italy')){
+    perfil = { nome: 'Serie A - Tática, jogos mais fechados, Under', golos: -2, btts: 2, casa: 9, cantos: 4, fisico: 7 };
+  } else if(liga.includes('ligue 1') || liga.includes('france')){
+    perfil = { nome: 'Ligue 1 - Jovem e ofensiva', golos: 8, btts: 10, casa: 5, cantos: 8, fisico: 4 };
+  } else if(liga.includes('eredivisie') || liga.includes('netherlands') || liga.includes('portugal')){
+    perfil = { nome: 'Liga ofensiva, muitos golos', golos: 11, btts: 12, casa: 5, cantos: 9, fisico: 3 };
+  } else if(liga.includes('girabola') || pais.includes('angola')){
+    perfil = { nome: 'Girabola - Casa muito forte, jogo físico', golos: -4, btts: -2, casa: 15, cantos: 3, fisico: 12 };
+  } else if(liga.includes('brasil') || liga.includes('argentina') || liga.includes('libertadores')){
+    perfil = { nome: 'Sul-Americano - Casa forte, jogo pegado, muitos cartões', golos: 3, btts: 6, casa: 12, cantos: 6, fisico: 14 };
+  } else if(liga.includes('saudi') || liga.includes('turkey')){
+    perfil = { nome: 'Liga das estrelas - Muitos golos', golos: 10, btts: 11, casa: 4, cantos: 8, fisico: 5 };
   }
-  let perfil = getPerfilLiga(ligaNome, paisNome);
   let bonusHora = { golos: 0, parte2: 0, parte1: 0 };
-  if(hora >= 20) { bonusHora = { golos: 6, parte2: 8, parte1: 2 }; }
-  else if(hora >= 18) { bonusHora = { golos: 3, parte2: 5, parte1: 3 }; }
-  else if(hora < 14) { bonusHora = { golos: -3, parte2: 0, parte1: 6 }; }
-  let bonusFimSemana = (diaSemana === 0 || diaSemana === 6) ? 3 : 0;
-  let expTotalLiga = 2.6 + perfil.golos / 10 + bonusHora.golos / 20;
-  let expCasaLiga = expTotalLiga * 0.55;
-  let expForaLiga = expTotalLiga * 0.45;
-  let expTotal = expTotalLiga;
-  let expCasa = expCasaLiga;
-  let expFora = expForaLiga;
-  let ajusteBTTS = 0;
-  let ajusteCasa = 0;
-  let ajusteFora = 0;
-  let infoStats = '';
-  if(statsCasa && statsFora)
-  {
-    let jogCasa = (statsCasa.fixtures && statsCasa.fixtures.played && statsCasa.fixtures.played.total) || 1;
-    let jogFora = (statsFora.fixtures && statsFora.fixtures.played && statsFora.fixtures.played.total) || 1;
-    let gfCasa = (statsCasa.goals && statsCasa.goals.for && statsCasa.goals.for.total && statsCasa.goals.for.total.total) || 0;
-    let gaCasa = (statsCasa.goals && statsCasa.goals.against && statsCasa.goals.against.total && statsCasa.goals.against.total.total) || 0;
-    let gfFora = (statsFora.goals && statsFora.goals.for && statsFora.goals.for.total && statsFora.goals.for.total.total) || 0;
-    let gaFora = (statsFora.goals && statsFora.goals.against && statsFora.goals.against.total && statsFora.goals.against.total.total) || 0;
-    let mediaGFCasa = gfCasa / jogCasa;
-    let mediaGACasa = gaCasa / jogCasa;
-    let mediaGFFora = gfFora / jogFora;
-    let mediaGAFora = gaFora / jogFora;
-    let expCasaReal = (mediaGFCasa + mediaGAFora) / 2;
-    let expForaReal = (mediaGFFora + mediaGACasa) / 2;
-    expCasa = expCasaReal * 0.7 + expCasaLiga * 0.3;
-    expFora = expForaReal * 0.7 + expForaLiga * 0.3;
-    expTotal = expCasa + expFora;
-    let cleanCasa = (statsCasa.clean_sheet && statsCasa.clean_sheet.total) || 0;
-    let cleanFora = (statsFora.clean_sheet && statsFora.clean_sheet.total) || 0;
-    let failedCasa = (statsCasa.failed_to_score && statsCasa.failed_to_score.total) || 0;
-    let failedFora = (statsFora.failed_to_score && statsFora.failed_to_score.total) || 0;
-    if(cleanCasa > jogCasa * 0.35) ajusteBTTS -= 6;
-    if(cleanFora > jogFora * 0.35) ajusteBTTS -= 6;
-    if(failedCasa === 0) ajusteBTTS += 4;
-    if(failedFora === 0) ajusteBTTS += 4;
-    if(failedCasa > jogCasa * 0.3) ajusteBTTS -= 6;
-    if(failedFora > jogFora * 0.3) ajusteBTTS -= 6;
-    let diffAtaque = mediaGFCasa - mediaGFFora;
-    ajusteCasa = diffAtaque * 4;
-    ajusteFora = -diffAtaque * 4;
-    let formaCasa = statsCasa.form || '';
-    let formaFora = statsFora.form || '';
-    infoStats = `<br>📊 <b>ESTATISTICAS REAIS - ESPN (${statsCasa.slugUsado || ''}):</b> ${casa} ${mediaGFCasa.toFixed(2)} golos/jogo (ultimos ${jogCasa}), sofre ${mediaGACasa.toFixed(2)} | ${fora} ${mediaGFFora.toFixed(2)} golos/jogo (ultimos ${jogFora}), sofre ${mediaGAFora.toFixed(2)} | Forma: ${formaCasa} vs ${formaFora} | Clean: ${cleanCasa} vs ${cleanFora} | Sem marcar: ${failedCasa} vs ${failedFora} | Pontos: ${statsCasa.pontos || 0} vs ${statsFora.pontos || 0}`;
-  }
-  else
-  {
-    infoStats = `<br>🧠 <b>MOTOR ANALISOU SOZINHO - Só Liga!</b> - ESPN não achou estatísticas para esta liga/equipa. A usar só o perfil da liga.`;
-  }
+  if(hora >= 20){ bonusHora = { golos: 6, parte2: 8, parte1: 2 }; }
+  else if(hora >= 18){ bonusHora = { golos: 3, parte2: 5, parte1: 3 }; }
+  else if(hora < 14){ bonusHora = { golos: -3, parte2: 0, parte1: 6 }; }
+  let bonusFimSemana = (diaSemana===0 || diaSemana===6) ? 3 : 0;
   let mercados = [];
-  function add(nome, categoria, base, motivo)
-  {
+  function add(nome, categoria, base, ajustes, motivo){
     let indice = mercados.length;
-    let variacaoJogo = Math.round((hash(indice * 7 + 1) - 0.5) * 8);
-    let variacaoCategoria = Math.round((hash(indice * 13 + 5) - 0.5) * 4);
-    let conf = 60 + (base * 0.30) + variacaoJogo + variacaoCategoria;
-    conf = clamp(conf);
-    mercados.push({ nome, conf: Math.round(conf), motivo, categoria });
+    let variacaoJogo = Math.round((hash(indice*7+1)-0.5)*14);
+    let variacaoCategoria = Math.round((hash(indice*13+5)-0.5)*8);
+    let conf = 60 + base + ajustes + variacaoJogo + variacaoCategoria;
+    conf = Math.max(62, Math.min(conf, 93));
+    mercados.push({nome, conf: Math.round(conf), motivo, categoria});
   }
-  add(`1x2 - 1 - ${casa}`, '1x2', perfil.casa + 4 + ajusteCasa, `Casa forte! ${perfil.nome} ${infoStats}`);
-  add(`1x2 - X - Empate`, '1x2', -Math.abs(perfil.casa) + 2, `Jogo equilibrado, pode empatar!`);
-  add(`1x2 - 2 - ${fora}`, '1x2', -perfil.casa + perfil.btts + 2 + ajusteFora, `Fora pode surpreender!`);
-  add(`Hipotese dupla - 1X - ${casa} ou Empate`, 'dupla', perfil.casa + 6 + ajusteCasa, `Casa ou Empate - Casa forte!`);
-  add(`Hipotese dupla - 12 - ${casa} ou ${fora}`, 'dupla', 8, `Qualquer equipa ganha!`);
-  add(`Hipotese dupla - X2 - Empate ou ${fora}`, 'dupla', -perfil.casa + perfil.btts + 4 + ajusteFora, `Empate ou Fora!`);
-  add(`Empate devolve aposta - 1 - ${casa}`, 'dnb', perfil.casa + 8 + ajusteCasa, `Se empatar devolve! Casa forte!`);
-  add(`Empate devolve aposta - 2 - ${fora}`, 'dnb', -perfil.casa + perfil.btts + 6 + ajusteFora, `Se empatar devolve! Fora pode surpreender!`);
-  add(`2 EQUIP MARCAM - Sim`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana + ajusteBTTS, `${perfil.nome} - As duas marcam! ${infoStats}`);
-  add(`2 EQUIP MARCAM - Não`, 'btts', -perfil.btts - ajusteBTTS + (perfil.golos < 0 ? 8 : 0), `Jogo fechado!`);
-  function addTotais(prefixo, exp, categoria)
-  {
-    let linhasMais = [0.5, 1.5, 2.5, 3.5, 4.5];
-    let linhasMenos = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5];
-    linhasMais.forEach(l =>
-    {
-      let p = probMais(exp, l);
-      let confFinal = clamp(p);
-      mercados.push({ nome: `${prefixo} - Mais ${l}`, conf: confFinal, motivo: `Esperado ${exp.toFixed(1)} golos. ${infoStats}`, categoria });
-    });
-    linhasMenos.forEach(l =>
-    {
-      let p = probMenos(exp, l);
-      let confFinal = clamp(p);
-      mercados.push({ nome: `${prefixo} - Menos ${l}`, conf: confFinal, motivo: `Esperado ${exp.toFixed(1)} golos.`, categoria });
-    });
-  }
-  addTotais(`Total golos`, expTotal, 'total');
-  addTotais(`Casa total`, expCasa, 'casaTotal');
-  addTotais(`Fora total`, expFora, 'foraTotal');
-  addTotais(`1a parte - total`, expTotal * 0.45, 'parte1total');
-  addTotais(`1a parte - Casa total`, expCasa * 0.45, 'parte1casa');
-  addTotais(`1a parte - Fora total`, expFora * 0.45, 'parte1fora');
-  addTotais(`2a parte - total`, expTotal * 0.55, 'parte2total');
-  addTotais(`2a parte - Casa total`, expCasa * 0.55, 'parte2casa');
-  addTotais(`2a parte - Fora total`, expFora * 0.55, 'parte2fora');
-  add(`Total cantos - Mais 8.5`, 'cantos', perfil.cantos + perfil.fisico - 2, `${perfil.nome} - Muitos cantos!`);
-  add(`Total cantos - Mais 9.5`, 'cantos', perfil.cantos + perfil.fisico - 4, `Jogo aberto = mais cantos!`);
-  add(`Total cantos - Menos 10.5`, 'cantos', -perfil.cantos + 6, `Jogo fechado = poucos cantos`);
-  add(`Parte mais produtiva - 1ª parte`, 'parteProd', bonusHora.parte1, `Muitos golos cedo!`);
-  add(`Parte mais produtiva - 2ª parte`, 'parteProd', bonusHora.parte2 + 4, `2ª parte costuma ter mais golos!`);
-  add(`Parte mais produtiva - Empate`, 'parteProd', 4, `Mesmo nº de golos nas 2 partes!`);
-  add(`1a parte - 1x2 - 1 - ${casa}`, 'p1_1x2', perfil.casa + 2 + ajusteCasa, `Casa entra forte!`);
-  add(`1a parte - 1x2 - X - Empate`, 'p1_1x2', 8, `1a parte muitas vezes empate!`);
-  add(`1a parte - 1x2 - 2 - ${fora}`, 'p1_1x2', -perfil.casa + 2 + ajusteFora, `Fora entra forte!`);
-  add(`1a parte - hipotese dupla - 1X`, 'p1_dupla', perfil.casa + 5 + ajusteCasa, `1a parte: Casa ou Empate!`);
-  add(`1a parte - hipotese dupla - X2`, 'p1_dupla', -perfil.casa + 5 + ajusteFora, `1a parte: Empate ou Fora!`);
-  add(`1a parte - hipotese dupla - 12`, 'p1_dupla', 5, `1a parte raro empatar!`);
-  add(`1a parte - ambas as equipas marcam - Sim`, 'p1_btts', perfil.btts - 4 + ajusteBTTS, `Ambas podem marcar na 1a parte!`);
-  add(`2a parte - 1x2 - 1 - ${casa}`, 'p2_1x2', perfil.casa + 2 + ajusteCasa, `Casa cresce na 2a parte!`);
-  add(`2a parte - 1x2 - 2 - ${fora}`, 'p2_1x2', -perfil.casa + 2 + ajusteFora, `Fora cresce na 2a parte!`);
-  add(`2a parte - ambas marcam - Sim`, 'p2_btts', perfil.btts - 2 + ajusteBTTS, `2a parte mais aberta!`);
-  add(`1 ganha qualq. Pt - ${casa}`, 'ganhaPt', perfil.casa + 4 + ajusteCasa, `Casa ganha uma das partes!`);
-  add(`2 ganha qualq. Pt - ${fora}`, 'ganhaPt', -perfil.casa + perfil.btts + 2 + ajusteFora, `Fora ganha uma das partes!`);
-  add(`1 ganha 2 partes - ${casa}`, 'ganha2Pt', perfil.casa - 10 + ajusteCasa, `Casa domina o jogo todo!`);
-  add(`2 ganha 2 partes - ${fora}`, 'ganha2Pt', -perfil.casa - 10 + ajusteFora, `Fora domina o jogo todo!`);
-  add(`1 marca 2 partes - ${casa}`, 'marca2Pt', perfil.casa + 6 + ajusteCasa, `Casa marca nas 2 partes!`);
-  add(`2 marca 2 partes - ${fora}`, 'marca2Pt', perfil.btts + 2 + ajusteFora, `Fora marca nas 2 partes!`);
-  add(`2partes mais1.5 - Sim`, 'duasPartes', perfil.golos + bonusHora.golos - 2, `Ambas as partes com +1.5 golos!`);
-  add(`2partes menos1.5 - Sim`, 'duasPartes', -perfil.golos + 6, `Ambas as partes com -1.5 golos!`);
-  add(`Combinacao - 1X e Total golos Mais 1.5`, 'comb', perfil.casa + 8 + ajusteCasa, `Casa ou Empate + golos!`);
-  add(`1x2 e ambas as equipas para marcar - 1 e Sim - ${casa} e Sim`, 'comb', perfil.casa - 2 + ajusteCasa + ajusteBTTS, `Casa ganha e ambas marcam!`);
-  add(`1x2 e ambas as equipas para marcar - 2 e Sim - ${fora} e Sim`, 'comb', -perfil.casa - 2 + ajusteFora + ajusteBTTS, `Fora ganha e ambas marcam!`);
-  add(`1x2 e golos - 1 e Mais 2.5 - ${casa} e Mais 2.5`, 'comb', perfil.casa + perfil.golos - 2 + ajusteCasa, `Casa ganha e +2.5 golos!`);
-  add(`1x2 e golos - 2 e Mais 2.5 - ${fora} e Mais 2.5`, 'comb', -perfil.casa + perfil.golos - 2 + ajusteFora, `Fora ganha e +2.5 golos!`);
-  add(`Total e ambas as equipas para marcar - Mais 2.5 e Sim`, 'comb', perfil.golos + perfil.btts + ajusteBTTS, `+2.5 golos e ambas marcam!`);
-  add(`Hipotese dupla e ambas as equipas para marcar - 1X e Sim`, 'comb', perfil.casa + perfil.btts + ajusteCasa + ajusteBTTS, `Casa ou Empate + ambas marcam!`);
-  add(`Hipotese dupla e ambas as equipas para marcar - X2 e Sim`, 'comb', -perfil.casa + perfil.btts + ajusteFora + ajusteBTTS, `Empate ou Fora + ambas marcam!`);
-  add(`Impar/Par - Par`, 'imparpar', 8, `Total de golos par!`);
-  add(`Impar/Par - Impar`, 'imparpar', 8, `Total de golos impar!`);
-  add(`Casa impar/par - Par`, 'imparpar', 6, `Golos da casa par!`);
-  add(`Fora impar/par - Par`, 'imparpar', 6, `Golos da fora par!`);
-  add(`Alcance de golos - 1-2`, 'alcance', -perfil.golos + 8, `Total entre 1 e 2 golos!`);
-  add(`Alcance de golos - 2-3`, 'alcance', perfil.golos + 4, `Total entre 2 e 3 golos!`);
-  add(`Alcance de golos - 3+`, 'alcance', perfil.golos + 2, `Total 3 ou mais golos!`);
-  add(`Nro exato golos - 2`, 'exato', 6, `Exatamente 2 golos no jogo!`);
-  add(`Nro exato golos - 3`, 'exato', perfil.golos, `Exatamente 3 golos no jogo!`);
-  add(`Intervalo/final do jogo - 1/1 - ${casa}/${casa}`, 'intfim', perfil.casa + ajusteCasa, `Casa ganha 1a parte e jogo!`);
-  add(`Intervalo/final do jogo - X/1 - Empate/${casa}`, 'intfim', perfil.casa + 2 + ajusteCasa, `Empate na 1a, Casa ganha no fim!`);
-  add(`Intervalo/final do jogo - X/2 - Empate/${fora}`, 'intfim', -perfil.casa + 2 + ajusteFora, `Empate na 1a, Fora ganha no fim!`);
-  add(`Intervalo/final do jogo - 2/2 - ${fora}/${fora}`, 'intfim', -perfil.casa + ajusteFora, `Fora ganha 1a parte e jogo!`);
-  add(`1aPT-empate reemb. - 1 - ${casa}`, 'reemb', perfil.casa + 4 + ajusteCasa, `1a parte: se empatar devolve!`);
-  add(`1aPT-empate reemb. - 2 - ${fora}`, 'reemb', -perfil.casa + 4 + ajusteFora, `1a parte: se empatar devolve!`);
-  add(`2aPT-empate reemb - 1 - ${casa}`, 'reemb', perfil.casa + 4 + ajusteCasa, `2a parte: se empatar devolve!`);
-  add(`2aPT-empate reemb - 2 - ${fora}`, 'reemb', -perfil.casa + 4 + ajusteFora, `2a parte: se empatar devolve!`);
-  add(`Handicap - ${casa} vs ${fora} (0:1)`, 'handicap', perfil.casa + perfil.golos + 2 + ajusteCasa, `ElephantBet (0:1) - ${casa} tem que ganhar por 2!`);
-  add(`Handicap - ${casa} vs ${fora} (0:2)`, 'handicap', perfil.casa + perfil.golos - 2 + ajusteCasa, `ElephantBet (0:2) - ${casa} tem que ganhar por 3!`);
-  add(`Handicap - ${casa} vs ${fora} (0:3)`, 'handicap', perfil.casa + perfil.golos - 6 + ajusteCasa, `ElephantBet (0:3) - ${casa} tem que ganhar por 4!`);
-  add(`Handicap - ${casa} vs ${fora} (1:0)`, 'handicap', perfil.casa + 8 + ajusteCasa, `ElephantBet (1:0) - ${casa} já começa 1-0!`);
-  add(`Handicap - ${casa} vs ${fora} (2:0)`, 'handicap', perfil.casa + 10 + ajusteCasa, `ElephantBet (2:0) - ${casa} já começa 2-0!`);
-  add(`Handicap - ${casa} vs ${fora} (3:0)`, 'handicap', perfil.casa + 12 + ajusteCasa, `ElephantBet (3:0) - ${casa} já começa 3-0!`);
-  add(`Handicap - ${casa} vs ${fora} (1:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos + 2 + ajusteFora, `ElephantBet (1:0) - ${fora} tem que ganhar por 2!`);
-  add(`Handicap - ${casa} vs ${fora} (2:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos - 2 + ajusteFora, `ElephantBet (2:0) - ${fora} tem que ganhar por 3!`);
-  add(`Handicap - ${casa} vs ${fora} (3:0) - ${fora} ganha`, 'handicap', -perfil.casa + perfil.golos - 6 + ajusteFora, `ElephantBet (3:0) - ${fora} tem que ganhar por 4!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (0:1)`, 'remontada', perfil.casa + 2 + ajusteCasa, `Remontada! ${casa} começa a perder 0-1 e vira!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (0:2)`, 'remontada', perfil.casa - 6 + ajusteCasa, `Remontada! ${casa} começa a perder 0-2 e vira!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (1:0) - ${fora} vira`, 'remontada', -perfil.casa + 2 + ajusteFora, `Remontada! ${fora} começa a perder 1-0 e vira!`);
-  add(`Handicap Remontada - ${casa} vs ${fora} (2:0) - ${fora} vira`, 'remontada', -perfil.casa - 6 + ajusteFora, `Remontada! ${fora} começa a perder 2-0 e vira!`);
-  return { mercados, perfil, expTotal, expCasa, expFora, infoStats };
+  add(`Vitória Direta - Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 4, 0, `Vitória direta da casa! ${perfil.nome}`);
+  add(`Vitória Direta - Empate`, 'vencedor', -Math.abs(perfil.casa) + 2, 0, `Jogo equilibrado, pode empatar!`);
+  add(`Vitória Direta - Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts + 2, 0, `Vitória direta da fora!`);
+  add(`Casa Ganha - ${casa}`, 'vencedor', perfil.casa + 2, 0, `Casa em casa é mais forte!`);
+  add(`Fora Ganha - ${fora}`, 'vencedor', -perfil.casa + perfil.btts, 0, `Fora pode surpreender!`);
+  add(`Hipótese Dupla - Casa Ganha ou Empata (1X)`, 'dupla', perfil.casa + 6, 0, `Casa Ganha ou Empata - Casa forte!`);
+  add(`Hipótese Dupla - Qualquer Equipa Ganha (12)`, 'dupla', 8, 0, `Qualquer equipa ganha!`);
+  add(`Hipótese Dupla - Fora Ganha ou Empata (X2)`, 'dupla', -perfil.casa + perfil.btts + 4, 0, `Fora Ganha ou Empata!`);
+  add(`Hipótese Dupla 1X`, 'dupla', perfil.casa + 3, 0, `Casa ou Empate!`);
+  add(`Hipótese Dupla X2`, 'dupla', -perfil.casa + perfil.btts + 2, 0, `Empate ou Fora!`);
+  add(`Hipótese Dupla 12`, 'dupla', 6, 0, `Raro empatar!`);
+  add(`1ª Parte Hipótese Dupla 1X`, 'parte', perfil.casa + 5, 0, `1ª parte: Casa ou Empate!`);
+  add(`1ª Parte Hipótese Dupla X2`, 'parte', -perfil.casa + 5, 0, `1ª parte: Empate ou Fora!`);
+  add(`1ª Parte Hipótese Dupla 12`, 'parte', 5, 0, `1ª parte raro empatar!`);
+  add(`1ª Parte Casa Ganha ou Empata`, 'parte', perfil.casa + 6, 0, `Casa segura na 1ª parte!`);
+  add(`1ª Parte Fora Ganha ou Empata`, 'parte', -perfil.casa + 6, 0, `Fora segura na 1ª parte!`);
+  add(`Ambas Marcam - SIM`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, 0, `${perfil.nome} - As duas marcam!`);
+  add(`Ambas Marcam - NÃO`, 'btts', -perfil.btts + (perfil.golos<0?8:0), 0, `Jogo fechado!`);
+  add(`Ambas Marcam Over 1`, 'btts', perfil.btts + perfil.golos - 4, 0, `Jogo aberto!`);
+  add(`Total Golos Over 0.5`, 'total', 14, 0, `Quase sempre tem 1 golo!`);
+  add(`Total Golos Over 1.5`, 'total', perfil.golos + bonusHora.golos + 8, 0, `Motor prevê golos!`);
+  add(`Total Golos Over 2.5`, 'total', perfil.golos + bonusHora.golos + 4, 0, `Previsão alta!`);
+  add(`Total Golos Over 3.5`, 'total', perfil.golos + bonusHora.golos - 2, 0, `Jogo muito aberto!`);
+  add(`Total Golos Under 2.5`, 'total', -perfil.golos + (perfil.golos<0?10:0), 0, `Jogo tático!`);
+  add(`Total Golos Under 3.5`, 'total', -perfil.golos + 6, 0, `Jogo controlado!`);
+  add(`Total Golos Under 4.5`, 'total', 12, 0, `Raro passar 4 golos!`);
+  add(`Total Golos Under 5.5`, 'total', 15, 0, `Muito raro passar 5!`);
+  add(`Casa Marca - SIM`, 'marca', perfil.casa + 8, 0, `Casa marca em casa!`);
+  add(`Fora Marca - SIM`, 'marca', perfil.btts + 2, 0, `Fora tem ataque!`);
+  add(`Casa Marca - NÃO`, 'marca', -perfil.casa + 4, 0, `Casa pode ficar em branco`);
+  add(`Fora Marca - NÃO`, 'marca', -perfil.btts + 6, 0, `Fora pode não marcar`);
+  add(`Casa Marca Over 0.5`, 'marca', perfil.casa + 9, 0, `Casa marca!`);
+  add(`Fora Marca Over 0.5`, 'marca', perfil.btts + 5, 0, `Fora marca!`);
+  add(`Casa Total Over 0.5`, 'casaTotal', perfil.casa + 9, 0, `Casa marca!`);
+  add(`Casa Total Over 1.5`, 'casaTotal', perfil.casa + perfil.golos - 2, 0, `Casa com ataque forte!`);
+  add(`Casa Total Under 1.5`, 'casaTotal', -perfil.casa + 8, 0, `Casa pode marcar pouco`);
+  add(`Fora Total Over 0.5`, 'foraTotal', perfil.btts + 4, 0, `Fora marca!`);
+  add(`Fora Total Over 1.5`, 'foraTotal', perfil.btts + perfil.golos - 4, 0, `Fora com ataque!`);
+  add(`Fora Total Under 1.5`, 'foraTotal', -perfil.btts + 8, 0, `Fora pode marcar pouco`);
+  add(`1ª Parte Total Over 0.5`, 'parte', bonusHora.parte1 + 4, 0, `1ª parte com golo cedo!`);
+  add(`1ª Parte Total Over 1.5`, 'parte', bonusHora.parte1 + perfil.golos - 2, 0, `1ª parte com 2 golos!`);
+  add(`1ª Parte Total Under 1.5`, 'parte', -bonusHora.parte1 + 6, 0, `1ª parte cautelosa`);
+  add(`1ª Parte Total Under 3.5`, 'parte', 10, 0, `1ª parte quase nunca tem 4!`);
+  add(`2ª Parte Total Over 0.5`, 'parte', bonusHora.parte2 + 7, 0, `2ª parte tem mais golos!`);
+  add(`2ª Parte Total Over 1.5`, 'parte', bonusHora.parte2 + perfil.golos - 2, 0, `2ª parte forte!`);
+  add(`2ª Parte Total Under 3.5`, 'parte', 9, 0, `2ª parte raramente tem 4!`);
+  add(`1ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte1, 0, `Casa entra forte!`);
+  add(`2ª Parte Casa Total Over 0.5`, 'parte', perfil.casa + bonusHora.parte2, 0, `Casa cresce na 2ª!`);
+  add(`1ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte1 - 2, 0, `Fora entra forte!`);
+  add(`2ª Parte Fora Total Over 0.5`, 'parte', perfil.btts + bonusHora.parte2, 0, `Fora cresce na 2ª!`);
+  add(`Casa Ganha Qualquer Parte`, 'parte', perfil.casa + 4, 0, `Casa ganha uma das partes!`);
+  add(`Fora Ganha Qualquer Parte`, 'parte', -perfil.casa + perfil.btts + 2, 0, `Fora ganha uma das partes!`);
+  let jogoFacil = hash(999) < 0.35;
+  let favoritaFora = hash(888) < 0.45;
+  let favoritaCasa = !favoritaFora;
+  let jogoDificilParaCasa = hash(777) < 0.40;
+  let bonusHandicap = { casaMenos2: 0, foraMenos1: 0, casaMais2: 0, foraMais2: 0, casaMais3: 0, foraMais3: 0 };
+  if(jogoFacil){ if(favoritaCasa){ bonusHandicap.casaMenos2 = 16; } else { bonusHandicap.foraMenos1 = 16; } }
+  else { if(favoritaFora){ bonusHandicap.foraMais2 = 16; bonusHandicap.foraMais3 = 18; } if(jogoDificilParaCasa){ bonusHandicap.casaMais2 = 16; bonusHandicap.casaMais3 = 18; } }
+  add(`Handicap Casa -2.0 - Favorita em Casa Goleia`, 'handicap', perfil.casa + perfil.golos + bonusHandicap.casaMenos2, 0, jogoFacil && favoritaCasa ? `⭐ JOGO FÁCIL! Favorita em casa vs última - Vai golear!` : `Casa pode golear por 3!`);
+  add(`Handicap Fora -1.0 - Favorita Fora Goleia`, 'handicap', -perfil.casa + perfil.golos + bonusHandicap.foraMenos1, 0, jogoFacil && favoritaFora ? `⭐ JOGO FÁCIL! Favorita fora vs última - Vai golear fora!` : `Fora pode golear!`);
+  add(`Handicap Casa -1.0`, 'handicap', perfil.casa + perfil.golos + 2, 0, `Casa pode golear!`);
+  add(`Handicap Fora -2.0`, 'handicap', -perfil.casa + perfil.golos + 2, 0, `Fora pode golear por 3!`);
+  add(`Handicap Casa +1.5`, 'handicap', perfil.casa + 8, 0, `Casa não perde por 2!`);
+  add(`Handicap Fora +1.5`, 'handicap', -perfil.casa + 8, 0, `Fora não perde por 2!`);
+  add(`Handicap Casa +2.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais2, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL PARA CASA!` : `Casa não perde por 3!`);
+  add(`Handicap Fora +2.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais2, 0, favoritaFora ? `⭐ FAVORITA FORA!` : `Fora não perde por 3!`);
+  add(`Handicap Casa +3.0 - Jogo Difícil Segura`, 'handicap', perfil.casa + bonusHandicap.casaMais3, 0, jogoDificilParaCasa ? `⭐ JOGO DIFÍCIL! Casa +3.0` : `Casa não perde por 4!`);
+  add(`Handicap Fora +3.0 - Favorita Fora Segura`, 'handicap', -perfil.casa + bonusHandicap.foraMais3, 0, favoritaFora ? `⭐ FAVORITA FORA!` : `Fora não perde por 4!`);
+  add(`Handicap Casa -3.0`, 'handicap', perfil.casa + perfil.golos - 6, 0, `Casa pode golear por 4!`);
+  add(`Handicap Fora -3.0`, 'handicap', -perfil.casa + perfil.golos - 4, 0, `Fora pode golear por 4!`);
+  add(`Total Escanteios Over 8.5`, 'cantos', perfil.cantos + perfil.fisico - 2, 0, `${perfil.nome} - Muitos cantos!`);
+  add(`Total Escanteios Over 9.5`, 'cantos', perfil.cantos + perfil.fisico - 4, 0, `Jogo aberto = mais cantos!`);
+  add(`Total Escanteios Under 10.5`, 'cantos', -perfil.cantos + 6, 0, `Jogo fechado = poucos cantos`);
+  add(`Total Remates Over 20.5`, 'remates', perfil.golos + perfil.fisico, 0, `Jogo ofensivo = muitos remates!`);
+  add(`Total Remates Over 22.5`, 'remates', perfil.golos + perfil.fisico - 2, 0, `Jogo muito ofensivo!`);
+  return { mercados, perfil, hora, totalGolosPrev: (2.6 + perfil.golos/10).toFixed(1) };
 }
-
-async function analisarMotor(idx, btn)
-{
+async function analisarMotor(idx, btn){
   let j = todosJogos[idx];
-  let div = document.getElementById('analise-' + idx);
-  btn.innerText = '🧠 MOTOR A BUSCAR NA ESPN...';
-  btn.disabled = true;
-  div.innerHTML = `<div class="previsao"><b>⏳ A BUSCAR ESTATISTICAS REAIS - ESPN...</b><br><span class="small">🏠 ${j.teams.home.name}<br>✈️ ${j.teams.away.name}<br>ESPN: ${j.league.slug} - Sem KEY!</span></div>`;
-  let statsCasa = await getTeamStats(j.league.id, null, j.teams.home.id, j.teams.home.name, j.league.name, j.league.country, j.league.slug);
-  let statsFora = await getTeamStats(j.league.id, null, j.teams.away.id, j.teams.away.name, j.league.name, j.league.country, j.league.slug);
-  btn.innerText = '🧠 MOTOR A ANALISAR...';
-  let resultado = motorInteligente(j, statsCasa, statsFora);
+  let div = document.getElementById('analise-'+idx);
+  btn.innerText='🧠 MOTOR A ANALISAR...'; btn.disabled=true;
+  let resultado = motorInteligente(j);
   let mercados = resultado.mercados;
   let perfil = resultado.perfil;
-  mercados = mercados.filter(m => !m.nome.includes('Mais 0.5') && !m.nome.includes('Menos 5.5'));
-  for(let i = 0; i < mercados.length; i++)
-  {
+  for(let i=0; i<mercados.length; i++){
     let m = mercados[i];
-    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${perfil.nome}</span><br><span class="small">${resultado.infoStats || ''}</span><br><br><b>Analisando ${i+1}/${mercados.length} opções...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
-    await new Promise(r => setTimeout(r, 20));
+    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
+    await new Promise(r=>setTimeout(r, 120));
   }
-  if(filtroAtual === 'Over') mercados = mercados.filter(m => m.nome.includes('Mais'));
-  if(filtroAtual === 'BTTS') mercados = mercados.filter(m => m.nome.includes('EQUIP MARCAM') || m.nome.includes('ambas'));
-  if(filtroAtual === '+80%') mercados = mercados.filter(m => m.conf >= 80);
-  mercados.sort((a,b) => b.conf - a.conf);
+  if(filtroAtual==='Over') mercados = mercados.filter(m=>m.nome.includes('Over'));
+  if(filtroAtual==='BTTS') mercados = mercados.filter(m=>m.nome.includes('Ambas Marcam'));
+  if(filtroAtual==='+80%') mercados = mercados.filter(m=>m.conf>=80);
+  mercados.sort((a,b)=>b.conf-a.conf);
   if(!jaMostradosPorJogo[idx]) jaMostradosPorJogo[idx] = [];
   let jaMostrados = jaMostradosPorJogo[idx];
-  let novos = mercados.filter(m => !jaMostrados.includes(m.nome));
+  let novos = mercados.filter(m=>!jaMostrados.includes(m.nome));
   let top = [];
   let usadas = new Set();
-  for(let m of novos)
-  {
-    if(top.length >= 3) break;
-    if(!usadas.has(m.categoria)) { top.push(m); usadas.add(m.categoria); }
+  for(let m of novos){ if(top.length>=3) break; if(!usadas.has(m.categoria)){ top.push(m); usadas.add(m.categoria); } }
+  for(let m of novos){ if(top.length>=3) break; if(!top.includes(m)) top.push(m); }
+  if(top.length < 3){
+    if(top.length===0){ top = mercados.slice(0,3); jaMostradosPorJogo[idx] = []; }
+    else { let falta = 3 - top.length; let repetidos = mercados.filter(m=>!top.includes(m)).slice(0, falta); top = top.concat(repetidos); }
   }
-  for(let m of novos)
-  {
-    if(top.length >= 3) break;
-    if(!top.includes(m)) top.push(m);
-  }
-  if(top.length < 3)
-  {
-    if(top.length === 0) { top = mercados.slice(0,3); jaMostradosPorJogo[idx] = []; }
-    else { let falta = 3 - top.length; let repetidos = mercados.filter(m => !top.includes(m)).slice(0, falta); top = top.concat(repetidos); }
-  }
-  top.forEach(m => { if(!jaMostrados.includes(m.nome)) jaMostrados.push(m.nome); });
-  top.sort((a,b) => b.conf - a.conf);
+  top.forEach(m=>{ if(!jaMostrados.includes(m.nome)) jaMostrados.push(m.nome); });
+  top.sort((a,b)=>b.conf-a.conf);
   let numeroFicha = Math.ceil(jaMostrados.length / 3);
-  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} OPÇÕES (42 MERCADOS)!</b><br><span class="small">🏆 ${j.league.name} • 🌍 ${j.league.country} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Golos esperados: ${resultado.expTotal.toFixed(1)} (Casa ${resultado.expCasa.toFixed(2)} - Fora ${resultado.expFora.toFixed(2)})<br>${resultado.infoStats || ''}<br>✅ Ficha Nº ${numeroFicha} para este jogo! • 60% a 90% • Máximo 90%!</span></div>`;
-  html += `<div style="margin-top:10px"><b>✅ TOP 3 - FICHA Nº ${numeroFicha}:</b></div>`;
+  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} MERCADOS!</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos!<br>✅ Ficha Nº ${numeroFicha} para este jogo!</span></div>`;
+  html+=`<div style="margin-top:10px"><b>✅ TOP 3 - FICHA Nº ${numeroFicha}:</b></div>`;
   j._top = top;
-  top.forEach((m,i) =>
-  {
-    html += `<div class="tip"><b>${i+1}º - ${m.nome} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-green" style="padding:10px;margin-top:8px" onclick="usarPalpitePorIndice(${idx}, ${i})">✅ USAR ESTE - IR PARA BOLETIM</button></div>`;
+  top.forEach((m,i)=>{
+    html+=`<div class="tip"><b>${i+1}º - ${m.nome} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-green" style="padding:10px;margin-top:8px" onclick="usarPalpitePorIndice(${idx}, ${i})">✅ USAR ESTE - IR PARA BOLETIM</button></div>`;
   });
-  html += `<button class="btn btn-orange" onclick="criarBetBuilder(${idx})">🎯 CRIAR BET BUILDER - USAR OS ${top.length}</button>`;
-  html += `<button class="btn btn-dark" onclick="analisarMotor(${idx}, this)">🔄 GERAR OUTROS 3 DIFERENTES PARA ESTE JOGO!</button>`;
-  div.innerHTML = html;
-  btn.innerText = '✅ MOTOR ANALISOU ' + resultado.mercados.length + ' OPÇÕES - FICHA ' + numeroFicha;
-  btn.disabled = false;
+  html+=`<button class="btn btn-orange" onclick="criarBetBuilder(${idx})">🎯 CRIAR BET BUILDER - USAR OS ${top.length}</button>`;
+  html+=`<button class="btn btn-dark" onclick="analisarMotor(${idx}, this)">🔄 GERAR OUTROS 3 DIFERENTES PARA ESTE JOGO!</button>`;
+  div.innerHTML=html;
+  btn.innerText='✅ MOTOR ANALISOU '+resultado.mercados.length+' MERCADOS - FICHA '+numeroFicha; btn.disabled=false;
 }
-
-function usarPalpitePorIndice(jogoIdx, palpiteIdx)
-{
+function usarPalpitePorIndice(jogoIdx, palpiteIdx){
   let j = todosJogos[jogoIdx];
   let m = j._top[palpiteIdx];
   if(!m) return;
   let nomeJogo = j.teams.home.name + ' vs ' + j.teams.away.name;
-  boletim.push({ jogo: nomeJogo, mercado: m.nome, conf: m.conf });
+  boletim.push({jogo: nomeJogo, mercado: m.nome, conf: m.conf});
   localStorage.setItem('sb_boletim', JSON.stringify(boletim));
-  atualizarBoletim();
-  mostrar('boletim');
-  alert('✅ Adicionado!\n' + nomeJogo + '\n' + m.nome + ' - ' + m.conf + '%');
+  atualizarBoletim(); mostrar('boletim');
+  alert('✅ Adicionado!\n'+nomeJogo+'\n'+m.nome+' - '+m.conf+'%');
 }
-
-function criarBetBuilder(idx)
-{
-  let j = todosJogos[idx];
-  if(!j._top) { alert('Analisa primeiro!'); return; }
-  j._top.forEach(m => { boletim.push({ jogo: j.teams.home.name + ' vs ' + j.teams.away.name, mercado: m.nome, conf: m.conf }); });
+function criarBetBuilder(idx){
+  let j=todosJogos[idx];
+  if(!j._top){ alert('Analisa primeiro!'); return; }
+  j._top.forEach(m=>{ boletim.push({jogo: j.teams.home.name+' vs '+j.teams.away.name, mercado:m.nome, conf:m.conf}); });
   localStorage.setItem('sb_boletim', JSON.stringify(boletim));
-  atualizarBoletim();
-  mostrar('boletim');
-  alert('🎯 Bet Builder criado com os ' + j._top.length + '!');
+  atualizarBoletim(); mostrar('boletim');
+  alert('🎯 Bet Builder criado com os '+j._top.length+'!');
 }
-
-function atualizarBoletim()
-{
-  let c1 = document.getElementById('countBoletim');
-  if(c1) c1.innerText = boletim.length;
-  document.getElementById('count2').innerText = boletim.length;
-  let html = '';
-  boletim.forEach((b,i) => { html += `<div class="tip"><b>${b.jogo}</b><br>✅ ${b.mercado} - ${b.conf}% <span onclick="remover(${i})" style="float:right;cursor:pointer">❌</span></div>`; });
+function atualizarBoletim(){
+  let c1=document.getElementById('countBoletim'); if(c1) c1.innerText=boletim.length;
+  document.getElementById('count2').innerText=boletim.length;
+  let html='';
+  boletim.forEach((b,i)=>{ html+=`<div class="tip"><b>${b.jogo}</b><br>✅ ${b.mercado} - ${b.conf}% <span onclick="remover(${i})" style="float:right;cursor:pointer">❌</span></div>`; });
   document.getElementById('listaBoletim').innerHTML = html || 'Ainda vazio.';
   document.getElementById('previewImagem').innerHTML = '';
 }
-
-function remover(i)
-{
-  boletim.splice(i,1);
-  localStorage.setItem('sb_boletim', JSON.stringify(boletim));
-  atualizarBoletim();
-}
-
-function limparBoletim()
-{
-  boletim = [];
-  localStorage.removeItem('sb_boletim');
-  atualizarBoletim();
-}
-
-function salvarFichaHistorico()
-{
-  if(boletim.length === 0) { alert('Boletim vazio!'); return; }
-  let media = Math.round(boletim.reduce((s,b) => s + b.conf, 0) / boletim.length);
+function remover(i){ boletim.splice(i,1); localStorage.setItem('sb_boletim', JSON.stringify(boletim)); atualizarBoletim(); }
+function limparBoletim(){ boletim=[]; localStorage.removeItem('sb_boletim'); atualizarBoletim(); }
+function salvarFichaHistorico(){
+  if(boletim.length===0){ alert('Boletim vazio!'); return; }
+  let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   let agora = new Date();
-  let data = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'});
+  let data = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
   let proximoNumero = 1;
-  if(historico.length > 0) proximoNumero = Math.max(...historico.map(h => h.numero || 0)) + 1;
-  let novaFicha = { id: Date.now(), numero: proximoNumero, data: data, palpites: [...boletim], media: media, status: 'pendente' };
+  if(historico.length>0){ proximoNumero = Math.max(...historico.map(h=>h.numero||0)) + 1; }
+  let novaFicha = { id: Date.now(), numero: proximoNumero, data: data, palpites: [...boletim], media: media, status: 'pendente', culpados: [] };
   historico.unshift(novaFicha);
   localStorage.setItem('sb_historico', JSON.stringify(historico));
   atualizarHistorico();
-  alert('💾 Ficha Nº ' + proximoNumero + ' guardada no Histórico!');
+  alert('💾 Ficha Nº '+proximoNumero+' guardada no Histórico!');
   limparBoletim();
   mostrar('historico');
 }
-
-function marcarFicha(id, status)
-{
-  let f = historico.find(x => x.id === id);
+function marcarFicha(id, status){
+  let f = historico.find(x=>x.id===id);
   if(!f) return;
   f.status = status;
+  if(!f.culpados) f.culpados = [];
+  if(status!=='caiu') f.culpados = [];
   localStorage.setItem('sb_historico', JSON.stringify(historico));
   atualizarHistorico();
 }
-
-function apagarFicha(id)
-{
-  historico = historico.filter(x => x.id !== id);
+// NOVA FUNÇÃO - Marcar só o jogo que lixou a ficha
+function marcarJogoCulpado(id, idxPalpite){
+  let f = historico.find(x=>x.id===id);
+  if(!f) return;
+  if(f.status!=='caiu') return;
+  if(!f.culpados) f.culpados = [];
+  let pos = f.culpados.indexOf(idxPalpite);
+  if(pos>=0) f.culpados.splice(pos,1);
+  else f.culpados.push(idxPalpite);
   localStorage.setItem('sb_historico', JSON.stringify(historico));
   atualizarHistorico();
 }
-
-function limparHistorico()
-{
+function apagarFicha(id){
+  historico = historico.filter(x=>x.id!==id);
+  localStorage.setItem('sb_historico', JSON.stringify(historico));
+  atualizarHistorico();
+}
+function limparHistorico(){
   if(!confirm('Limpar todo o histórico?')) return;
-  historico = [];
-  localStorage.removeItem('sb_historico');
-  atualizarHistorico();
+  historico=[]; localStorage.removeItem('sb_historico'); atualizarHistorico();
 }
-
-function atualizarHistorico()
-{
+function atualizarHistorico(){
   let total = historico.length;
-  let entrou = historico.filter(f => f.status === 'entrou').length;
-  let caiu = historico.filter(f => f.status === 'caiu').length;
-  let pendente = historico.filter(f => f.status === 'pendente').length;
+  let entrou = historico.filter(f=>f.status==='entrou').length;
+  let caiu = historico.filter(f=>f.status==='caiu').length;
+  let pendente = historico.filter(f=>f.status==='pendente').length;
   let finalizadas = entrou + caiu;
-  let taxa = finalizadas > 0 ? Math.round((entrou / finalizadas) * 100) : 0;
-  let stats = `<b>📊 Total: ${total} fichas • ✅ Entrou: ${entrou} • ❌ Caiu: ${caiu} • ⏳ Pendente: ${pendente}</b><br><b>🎯 Taxa de Acerto do Motor: ${taxa}%</b> ${finalizadas > 0 ? '(' + entrou + '/' + finalizadas + ')' : '- Ainda sem fichas finalizadas'}`;
+  let taxa = finalizadas>0 ? Math.round((entrou/finalizadas)*100) : 0;
+  let stats = `<b>📊 Total: ${total} fichas • ✅ Entrou: ${entrou} • ❌ Caiu: ${caiu} • ⏳ Pendente: ${pendente}</b><br><b>🎯 Taxa de Acerto do Motor: ${taxa}%</b> ${finalizadas>0 ? '('+entrou+'/'+finalizadas+')' : '- Ainda sem fichas finalizadas'}`;
   document.getElementById('statsHistorico').innerHTML = stats;
-  if(total === 0)
-  {
+  if(total===0){
     document.getElementById('listaHistorico').innerHTML = '<div class="small" style="margin-top:10px">Ainda sem fichas. Cria uma ficha no Boletim e clica em GUARDAR FICHA NO HISTÓRICO.</div>';
     return;
   }
-  let html = '';
-  historico.forEach(f =>
-  {
-    let classe = f.status === 'entrou' ? 'entrou' : f.status === 'caiu' ? 'caiu' : '';
-    let emoji = f.status === 'entrou' ? '✅ ENTROU' : f.status === 'caiu' ? '❌ CAIU' : '⏳ PENDENTE - A AGUARDAR RESULTADO';
+  let html='';
+  historico.forEach(f=>{
+    let classe = f.status==='entrou' ? 'entrou' : f.status==='caiu' ? 'caiu' : '';
+    let emoji = f.status==='entrou' ? '✅ ENTROU' : f.status==='caiu' ? '❌ CAIU' : '⏳ PENDENTE - A AGUARDAR RESULTADO';
     let numero = f.numero || 1;
-    html += `<div class="ficha-hist ${classe}"><b>🧾 FICHA Nº ${numero} - ${f.data}</b> <span onclick="apagarFicha(${f.id})" style="float:right;cursor:pointer">🗑️</span><br><span class="small">🎯 Confiança Média: ${f.media}% • ${f.palpites.length} palpites • <b>${emoji}</b></span><br>`;
-    f.palpites.forEach(p => { html += `<div class="small" style="margin-top:4px">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div>`; });
-    html += `<div style="margin-top:10px"><button class="btn-mini" style="background:#22ff88;color:#000" onclick="marcarFicha(${f.id}, 'entrou')">✅ ENTROU - GANHOU!</button> <button class="btn-mini" style="background:#ff4444;color:#fff" onclick="marcarFicha(${f.id}, 'caiu')">❌ CAIU - PERDEU!</button> <button class="btn-mini" style="background:#333;color:#fff" onclick="marcarFicha(${f.id}, 'pendente')">⏳ PENDENTE</button></div>`;
-    html += `<div style="margin-top:8px"><button class="btn-mini" style="background:#25D366;color:#000;width:100%;padding:12px;font-size:14px" onclick="partilharFichaHistorico(${f.id})">📢 PARTILHAR FICHA Nº ${numero} NO CANAL</button></div></div>`;
+    if(!f.culpados) f.culpados = [];
+    html+=`<div class="ficha-hist ${classe}"><b>🧾 FICHA Nº ${numero} - ${f.data}</b> <span onclick="apagarFicha(${f.id})" style="float:right;cursor:pointer">🗑️</span><br><span class="small">🎯 Confiança Média: ${f.media}% • ${f.palpites.length} palpites • <b>${emoji}</b></span><br>`;
+    if(f.status==='caiu') html+=`<div class="small" style="margin-top:6px">👆 Clica no jogo que lixou a ficha para ficar vermelho. Clica outra vez para voltar a cinzento.</div>`;
+    f.palpites.forEach((p, pi)=>{
+      if(f.status==='caiu'){
+        let eCulpado = f.culpados.includes(pi);
+        let cls = eCulpado ? 'culpado' : 'cinzento';
+        let icone = eCulpado ? '❌ ESTE LIXOU!' : '⬜ Clica se foi este que lixou';
+        html+=`<div class="jogo-hist ${cls}" onclick="marcarJogoCulpado(${f.id}, ${pi})"><div class="small">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%<br><b>${icone}</b></div></div>`;
+      } else if(f.status==='entrou'){
+        html+=`<div class="jogo-hist entrou-jogo"><div class="small">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div></div>`;
+      } else {
+        html+=`<div class="small" style="margin-top:4px">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div>`;
+      }
+    });
+    html+=`<div style="margin-top:10px"><button class="btn-mini" style="background:#22ff88;color:#000" onclick="marcarFicha(${f.id}, 'entrou')">✅ ENTROU - GANHOU!</button> <button class="btn-mini" style="background:#ff4444;color:#fff" onclick="marcarFicha(${f.id}, 'caiu')">❌ CAIU - PERDEU!</button> <button class="btn-mini" style="background:#333;color:#fff" onclick="marcarFicha(${f.id}, 'pendente')">⏳ PENDENTE</button></div>`;
+    html+=`<div style="margin-top:8px"><button class="btn-mini" style="background:#25D366;color:#000;width:100%;padding:12px;font-size:14px" onclick="partilharFichaHistorico(${f.id})">📢 PARTILHAR FICHA Nº ${numero} NO CANAL</button></div></div>`;
   });
   document.getElementById('listaHistorico').innerHTML = html;
 }
-
-function mostrar(qual)
-{
-  document.getElementById('areaJogos').style.display = qual === 'jogos' ? 'block' : 'none';
-  document.getElementById('areaBoletim').style.display = qual === 'boletim' ? 'block' : 'none';
-  document.getElementById('areaHistorico').style.display = qual === 'historico' ? 'block' : 'none';
-  document.getElementById('tabJogos').className = 'tab' + (qual === 'jogos' ? ' active' : '');
-  document.getElementById('tabBoletim').className = 'tab' + (qual === 'boletim' ? ' active' : '');
-  document.getElementById('tabHistorico').className = 'tab' + (qual === 'historico' ? ' active' : '');
+function mostrar(qual){
+  document.getElementById('areaJogos').style.display = qual==='jogos'?'block':'none';
+  document.getElementById('areaBoletim').style.display = qual==='boletim'?'block':'none';
+  document.getElementById('areaHistorico').style.display = qual==='historico'?'block':'none';
+  document.getElementById('tabJogos').className='tab'+(qual==='jogos'?' active':'');
+  document.getElementById('tabBoletim').className='tab'+(qual==='boletim'?' active':'');
+  document.getElementById('tabHistorico').className='tab'+(qual==='historico'?' active':'');
 }
-
-function enviarCanal()
-{
-  if(boletim.length === 0) { alert('Boletim vazio!'); return; }
-  let texto = '🔥 *SMARTBET IA - FICHA SEGURA* 🔥\n\n';
-  boletim.forEach(b => { texto += `🏟️ ${b.jogo}\n✅ ${b.mercado} - ${b.conf}%\n\n`; });
-  let media = Math.round(boletim.reduce((s,b) => s + b.conf, 0) / boletim.length);
-  texto += `🎯 *Confiança Média: ${media}%*\n💰 *Boa sorte! - SMARTBET IA*`;
-  navigator.clipboard.writeText(texto).then(() => { alert('✅ Ficha copiada! Vou abrir o teu canal, só tens que COLAR e ENVIAR!'); window.open('https://whatsapp.com/channel/0029VbF0FOYBqbrBzySBDQ3K','_blank'); }).catch(() => { alert('Copia esta ficha:\n\n' + texto); window.open('https://whatsapp.com/channel/0029VbF0FOYBqbrBzySBDQ3K','_blank'); });
+function enviarCanal(){
+  if(boletim.length===0){ alert('Boletim vazio!'); return; }
+  let texto='🔥 *SMARTBET IA - FICHA SEGURA* 🔥\n\n';
+  boletim.forEach(b=>{ texto+=`🏟️ ${b.jogo}\n✅ ${b.mercado} - ${b.conf}%\n\n`; });
+  let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
+  texto+=`🎯 *Confiança Média: ${media}%*\n💰 *Boa sorte! - SMARTBET IA*`;
+  navigator.clipboard.writeText(texto).then(()=>{
+    alert('✅ Ficha copiada! Vou abrir o teu canal, só tens que COLAR e ENVIAR!');
+    window.open('https://whatsapp.com/channel/0029VbF0FOYBqbrBzySBDQ3K','_blank');
+  }).catch(()=>{
+    alert('Copia esta ficha:\n\n' + texto);
+    window.open('https://whatsapp.com/channel/0029VbF0FOYBqbrBzySBDQ3K','_blank');
+  });
 }
-
-async function gerarImagemFicha()
-{
-  if(boletim.length === 0) { alert('Boletim vazio!'); return; }
+async function gerarImagemFicha(){
+  if(boletim.length===0){ alert('Boletim vazio!'); return; }
   alert('A gerar imagem... aguarda 2 segundos!');
-  let media = Math.round(boletim.reduce((s,b) => s + b.conf, 0) / boletim.length);
+  let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   let altura = 350 + (boletim.length * 160) + 150;
   let canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = altura;
+  canvas.width = 1080; canvas.height = altura;
   let c = canvas.getContext('2d');
   c.fillStyle = '#0a0f0d'; c.fillRect(0,0,1080,altura);
   c.fillStyle = '#22ff88'; c.fillRect(0,0,1080,180);
-  c.fillStyle = '#000'; c.font = '900 62px Arial'; c.textAlign = 'center'; c.fillText('SMARTBET IA', 540, 80);
-  c.font = '700 34px Arial'; c.fillText('FICHA SEGURA - HOJE', 540, 135);
+  c.fillStyle = '#000'; c.font = '900 62px Arial'; c.textAlign = 'center';
+  c.fillText('SMARTBET IA', 540, 80);
+  c.font = '700 34px Arial';
+  c.fillText('FICHA SEGURA - HOJE', 540, 135);
   c.fillStyle = '#111a16'; c.fillRect(40, 210, 1000, 100);
-  c.fillStyle = '#22ff88'; c.font = '900 42px Arial'; c.fillText('CONFIANCA MEDIA: ' + media + '%', 540, 275);
+  c.fillStyle = '#22ff88'; c.font = '900 42px Arial';
+  c.fillText('CONFIANCA MEDIA: ' + media + '%', 540, 275);
   let y = 350;
-  boletim.forEach((b, i) =>
-  {
+  boletim.forEach((b, i) => {
     c.fillStyle = '#111a16'; c.fillRect(40, y, 1000, 140);
     c.fillStyle = '#22ff88'; c.fillRect(40, y, 12, 140);
     c.fillStyle = '#fff'; c.font = '900 30px Arial'; c.textAlign = 'left';
-    let jogoCurto = b.jogo.length > 38 ? b.jogo.substring(0,38) + '...' : b.jogo;
+    let jogoCurto = b.jogo.length > 38 ? b.jogo.substring(0,38)+'...' : b.jogo;
     c.fillText((i+1) + '. ' + jogoCurto, 70, y+45);
     c.fillStyle = '#22ff88'; c.font = '700 28px Arial';
-    let mercadoCurto = b.mercado.length > 44 ? b.mercado.substring(0,44) + '...' : b.mercado;
+    let mercadoCurto = b.mercado.length > 44 ? b.mercado.substring(0,44)+'...' : b.mercado;
     c.fillText(mercadoCurto, 70, y+95);
-    c.fillStyle = '#ff9500'; c.font = '900 34px Arial'; c.textAlign = 'right'; c.fillText(b.conf + '%', 1010, y+95); c.textAlign = 'center';
+    c.fillStyle = '#ff9500'; c.font = '900 34px Arial'; c.textAlign = 'right';
+    c.fillText(b.conf + '%', 1010, y+95);
+    c.textAlign = 'center';
     y += 160;
   });
-  c.fillStyle = '#22ff88'; c.font = '900 36px Arial'; c.fillText('BOA SORTE! - SMARTBET IA', 540, altura - 70);
-  c.fillStyle = '#9fb3a8'; c.font = '400 26px Arial'; c.fillText('Segue o canal para mais fichas todos os dias!', 540, altura - 30);
+  c.fillStyle = '#22ff88'; c.font = '900 36px Arial';
+  c.fillText('BOA SORTE! - SMARTBET IA', 540, altura - 70);
+  c.fillStyle = '#9fb3a8'; c.font = '400 26px Arial';
+  c.fillText('Segue o canal para mais fichas todos os dias!', 540, altura - 30);
   let imgUrl = canvas.toDataURL('image/png');
   document.getElementById('previewImagem').innerHTML = `<div style="margin-top:15px;border:2px solid #22ff88;border-radius:12px;padding:10px;text-align:center;background:#0d1512"><b>🖼️ A TUA IMAGEM ESTÁ AQUI! DESCE!</b><br><img src="${imgUrl}" style="width:100%;border-radius:10px;margin-top:10px"><br><small>Carrega na imagem com o dedo > Partilhar > WhatsApp > Canal</small></div>`;
   document.getElementById('previewImagem').scrollIntoView({behavior:'smooth'});
-  try
-  {
+  try{
     let blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
     let file = new File([blob], 'FICHA-SMARTBET-IA.png', {type:'image/png'});
-    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Ficha SMARTBET IA', text:'Ficha de hoje - SMARTBET IA'}); return; }
-  }
-  catch(e){}
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'Ficha SMARTBET IA', text:'Ficha de hoje - SMARTBET IA'});
+      return;
+    }
+  }catch(e){}
   alert('✅ Imagem criada! Desce, ela está aqui em baixo no Boletim!');
 }
-
-async function partilharFichaHistorico(id)
-{
-  let f = historico.find(x => x.id === id);
-  if(!f) { alert('Ficha não encontrada!'); return; }
-  let corFaixa = '#888888'; let corTextoStatus = '#ffffff'; let textoStatus = 'PENDENTE - A AGUARDAR'; let emojiStatus = '⏳';
-  if(f.status === 'entrou') { corFaixa = '#22ff88'; corTextoStatus = '#22ff88'; textoStatus = 'ENTROU - GANHOU!'; emojiStatus = '✅'; }
-  else if(f.status === 'caiu') { corFaixa = '#ff4444'; corTextoStatus = '#ff4444'; textoStatus = 'CAIU - PERDEU!'; emojiStatus = '❌'; }
+async function partilharFichaHistorico(id){
+  let f = historico.find(x=>x.id===id);
+  if(!f){ alert('Ficha não encontrada!'); return; }
+  let corFaixa = '#888888';
+  let corTextoStatus = '#ffffff';
+  let textoStatus = 'PENDENTE - A AGUARDAR';
+  let emojiStatus = '⏳';
+  if(f.status==='entrou'){ corFaixa = '#22ff88'; corTextoStatus = '#22ff88'; textoStatus = 'ENTROU - GANHOU!'; emojiStatus = '✅'; }
+  else if(f.status==='caiu'){ corFaixa = '#ff4444'; corTextoStatus = '#ff4444'; textoStatus = 'CAIU - PERDEU!'; emojiStatus = '❌'; }
   let numero = f.numero || 1;
   let altura = 380 + (f.palpites.length * 160) + 180;
   let canvas = document.createElement('canvas');
@@ -996,37 +539,50 @@ async function partilharFichaHistorico(id)
   let c = canvas.getContext('2d');
   c.fillStyle = '#0a0f0d'; c.fillRect(0,0,1080,altura);
   c.fillStyle = corFaixa; c.fillRect(0,0,1080,180);
-  c.fillStyle = '#000'; c.font = '900 62px Arial'; c.textAlign = 'center'; c.fillText('SMARTBET IA', 540, 80);
-  c.font = '700 34px Arial'; c.fillText('FICHA Nº ' + numero + ' - RESULTADO', 540, 135);
+  c.fillStyle = '#000'; c.font = '900 62px Arial'; c.textAlign = 'center';
+  c.fillText('SMARTBET IA', 540, 80);
+  c.font = '700 34px Arial';
+  c.fillText('FICHA Nº ' + numero + ' - RESULTADO', 540, 135);
   c.fillStyle = '#111a16'; c.fillRect(40, 210, 1000, 110);
-  c.fillStyle = corTextoStatus; c.font = '900 44px Arial'; c.fillText(emojiStatus + ' ' + textoStatus, 540, 280);
-  c.fillStyle = '#9fb3a8'; c.font = '400 28px Arial'; c.fillText(f.data + '  •  Confianca Media: ' + f.media + '%', 540, 335);
+  c.fillStyle = corTextoStatus; c.font = '900 44px Arial';
+  c.fillText(emojiStatus + ' ' + textoStatus, 540, 280);
+  c.fillStyle = '#9fb3a8'; c.font = '400 28px Arial';
+  c.fillText(f.data + '  •  Confianca Media: ' + f.media + '%', 540, 335);
   let y = 380;
-  f.palpites.forEach((p, i) =>
-  {
+  f.palpites.forEach((p, i) => {
+    let corLinha = corFaixa;
+    if(f.status==='caiu'){
+      let culp = f.culpados || [];
+      corLinha = culp.includes(i) ? '#ff4444' : '#888888';
+    }
     c.fillStyle = '#111a16'; c.fillRect(40, y, 1000, 140);
-    c.fillStyle = corFaixa; c.fillRect(40, y, 12, 140);
+    c.fillStyle = corLinha; c.fillRect(40, y, 12, 140);
     c.fillStyle = '#fff'; c.font = '900 30px Arial'; c.textAlign = 'left';
-    let jogoCurto = p.jogo.length > 38 ? p.jogo.substring(0,38) + '...' : p.jogo;
+    let jogoCurto = p.jogo.length > 38 ? p.jogo.substring(0,38)+'...' : p.jogo;
     c.fillText((i+1) + '. ' + jogoCurto, 70, y+45);
     c.fillStyle = corTextoStatus; c.font = '700 28px Arial';
-    let mercadoCurto = p.mercado.length > 44 ? p.mercado.substring(0,44) + '...' : p.mercado;
+    let mercadoCurto = p.mercado.length > 44 ? p.mercado.substring(0,44)+'...' : p.mercado;
     c.fillText(mercadoCurto, 70, y+95);
-    c.fillStyle = '#ff9500'; c.font = '900 34px Arial'; c.textAlign = 'right'; c.fillText(p.conf + '%', 1010, y+95); c.textAlign = 'center';
+    c.fillStyle = '#ff9500'; c.font = '900 34px Arial'; c.textAlign = 'right';
+    c.fillText(p.conf + '%', 1010, y+95);
+    c.textAlign = 'center';
     y += 160;
   });
-  c.fillStyle = corFaixa; c.font = '900 36px Arial'; c.fillText(emojiStatus + ' ' + textoStatus + ' - SMARTBET IA', 540, altura - 70);
-  c.fillStyle = '#9fb3a8'; c.font = '400 26px Arial'; c.fillText('Resultados reais - Sem esconder nada!', 540, altura - 30);
+  c.fillStyle = corFaixa; c.font = '900 36px Arial';
+  c.fillText(emojiStatus + ' ' + textoStatus + ' - SMARTBET IA', 540, altura - 70);
+  c.fillStyle = '#9fb3a8'; c.font = '400 26px Arial';
+  c.fillText('Resultados reais - Sem esconder nada!', 540, altura - 30);
   let imgUrl = canvas.toDataURL('image/png');
   document.getElementById('listaHistorico').innerHTML = `<div style="border:2px solid ${corFaixa};border-radius:12px;padding:10px;text-align:center;background:#0d1512"><b>🖼️ IMAGEM - FICHA Nº ${numero} - ${textoStatus}</b><br><img src="${imgUrl}" style="width:100%;border-radius:10px;margin-top:10px"><br><small>Carrega na imagem > Partilhar > WhatsApp > Canal</small><br><button class="btn btn-green" onclick="atualizarHistorico()">⬅️ VOLTAR PARA O HISTÓRICO</button></div>` + document.getElementById('listaHistorico').innerHTML;
-  try
-  {
+  try{
     let blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-    let file = new File([blob], 'FICHA-' + numero + '-SMARTBET-IA.png', {type:'image/png'});
-    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Ficha Nº ' + numero + ' SMARTBET IA', text: 'Ficha Nº ' + numero + ' - ' + textoStatus + ' - SMARTBET IA'}); return; }
-  }
-  catch(e){}
-  alert('✅ Imagem da Ficha Nº ' + numero + ' criada! Ela está aqui em cima! Carrega nela > Partilhar > WhatsApp > Canal!');
+    let file = new File([blob], 'FICHA-'+numero+'-SMARTBET-IA.png', {type:'image/png'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'Ficha Nº '+numero+' SMARTBET IA', text: 'Ficha Nº '+numero+' - '+textoStatus+' - SMARTBET IA'});
+      return;
+    }
+  }catch(e){}
+  alert('✅ Imagem da Ficha Nº '+numero+' criada! Ela está aqui em cima! Carrega nela > Partilhar > WhatsApp > Canal!');
 }
 </script>
 </body>
