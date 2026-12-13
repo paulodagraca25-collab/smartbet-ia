@@ -227,7 +227,7 @@ function renderJogosDaLiga(){
   document.getElementById('areaJogos').innerHTML=html;
 }
 
-// ============ MOTOR INTELIGENTE - 46 MERCADOS - TODAS EQUILIBRADAS - 60% a 87% - MAIS DE / MENOS DE ============
+// ============ MOTOR INTELIGENTE - TODAS EQUILIBRADAS - 60% a 87% - MAIS DE / MENOS DE ============
 function motorInteligente(j, jitterExtra){
   let casa = j.teams.home.name, fora = j.teams.away.name;
   let hora = new Date(j.fixture.date).getHours();
@@ -235,21 +235,18 @@ function motorInteligente(j, jitterExtra){
   let assinatura = j.fixture.id;
   for(let c of (casa+fora)) assinatura += c.charCodeAt(0);
   function hash(n){ let x = Math.sin(assinatura + n*123.45) * 10000; return x - Math.floor(x); }
-  // *** PERFIL CURTO - NÃO APARECE GRANDE NO ECRÃ - SÓ "Liga Equilibrada" ***
   let perfil = { nome: 'Liga Equilibrada', golos: 0, btts: 0, casa: 0, cantos: 0, fisico: 0 };
   let bonusHora = { golos: 0, parte2: 0, parte1: 0 };
   if(hora >= 20){ bonusHora = { golos: 3, parte2: 4, parte1: 1 }; }
   else if(hora >= 18){ bonusHora = { golos: 2, parte2: 3, parte1: 2 }; }
   else if(hora < 14){ bonusHora = { golos: -2, parte2: 0, parte1: 3 }; }
   let bonusFimSemana = (diaSemana===0 || diaSemana===6) ? 2 : 0;
-  // *** TOTAL ESPERADO FICA SÓ NO CÓDIGO - MOTOR USA, MAS NÃO MOSTRA GRANDE ***
   let totalEsperado = 2.6 + perfil.golos/10 + bonusHora.golos/10;
   let casaEsperado = totalEsperado * 0.55 + perfil.casa/20;
   let foraEsperado = totalEsperado * 0.45 - perfil.casa/20;
   if(casaEsperado<0.3) casaEsperado=0.3; if(foraEsperado<0.2) foraEsperado=0.2;
   let diff = casaEsperado - foraEsperado;
   let mercados = [];
-  // *** 60% a 87% ***
   function add(nome, categoria, base, motivo){
     let indice = mercados.length;
     let variacaoJogo = Math.round((hash(indice*7+1)-0.5)*8);
@@ -267,7 +264,6 @@ function motorInteligente(j, jitterExtra){
   add(`1X2 - Casa Ganha - ${casa}`, '1x2', perfil.casa + 4, `Casa equilibrada!`);
   add(`1X2 - Empate`, '1x2', -Math.abs(perfil.casa) + 2, `Jogo equilibrado, pode empatar!`);
   add(`1X2 - Fora Ganha - ${fora}`, '1x2', -perfil.casa + perfil.btts + 2, `Fora pode surpreender!`);
-  // *** TOTAL GOLOS GERAL - ÚNICO QUE MUDA - MAIS DE 0.5 A 4.5 / MENOS DE 0.5 A 5.5 ***
   [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Total Golos - Mais de ${l}`, 'total', totalConf(l, true, totalEsperado) + 5, `Motor prevê ${totalEsperado.toFixed(1)} golos!`); });
   [0.5,1.5,2.5,3.5,4.5,5.5].forEach(l=>{ 
     let motivo0 = l===0.5 ? `0-0! Raro, 1 em 10 jogos!` : `Jogo pode ficar abaixo de ${l}!`;
@@ -299,14 +295,14 @@ function motorInteligente(j, jitterExtra){
     let bonus = jogoDificilParaFora ? 8 : 0;
     add(`Handicap Fora +${h}.0`, 'handicap', -perfil.casa + 5 - (h-1)*1 + bonus, jogoDificilParaFora ? `⭐ JOGO DIFÍCIL! Fora segura +${h}!` : `Fora não perde por ${h+1}!`);
   }
-  // *** CASA / FORA TOTAL - NÃO MEXI - CONTINUA SEM MENOS DE 0.5 ***
   [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Casa Total - Mais de ${l}`, 'casaTotal', totalConf(l, true, casaEsperado) + 5, `Casa prevê ${casaEsperado.toFixed(1)} golos!`); });
   [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Casa Total - Menos de ${l}`, 'casaTotal', totalConf(l, false, casaEsperado) + 3, `Casa pode ficar abaixo de ${l}!`); });
   [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Fora Total - Mais de ${l}`, 'foraTotal', totalConf(l, true, foraEsperado) + 5, `Fora prevê ${foraEsperado.toFixed(1)} golos!`); });
   [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Fora Total - Menos de ${l}`, 'foraTotal', totalConf(l, false, foraEsperado) + 3, `Fora pode ficar abaixo de ${l}!`); });
-  add(`Total Cantos - Mais de 8.5`, 'cantos', perfil.cantos + perfil.fisico - 1, `Cantos equilibrados!`);
-  add(`Total Cantos - Mais de 9.5`, 'cantos', perfil.cantos + perfil.fisico - 3, `Jogo aberto = mais cantos!`);
-  add(`Total Cantos - Menos de 10.5`, 'cantos', -perfil.cantos + 5, `Jogo fechado = poucos cantos`);
+  // *** SÓ CANTOS EDITADO - MAIS DE 6.5 A 12.5 / MENOS DE 7.5 A 12.5 ***
+  let cantosEsperado = 9.5;
+  [6.5,7.5,8.5,9.5,10.5,11.5,12.5].forEach(l=>{ add(`Total Cantos - Mais de ${l}`, 'cantos', totalConf(l, true, cantosEsperado) + 4, `Motor prevê ${cantosEsperado.toFixed(1)} cantos!`); });
+  [7.5,8.5,9.5,10.5,11.5,12.5].forEach(l=>{ add(`Total Cantos - Menos de ${l}`, 'cantos', totalConf(l, false, cantosEsperado) + 4, `Jogo pode ficar abaixo de ${l} cantos!`); });
   add(`Parte Mais Produtiva - 1ª Parte`, 'parte', bonusHora.parte1, `1ª parte com mais golos!`);
   add(`Parte Mais Produtiva - 2ª Parte`, 'parte', bonusHora.parte2 + 3, `2ª parte tem mais golos!`);
   add(`Parte Mais Produtiva - Empate`, 'parte', 3, `As duas partes iguais!`);
@@ -496,7 +492,6 @@ async function analisarMotor(idx, btn){
   }
   mercados.sort((a,b)=>b.conf-a.conf);
   if(modoFiltro && cats !== '+80'){
-    // *** SÓ QUANDO É TOTAL GOLOS MOSTRA LINHA PEQUENINA COM ESPERADO - NÃO GRANDE ***
     let extraEsperado = filtroAtual==='Total Golos' ? `<br><span class="small">Esperado: ${resultado.totalGolosPrev} golos</span>` : '';
     let html = `<div class="previsao"><b>🧠 MOTOR - MERCADO: ${filtroAtual.toUpperCase()}!</b><br><span class="small">🏆 ${getLigaLabel(j)} • ${perfil.nome}${extraEsperado}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • 60% a 87%</span></div>`;
     html+=`<div style="margin-top:10px"><b>✅ ${filtroAtual} - ${mercados.length} linhas para este jogo:</b></div>`;
