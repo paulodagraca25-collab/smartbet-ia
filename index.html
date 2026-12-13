@@ -16,6 +16,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 .btn-orange{background:#ff9500;color:#000}
 .btn-wa{background:#25D366;color:#000}
 .btn-dark{background:#1a2a22;color:#fff;border:1px solid #2a4a3a}
+.btn-auto{background:linear-gradient(90deg,#22ff88,#ff9500);color:#000}
 .card{background:#111a16;border:1px solid #243a2e;border-radius:16px;padding:14px;margin-top:12px}
 .badge{display:inline-block;background:#1e3a2f;color:#22ff88;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;margin:2px}
 .tip{border:1px solid #2a4a3a;border-radius:12px;padding:10px;margin-top:8px;background:#0d1512}
@@ -43,11 +44,12 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 
 <div class="top">
 <h1>SMARTBET <span>IA MOTOR</span> 🧠🔥</h1>
-<div class="sub">Motor Inteligente Próprio • 0 APIs para analisar • KEY 1 só busca jogos • Até 1000 jogos por busca • Ligas A-Z • Só HOJE futuros • 46 MERCADOS • 60% a 90%</div>
+<div class="sub">Motor Inteligente Próprio • 0 APIs para analisar • KEY 1 só busca jogos • Até 1000 jogos por busca • Ligas A-Z por País • Só HOJE futuros • 46 MERCADOS • 60% a 90%</div>
 <input id="k1" placeholder="KEY 1 - SÓ BUSCA OS JOGOS">
 <input id="k2" placeholder="KEY 2 - Reserva">
 <input id="k3" placeholder="KEY 3 - Reserva">
 <button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE - ATÉ 1000!</button>
+<button class="btn btn-auto" onclick="gerarFichaDoDia()">🤖 GERAR FICHA DO DIA AUTOMÁTICA - TOP 3 DE TODOS OS JOGOS!</button>
 <div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span></div>
 </div>
 
@@ -58,6 +60,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 </div>
 
 <div id="loading" class="loading">⏳ A ANALISAR...</div>
+<div id="areaFichaDia"></div>
 <div id="areaJogos"></div>
 
 <div id="areaBoletim" style="display:none">
@@ -90,12 +93,18 @@ let ligaAtual = null;
 let filtroAtual = 'Todos';
 let pedidosHoje = 0;
 let jaMostradosPorJogo = {};
+let fichaDiaAtual = [];
+let fichaDiaTodosOrdenados = [];
 
 function getKeys(){
   keys = [document.getElementById('k1').value.trim(), document.getElementById('k2').value.trim(), document.getElementById('k3').value.trim()].filter(k=>k.length>10);
   localStorage.setItem('sb_keys', JSON.stringify(keys));
   return keys;
 }
+// *** CORREÇÃO 1 - LIGA POR PAÍS - Bundesliga Alemanha ≠ Bundesliga Áustria ***
+function getLigaKey(j){ return (j.league.name||'') + ' | ' + (j.league.country||''); }
+function getLigaLabel(j){ return (j.league.name||'') + ' - ' + (j.league.country||''); }
+
 window.onload=()=>{
   let s = localStorage.getItem('sb_keys'); if(s){ let k=JSON.parse(s); if(k[0]) document.getElementById('k1').value=k[0]; if(k[1]) document.getElementById('k2').value=k[1]; if(k[2]) document.getElementById('k3').value=k[2]; }
   let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
@@ -147,37 +156,42 @@ async function buscarJogos(){
   let agora = new Date();
   todosJogos = res.filter(f=> f.fixture.status.short==='NS' && new Date(f.fixture.date) > agora);
   todosJogos.sort((a,b)=>{
-    let la=(a.league.name||'').toLowerCase(), lb=(b.league.name||'').toLowerCase();
+    let la=getLigaKey(a).toLowerCase(), lb=getLigaKey(b).toLowerCase();
     if(la!==lb) return la.localeCompare(lb);
     return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
   document.getElementById('loading').style.display='none';
-  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z. Até 1000 por busca!';
+  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z por País. Até 1000 por busca!';
   ligaAtual=null; renderLigas();
 }
 function renderLigas(){
-  let ligas={}; todosJogos.forEach(j=>{ if(!ligas[j.league.name]) ligas[j.league.name]=[]; ligas[j.league.name].push(j); });
+  let ligas={}; todosJogos.forEach(j=>{ let k=getLigaKey(j); if(!ligas[k]) ligas[k]=[]; ligas[k].push(j); });
   let nomes=Object.keys(ligas).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
   if(nomes.length===0){ document.getElementById('areaJogos').innerHTML='<div class="card">Sem jogos futuros hoje.</div>'; return; }
-  let html=`<div class="card"><b>📚 LIGAS A-Z - ${nomes.length} ligas • ${todosJogos.length} jogos</b></div>`;
-  nomes.forEach(nome=>{ html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga('${nome.replace(/'/g,"\\'")}')"><b>🏆 ${nome}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${ligas[nome].length} jogos</span><br><span class="small">${ligas[nome][0].league.country||''} ➡️</span></div>`; });
+  let html=`<div class="card"><b>📚 LIGAS A-Z POR PAÍS - ${nomes.length} ligas • ${todosJogos.length} jogos</b><br><span class="small">Ex: Bundesliga Alemanha ≠ Bundesliga Áustria - já separadas!</span></div>`;
+  nomes.forEach(chave=>{
+    let nomeExibir = ligas[chave][0].league.name + ' - ' + ligas[chave][0].league.country;
+    let safe = chave.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    html+=`<div class="card" style="cursor:pointer" onclick="abrirLiga('${safe}')"><b>🏆 ${nomeExibir}</b><span style="float:right;background:#22ff88;color:#000;padding:4px 10px;border-radius:20px;font-weight:900;font-size:12px">${ligas[chave].length} jogos</span><br><span class="small">${ligas[chave][0].league.country||''} ➡️</span></div>`;
+  });
   document.getElementById('areaJogos').innerHTML=html;
 }
-function abrirLiga(nome){ ligaAtual=nome; filtroAtual='Todos'; renderJogosDaLiga(); }
+function abrirLiga(chave){ ligaAtual=chave; filtroAtual='Todos'; renderJogosDaLiga(); }
 function voltarLigas(){ ligaAtual=null; renderLigas(); }
 function setFiltro(f){ filtroAtual=f; renderJogosDaLiga(); }
 function renderJogosDaLiga(){
-  let lista = todosJogos.filter(j=>j.league.name===ligaAtual);
-  let html=`<div class="card"><b>🏆 ${ligaAtual} - ${lista.length} Jogos</b><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z</button></div>`;
+  let lista = todosJogos.filter(j=>getLigaKey(j)===ligaAtual);
+  let label = lista.length>0 ? getLigaLabel(lista[0]) : ligaAtual;
+  let html=`<div class="card"><b>🏆 ${label} - ${lista.length} Jogos</b><br><button class="btn btn-dark" onclick="voltarLigas()">⬅️ Voltar para Ligas A-Z por País</button></div>`;
   html+=`<div class="filtros"><div class="filtro ${filtroAtual==='Todos'?'active':''}" onclick="setFiltro('Todos')">Todos</div><div class="filtro ${filtroAtual==='+80%'?'active':''}" onclick="setFiltro('+80%')">🔥 +80%</div><div class="filtro ${filtroAtual==='Over'?'active':''}" onclick="setFiltro('Over')">Over</div><div class="filtro ${filtroAtual==='BTTS'?'active':''}" onclick="setFiltro('BTTS')">BTTS</div><div class="filtro ${filtroAtual==='Seleções'?'active':''}" onclick="setFiltro('Seleções')">🌍 Seleções</div></div>`;
   lista.forEach(j=>{
     let idx=todosJogos.indexOf(j);
-    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${j.league.name} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br><span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR INTELIGENTE - ANALISAR!</button><div id="analise-${idx}"></div></div>`;
+    html+=`<div class="card"><b>${j.teams.home.name} vs ${j.teams.away.name}</b><br><span class="small">🏆 ${getLigaLabel(j)} • ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Ainda não começou</span><br><span class="badge">🏠 ${j.teams.home.name}</span> <span class="badge">✈️ ${j.teams.away.name}</span><button class="btn btn-orange" onclick="analisarMotor(${idx}, this)">🧠 MOTOR INTELIGENTE - ANALISAR!</button><div id="analise-${idx}"></div></div>`;
   });
   document.getElementById('areaJogos').innerHTML=html;
 }
 
-// ============ MOTOR INTELIGENTE - 46 MERCADOS ORGANIZADOS - 60% a 90% ============
+// ============ MOTOR INTELIGENTE - 46 MERCADOS - 60% a 90% ============
 function motorInteligente(j){
   let casa = j.teams.home.name, fora = j.teams.away.name;
   let liga = (j.league.name||'').toLowerCase();
@@ -192,8 +206,10 @@ function motorInteligente(j){
     perfil = { nome: 'Champions - Jogo aberto, pressão alta, muitos golos', golos: 12, btts: 14, casa: 2, cantos: 10, fisico: 8 };
   } else if(liga.includes('premier') || liga.includes('england')){
     perfil = { nome: 'Premier League - Ritmo louco, muitos golos e cantos', golos: 14, btts: 15, casa: 4, cantos: 14, fisico: 10 };
+  } else if(liga.includes('bundesliga') && pais.includes('austria')){
+    perfil = { nome: 'Bundesliga Áustria - Equilibrada, casa forte', golos: 6, btts: 8, casa: 6, cantos: 8, fisico: 6 };
   } else if(liga.includes('bundesliga') || liga.includes('germany')){
-    perfil = { nome: 'Bundesliga - Liga com mais golos do mundo!', golos: 15, btts: 14, casa: 3, cantos: 12, fisico: 6 };
+    perfil = { nome: 'Bundesliga Alemanha - Liga com mais golos do mundo!', golos: 15, btts: 14, casa: 3, cantos: 12, fisico: 6 };
   } else if(liga.includes('la liga') || liga.includes('spain')){
     perfil = { nome: 'La Liga - Técnica, casa muito forte', golos: 6, btts: 8, casa: 10, cantos: 6, fisico: 5 };
   } else if(liga.includes('serie a') || liga.includes('italy')){
@@ -214,15 +230,12 @@ function motorInteligente(j){
   else if(hora >= 18){ bonusHora = { golos: 3, parte2: 5, parte1: 3 }; }
   else if(hora < 14){ bonusHora = { golos: -3, parte2: 0, parte1: 6 }; }
   let bonusFimSemana = (diaSemana===0 || diaSemana===6) ? 3 : 0;
-
   let totalEsperado = 2.6 + perfil.golos/10 + bonusHora.golos/10;
   let casaEsperado = totalEsperado * 0.55 + perfil.casa/20;
   let foraEsperado = totalEsperado * 0.45 - perfil.casa/20;
   if(casaEsperado<0.3) casaEsperado=0.3; if(foraEsperado<0.2) foraEsperado=0.2;
   let diff = casaEsperado - foraEsperado;
-
   let mercados = [];
-  // *** CORREÇÃO AQUI - 60% a 90% - NÃO MAIS 93% ***
   function add(nome, categoria, base, motivo){
     let indice = mercados.length;
     let variacaoJogo = Math.round((hash(indice*7+1)-0.5)*10);
@@ -231,31 +244,21 @@ function motorInteligente(j){
     conf = Math.max(60, Math.min(conf, 90));
     mercados.push({nome, conf: Math.round(conf), motivo, categoria});
   }
-
   function totalConf(linha, isOver, esperado){
     let d = esperado - linha;
     if(isOver) return Math.round(d*12);
     else return Math.round(-d*12);
   }
-  // --- 1. 1X2 ---
   add(`1X2 - Casa Ganha - ${casa}`, '1x2', perfil.casa + 4, `Casa forte! ${perfil.nome}`);
   add(`1X2 - Empate`, '1x2', -Math.abs(perfil.casa) + 2, `Jogo equilibrado, pode empatar!`);
   add(`1X2 - Fora Ganha - ${fora}`, '1x2', -perfil.casa + perfil.btts + 2, `Fora pode surpreender!`);
-  // --- 2. TOTAL GOLOS - +0.5 até +4.5 / -1.5 até -5.5 ---
-  [0.5,1.5,2.5,3.5,4.5].forEach(l=>{
-    add(`Total Golos Over ${l}`, 'total', totalConf(l, true, totalEsperado) + 6, `Motor prevê ${totalEsperado.toFixed(1)} golos!`);
-  });
-  [1.5,2.5,3.5,4.5,5.5].forEach(l=>{
-    add(`Total Golos Under ${l}`, 'total', totalConf(l, false, totalEsperado) + 4, `Jogo pode ficar abaixo de ${l}!`);
-  });
-  // --- 3. HIPOTESE DUPLA ---
+  [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Total Golos Over ${l}`, 'total', totalConf(l, true, totalEsperado) + 6, `Motor prevê ${totalEsperado.toFixed(1)} golos!`); });
+  [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Total Golos Under ${l}`, 'total', totalConf(l, false, totalEsperado) + 4, `Jogo pode ficar abaixo de ${l}!`); });
   add(`Hipótese Dupla - Casa Ganha ou Empata (1X)`, 'dupla', perfil.casa + 6, `Casa Ganha ou Empata - Casa forte!`);
   add(`Hipótese Dupla - Qualquer Equipa Ganha (12)`, 'dupla', 8, `Qualquer equipa ganha!`);
   add(`Hipótese Dupla - Fora Ganha ou Empata (X2)`, 'dupla', -perfil.casa + perfil.btts + 4, `Fora Ganha ou Empata!`);
-  // --- 4. 2 EQUIP MARCAM ---
   add(`Ambas Marcam - SIM`, 'btts', perfil.btts + bonusHora.golos + bonusFimSemana, `${perfil.nome} - As duas marcam!`);
   add(`Ambas Marcam - NÃO`, 'btts', -perfil.btts + (perfil.golos<0?8:0), `Jogo fechado!`);
-  // --- 5. HANDICAP - +1 até +6 / -1 até -4 ---
   let jogoFacil = hash(999) < 0.35;
   let favoritaFora = hash(888) < 0.45;
   let favoritaCasa = !favoritaFora;
@@ -277,151 +280,97 @@ function motorInteligente(j){
     let bonus = jogoDificilParaFora ? 12 : 0;
     add(`Handicap Fora +${h}.0`, 'handicap', -perfil.casa + 6 - (h-1)*1 + bonus, jogoDificilParaFora ? `⭐ JOGO DIFÍCIL! Fora segura +${h}!` : `Fora não perde por ${h+1}!`);
   }
-  // --- 6. CASA TOTAL ---
   [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Casa Total Over ${l}`, 'casaTotal', totalConf(l, true, casaEsperado) + 6, `Casa prevê ${casaEsperado.toFixed(1)} golos!`); });
   [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Casa Total Under ${l}`, 'casaTotal', totalConf(l, false, casaEsperado) + 4, `Casa pode ficar abaixo de ${l}!`); });
-  // --- 7. FORA TOTAL ---
   [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Fora Total Over ${l}`, 'foraTotal', totalConf(l, true, foraEsperado) + 6, `Fora prevê ${foraEsperado.toFixed(1)} golos!`); });
   [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Fora Total Under ${l}`, 'foraTotal', totalConf(l, false, foraEsperado) + 4, `Fora pode ficar abaixo de ${l}!`); });
-  // --- 8. TOTAL CANTOS ---
   add(`Total Cantos Over 8.5`, 'cantos', perfil.cantos + perfil.fisico - 2, `${perfil.nome} - Muitos cantos!`);
   add(`Total Cantos Over 9.5`, 'cantos', perfil.cantos + perfil.fisico - 4, `Jogo aberto = mais cantos!`);
   add(`Total Cantos Under 10.5`, 'cantos', -perfil.cantos + 6, `Jogo fechado = poucos cantos`);
-  // --- 9. PARTE MAIS PRODUTIVA ---
   add(`Parte Mais Produtiva - 1ª Parte`, 'parte', bonusHora.parte1, `1ª parte com mais golos!`);
   add(`Parte Mais Produtiva - 2ª Parte`, 'parte', bonusHora.parte2 + 4, `2ª parte tem mais golos!`);
   add(`Parte Mais Produtiva - Empate`, 'parte', 4, `As duas partes iguais!`);
-  // --- 10. HIPOTESE DUPLA E AMBAS ---
   add(`Hipótese Dupla e Ambas Marcam - 1X e SIM`, 'duplaBtts', perfil.casa + perfil.btts - 2, `Casa ou Empate e as duas marcam!`);
   add(`Hipótese Dupla e Ambas Marcam - X2 e SIM`, 'duplaBtts', -perfil.casa + perfil.btts - 2, `Fora ou Empate e as duas marcam!`);
   add(`Hipótese Dupla e Ambas Marcam - 1X e NÃO`, 'duplaBtts', perfil.casa - perfil.btts, `Casa ou Empate e só uma marca!`);
-  // --- 11. COMBINAÇÃO ---
   add(`Combinação - 1X e Over 1.5`, 'combinacao', perfil.casa + 6, `Casa ou Empate e mais de 1 golo!`);
   add(`Combinação - X2 e Over 1.5`, 'combinacao', -perfil.casa + perfil.btts + 4, `Fora ou Empate e mais de 1 golo!`);
   add(`Combinação - 1X e Under 3.5`, 'combinacao', perfil.casa + 4, `Casa ou Empate e menos de 4!`);
-  // --- 12. 1ª PARTE TOTAL ---
   let esperado1a = totalEsperado * 0.45;
   [0.5,1.5,2.5].forEach(l=>{ add(`1ª Parte Total Over ${l}`, 'parte', totalConf(l, true, esperado1a) + 4, `1ª parte prevê ${esperado1a.toFixed(1)} golos!`); });
   [1.5,2.5,3.5].forEach(l=>{ add(`1ª Parte Total Under ${l}`, 'parte', totalConf(l, false, esperado1a) + 4, `1ª parte cautelosa!`); });
-  // --- 13. 1ª PARTE 1X2 ---
   add(`1ª Parte 1X2 - Casa Ganha`, 'parte', perfil.casa + 2, `Casa entra forte!`);
   add(`1ª Parte 1X2 - Empate`, 'parte', 8, `1ª parte muitas vezes empate!`);
   add(`1ª Parte 1X2 - Fora Ganha`, 'parte', -perfil.casa + 2, `Fora entra forte!`);
-  // --- 14. 1ª PARTE HIPOTESE DUPLA ---
   add(`1ª Parte Hipótese Dupla 1X`, 'parte', perfil.casa + 5, `1ª parte: Casa ou Empate!`);
   add(`1ª Parte Hipótese Dupla X2`, 'parte', -perfil.casa + 5, `1ª parte: Empate ou Fora!`);
   add(`1ª Parte Hipótese Dupla 12`, 'parte', 5, `1ª parte raro empatar!`);
-  // --- 15. 1 GANHA QUALQ PT ---
   add(`Casa Ganha Qualquer Parte`, 'parte', perfil.casa + 4, `Casa ganha uma das partes!`);
-  // --- 16. 2 GANHA QUALQ PT ---
   add(`Fora Ganha Qualquer Parte`, 'parte', -perfil.casa + perfil.btts + 2, `Fora ganha uma das partes!`);
-  // --- 17. 1X2 E AMBAS ---
   add(`1X2 e Ambas Marcam - Casa Ganha e SIM`, 'combo', perfil.casa - 2, `Casa ganha e as duas marcam!`);
   add(`1X2 e Ambas Marcam - Fora Ganha e SIM`, 'combo', -perfil.casa - 2, `Fora ganha e as duas marcam!`);
   add(`1X2 e Ambas Marcam - Empate e SIM`, 'combo', 2, `Empate e as duas marcam!`);
-  // --- 18. 1X2 E GOLOS ---
   add(`1X2 e Golos - Casa Ganha e Over 2.5`, 'combo', perfil.casa + perfil.golos - 2, `Casa ganha e mais de 2 golos!`);
   add(`1X2 e Golos - Fora Ganha e Over 2.5`, 'combo', -perfil.casa + perfil.golos - 2, `Fora ganha e mais de 2 golos!`);
   add(`1X2 e Golos - Casa Ganha e Under 3.5`, 'combo', perfil.casa + 4, `Casa ganha e menos de 4!`);
-  // --- 19. TOTAL E AMBAS ---
   add(`Total e Ambas Marcam - Over 2.5 e SIM`, 'combo', perfil.golos + perfil.btts - 2, `Mais de 2 golos e as duas marcam!`);
   add(`Total e Ambas Marcam - Under 3.5 e SIM`, 'combo', -perfil.golos + perfil.btts, `Menos de 4 e as duas marcam!`);
-  // --- 20. EMPATE DEVOLVE ---
   add(`Empate Devolve Aposta - Casa Ganha`, 'drawNoBet', perfil.casa + 6, `Casa ganha, se empatar devolve!`);
   add(`Empate Devolve Aposta - Fora Ganha`, 'drawNoBet', -perfil.casa + perfil.btts + 4, `Fora ganha, se empatar devolve!`);
-  // --- 21. NRO EXATO ---
-  [0,1,2,3,4].forEach(n=>{
-    let base = 6 - Math.abs(n - totalEsperado)*5;
-    add(`Nº Exato Golos - Exatamente ${n}`, 'exato', base, `Total exato ${n} golos! Esperado ${totalEsperado.toFixed(1)}`);
-  });
-  // --- 22. CASA NRO EXATO ---
-  [0,1,2,3].forEach(n=>{
-    let base = 6 - Math.abs(n - casaEsperado)*5;
-    add(`Casa Nº Exato Golos - Exatamente ${n}`, 'exatoCasa', base, `Casa exato ${n}! Esperado ${casaEsperado.toFixed(1)}`);
-  });
-  // --- 23. FORA NRO EXATO ---
-  [0,1,2,3].forEach(n=>{
-    let base = 6 - Math.abs(n - foraEsperado)*5;
-    add(`Fora Nº Exato Golos - Exatamente ${n}`, 'exatoFora', base, `Fora exato ${n}! Esperado ${foraEsperado.toFixed(1)}`);
-  });
-  // --- 24. ALCANCE ---
+  [0,1,2,3,4].forEach(n=>{ let base = 6 - Math.abs(n - totalEsperado)*5; add(`Nº Exato Golos - Exatamente ${n}`, 'exato', base, `Total exato ${n} golos! Esperado ${totalEsperado.toFixed(1)}`); });
+  [0,1,2,3].forEach(n=>{ let base = 6 - Math.abs(n - casaEsperado)*5; add(`Casa Nº Exato Golos - Exatamente ${n}`, 'exatoCasa', base, `Casa exato ${n}! Esperado ${casaEsperado.toFixed(1)}`); });
+  [0,1,2,3].forEach(n=>{ let base = 6 - Math.abs(n - foraEsperado)*5; add(`Fora Nº Exato Golos - Exatamente ${n}`, 'exatoFora', base, `Fora exato ${n}! Esperado ${foraEsperado.toFixed(1)}`); });
   let alcances = [['0-1',0.5],['1-2',1.5],['2-3',2.5],['3-4',3.5],['4-5',4.5],['5+',5.5]];
-  alcances.forEach(a=>{
-    let centro = a[1];
-    let base = 8 - Math.abs(totalEsperado - centro)*5;
-    add(`Alcance de Golos - ${a[0]}`, 'alcance', base, `Total entre ${a[0]} golos! Esperado ${totalEsperado.toFixed(1)}`);
-  });
-  // --- 25. IMPAR / PAR ---
+  alcances.forEach(a=>{ let centro = a[1]; let base = 8 - Math.abs(totalEsperado - centro)*5; add(`Alcance de Golos - ${a[0]}`, 'alcance', base, `Total entre ${a[0]} golos! Esperado ${totalEsperado.toFixed(1)}`); });
   add(`Ímpar / Par - Total Par`, 'par', 6, `Total par! 50/50 com variação do Motor!`);
   add(`Ímpar / Par - Total Ímpar`, 'par', 6, `Total ímpar! 50/50!`);
-  // --- 26. CASA IMPAR / PAR ---
   add(`Casa Ímpar / Par - Casa Par`, 'parCasa', 4, `Golos da casa par!`);
   add(`Casa Ímpar / Par - Casa Ímpar`, 'parCasa', 4, `Golos da casa ímpar!`);
-  // --- 27. FORA IMPAR / PAR ---
   add(`Fora Ímpar / Par - Fora Par`, 'parFora', 4, `Golos da fora par!`);
   add(`Fora Ímpar / Par - Fora Ímpar`, 'parFora', 4, `Golos da fora ímpar!`);
-  // --- 28. 1 MARCA 2 PARTES ---
   add(`Casa Marca nas 2 Partes - SIM`, 'marca2partes', perfil.casa + perfil.btts - 4, `Casa marca na 1ª e na 2ª!`);
   add(`Casa Marca nas 2 Partes - NÃO`, 'marca2partes', -perfil.casa + 4, `Casa falha numa parte!`);
-  // --- 29. 2 MARCA 2 PARTES ---
   add(`Fora Marca nas 2 Partes - SIM`, 'marca2partes', perfil.btts - 2, `Fora marca na 1ª e na 2ª!`);
   add(`Fora Marca nas 2 Partes - NÃO`, 'marca2partes', -perfil.btts + 4, `Fora falha numa parte!`);
-  // --- 30. 2 PARTES MAIS 1.5 ---
   add(`2 Partes Mais 1.5 - SIM`, 'partes', perfil.golos + bonusHora.golos - 4, `As 2 partes têm mais de 1 golo!`);
   add(`2 Partes Mais 1.5 - NÃO`, 'partes', -perfil.golos + 4, `Uma parte fica sem golos!`);
-  // --- 31. 2 PARTES MENOS 1.5 ---
   add(`2 Partes Menos 1.5 - SIM`, 'partes', -perfil.golos + 6, `As 2 partes têm menos de 2 golos!`);
   add(`2 Partes Menos 1.5 - NÃO`, 'partes', perfil.golos - 2, `Uma parte tem 2+ golos!`);
-  // --- 32. 1ª PARTE CASA TOTAL ---
   let casa1a = casaEsperado * 0.45;
   [0.5,1.5].forEach(l=>{ add(`1ª Parte Casa Total Over ${l}`, 'parteCasa', totalConf(l, true, casa1a) + 4, `Casa na 1ª parte prevê ${casa1a.toFixed(1)}!`); });
   add(`1ª Parte Casa Total Under 1.5`, 'parteCasa', totalConf(1.5, false, casa1a) + 4, `Casa na 1ª parte abaixo de 2!`);
-  // --- 33. 1ª PARTE FORA TOTAL ---
   let fora1a = foraEsperado * 0.45;
   [0.5,1.5].forEach(l=>{ add(`1ª Parte Fora Total Over ${l}`, 'parteFora', totalConf(l, true, fora1a) + 4, `Fora na 1ª parte prevê ${fora1a.toFixed(1)}!`); });
   add(`1ª Parte Fora Total Under 1.5`, 'parteFora', totalConf(1.5, false, fora1a) + 4, `Fora na 1ª parte abaixo de 2!`);
-  // --- 34. 1ª PARTE EMPATE REEMB. ---
   add(`1ª Parte Empate Reemb. - Casa`, 'parte', perfil.casa + 4, `1ª parte: Casa, se empatar devolve!`);
   add(`1ª Parte Empate Reemb. - Fora`, 'parte', -perfil.casa + 4, `1ª parte: Fora, se empatar devolve!`);
-  // --- 35. 1ª PARTE AMBAS ---
   add(`1ª Parte Ambas Marcam - SIM`, 'parteBtts', perfil.btts - 4, `Ambas marcam na 1ª parte!`);
   add(`1ª Parte Ambas Marcam - NÃO`, 'parteBtts', -perfil.btts + 6, `1ª parte cautelosa!`);
-  // --- 36. 1ª PARTE 1X2 E AMBAS ---
   add(`1ª Parte 1X2 e Ambas - Casa e SIM`, 'parte', perfil.casa - 4, `1ª parte: Casa e ambas marcam!`);
   add(`1ª Parte 1X2 e Ambas - Fora e SIM`, 'parte', -perfil.casa - 4, `1ª parte: Fora e ambas marcam!`);
-  // --- 37. 2ª PARTE 1X2 ---
   add(`2ª Parte 1X2 - Casa Ganha`, 'parte2', perfil.casa + 2, `Casa ganha a 2ª parte!`);
   add(`2ª Parte 1X2 - Empate`, 'parte2', 8, `2ª parte empate!`);
   add(`2ª Parte 1X2 - Fora Ganha`, 'parte2', -perfil.casa + 2, `Fora ganha a 2ª parte!`);
-  // --- 38. 2ª PARTE EMPATE REEMB ---
   add(`2ª Parte Empate Reemb. - Casa`, 'parte2', perfil.casa + 4, `2ª parte: Casa, se empatar devolve!`);
   add(`2ª Parte Empate Reemb. - Fora`, 'parte2', -perfil.casa + 4, `2ª parte: Fora, se empatar devolve!`);
-  // --- 39. 2ª PARTE TOTAL ---
   let esperado2a = totalEsperado * 0.55;
   [0.5,1.5,2.5].forEach(l=>{ add(`2ª Parte Total Over ${l}`, 'parte2', totalConf(l, true, esperado2a) + 4, `2ª parte prevê ${esperado2a.toFixed(1)} golos!`); });
   [1.5,2.5,3.5].forEach(l=>{ add(`2ª Parte Total Under ${l}`, 'parte2', totalConf(l, false, esperado2a) + 4, `2ª parte controlada!`); });
-  // --- 40. 2ª PARTE CASA TOTAL ---
   let casa2a = casaEsperado * 0.55;
   [0.5,1.5].forEach(l=>{ add(`2ª Parte Casa Total Over ${l}`, 'parte2Casa', totalConf(l, true, casa2a) + 4, `Casa na 2ª parte prevê ${casa2a.toFixed(1)}!`); });
   add(`2ª Parte Casa Total Under 1.5`, 'parte2Casa', totalConf(1.5, false, casa2a) + 4, `Casa na 2ª parte abaixo de 2!`);
-  // --- 41. 2ª PARTE FORA TOTAL ---
   let fora2a = foraEsperado * 0.55;
   [0.5,1.5].forEach(l=>{ add(`2ª Parte Fora Total Over ${l}`, 'parte2Fora', totalConf(l, true, fora2a) + 4, `Fora na 2ª parte prevê ${fora2a.toFixed(1)}!`); });
   add(`2ª Parte Fora Total Under 1.5`, 'parte2Fora', totalConf(1.5, false, fora2a) + 4, `Fora na 2ª parte abaixo de 2!`);
-  // --- 42. 2ª PARTE AMBAS ---
   add(`2ª Parte Ambas Marcam - SIM`, 'parte2Btts', perfil.btts - 2, `Ambas marcam na 2ª parte!`);
   add(`2ª Parte Ambas Marcam - NÃO`, 'parte2Btts', -perfil.btts + 6, `2ª parte só uma marca!`);
-  // --- 43. 1 GANHA 2 PARTES ---
   add(`Casa Ganha as 2 Partes`, 'ganhar2', perfil.casa - 8, `Casa ganha a 1ª e a 2ª! Difícil!`);
-  // --- 44. 2 GANHA 2 PARTES ---
   add(`Fora Ganha as 2 Partes`, 'ganhar2', -perfil.casa - 8, `Fora ganha a 1ª e a 2ª! Difícil!`);
-  // --- 45. INTERVALO / FINAL ---
   add(`Intervalo / Final - 1/1 - Casa/Casa`, 'intervalo', perfil.casa, `Casa ganha 1ª e ganha jogo!`);
   add(`Intervalo / Final - X/1 - Empate/Casa`, 'intervalo', perfil.casa + 2, `Empate na 1ª, Casa ganha!`);
   add(`Intervalo / Final - X/2 - Empate/Fora`, 'intervalo', -perfil.casa + 2, `Empate na 1ª, Fora ganha!`);
   add(`Intervalo / Final - 2/2 - Fora/Fora`, 'intervalo', -perfil.casa, `Fora ganha 1ª e ganha jogo!`);
   add(`Intervalo / Final - X/X - Empate/Empate`, 'intervalo', 2, `Empate na 1ª e empate no fim!`);
-  // --- 46. MARGEM VENCEDORA ---
   add(`Margem Vencedora - Casa ganha por 1`, 'margem', Math.round(8 - Math.abs(diff-1)*6), `Diferença esperada ${diff.toFixed(1)} golos!`);
   add(`Margem Vencedora - Casa ganha por 2`, 'margem', Math.round(6 - Math.abs(diff-2)*6), `Casa por 2!`);
   add(`Margem Vencedora - Casa ganha por 3+`, 'margem', Math.round(4 - Math.abs(diff-3)*5), `Casa goleia por 3+!`);
@@ -429,9 +378,90 @@ function motorInteligente(j){
   add(`Margem Vencedora - Fora ganha por 1`, 'margem', Math.round(8 - Math.abs(diff+1)*6), `Fora por 1!`);
   add(`Margem Vencedora - Fora ganha por 2`, 'margem', Math.round(6 - Math.abs(diff+2)*6), `Fora por 2!`);
   add(`Margem Vencedora - Fora ganha por 3+`, 'margem', Math.round(4 - Math.abs(diff+3)*5), `Fora goleia por 3+!`);
-
   return { mercados, perfil, hora, totalGolosPrev: totalEsperado.toFixed(1) };
 }
+
+// *** NOVA FUNÇÃO 3 - FICHA DO DIA AUTOMÁTICA ***
+async function gerarFichaDoDia(){
+  if(todosJogos.length===0){ alert('Primeiro carrega em BUSCAR JOGOS!'); return; }
+  let area = document.getElementById('areaFichaDia');
+  area.innerHTML = `<div class="card" style="border-color:#22ff88"><b>🤖 MOTOR A ANALISAR TODOS OS ${todosJogos.length} JOGOS...</b><br><span class="small">A analisar 46 mercados por jogo... Aguarda 5-10 segundos!</span><div id="progressoFicha" class="small" style="margin-top:8px">0 / ${todosJogos.length} jogos...</div></div>`;
+  await new Promise(r=>setTimeout(r, 300));
+  let todosMercados = [];
+  for(let i=0;i<todosJogos.length;i++){
+    let j = todosJogos[i];
+    let res = motorInteligente(j);
+    res.mercados.forEach(m=>{
+      todosMercados.push({jogo: j.teams.home.name + ' vs ' + j.teams.away.name, jogoId: j.fixture.id, ligaKey: getLigaKey(j), ligaLabel: getLigaLabel(j), hora: new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}), mercado: m.nome, conf: m.conf, motivo: m.motivo, categoria: m.categoria});
+    });
+    if(i%20===0){ let p=document.getElementById('progressoFicha'); if(p) p.innerText = (i+1) + ' / ' + todosJogos.length + ' jogos... ' + todosMercados.length + ' mercados analisados!'; await new Promise(r=>setTimeout(r, 10)); }
+  }
+  todosMercados.sort((a,b)=>b.conf-a.conf);
+  fichaDiaTodosOrdenados = todosMercados;
+  // Escolher TOP 3: 1 por jogo, 1 por liga (diversificar), min 80% se possível
+  let top = [];
+  let jogosUsados = new Set();
+  let ligasUsadas = new Set();
+  let categoriasUsadas = new Set();
+  for(let m of todosMercados){
+    if(top.length>=3) break;
+    if(m.conf < 80) break;
+    if(jogosUsados.has(m.jogoId)) continue;
+    if(ligasUsadas.has(m.ligaKey)) continue;
+    top.push(m); jogosUsados.add(m.jogoId); ligasUsadas.add(m.ligaKey); categoriasUsadas.add(m.categoria);
+  }
+  // Se não chegou a 3 com 80% + ligas diferentes, relaxa liga
+  if(top.length<3){
+    for(let m of todosMercados){
+      if(top.length>=3) break;
+      if(m.conf < 75) break;
+      if(jogosUsados.has(m.jogoId)) continue;
+      if(top.find(t=>t.mercado===m.mercado && t.jogo===m.jogo)) continue;
+      top.push(m); jogosUsados.add(m.jogoId);
+    }
+  }
+  // Se ainda faltar, mete os melhores mesmo com menos %
+  if(top.length<3){
+    for(let m of todosMercados){
+      if(top.length>=3) break;
+      if(jogosUsados.has(m.jogoId)) continue;
+      top.push(m); jogosUsados.add(m.jogoId);
+    }
+  }
+  fichaDiaAtual = top;
+  renderFichaDia();
+}
+function renderFichaDia(){
+  let area = document.getElementById('areaFichaDia');
+  if(fichaDiaAtual.length===0) return;
+  let media = Math.round(fichaDiaAtual.reduce((s,b)=>s+b.conf,0)/fichaDiaAtual.length);
+  let html = `<div class="card" style="border:2px solid #22ff88"><b>🤖 FICHA DO DIA AUTOMÁTICA - TOP 3 DE ${todosJogos.length} JOGOS!</b><br><span class="small">🎯 Confiança Média: ${media}% • Motor analisou ${fichaDiaTodosOrdenados.length} mercados e escolheu os 3 melhores!</span>`;
+  fichaDiaAtual.forEach((m,i)=>{
+    html+=`<div class="tip"><b>${i+1}º - ${m.jogo}</b><br><span class="small">🏆 ${m.ligaLabel} • ⏰ ${m.hora}</span><br><b style="color:#22ff88">✅ ${m.mercado} - ${m.conf}%</b><br><span class="small">${m.motivo}</span><br><button class="btn btn-dark" onclick="trocarFichaDia(${i})">🔄 TROCAR ESTE - PÔR O PRÓXIMO MELHOR!</button></div>`;
+  });
+  html+=`<button class="btn btn-green" onclick="usarFichaDia()">✅ USAR ESTA FICHA - IR PARA BOLETIM</button>`;
+  html+=`<button class="btn btn-orange" onclick="gerarFichaDoDia()">🔄 GERAR OUTRA FICHA DO DIA!</button>`;
+  html+=`</div>`;
+  area.innerHTML = html;
+  area.scrollIntoView({behavior:'smooth'});
+}
+function trocarFichaDia(pos){
+  // Procura o próximo melhor que não esteja já na ficha e não seja do mesmo jogo
+  let jogosUsados = new Set(fichaDiaAtual.map(m=>m.jogoId));
+  let candidato = fichaDiaTodosOrdenados.find(m=>!jogosUsados.has(m.jogoId) && !fichaDiaAtual.find(t=>t.mercado===m.mercado && t.jogo===m.jogo));
+  if(!candidato){ alert('Não há mais mercados diferentes!'); return; }
+  fichaDiaAtual[pos] = candidato;
+  renderFichaDia();
+}
+function usarFichaDia(){
+  if(fichaDiaAtual.length===0) return;
+  fichaDiaAtual.forEach(m=>{ boletim.push({jogo: m.jogo, mercado: m.mercado, conf: m.conf}); });
+  localStorage.setItem('sb_boletim', JSON.stringify(boletim));
+  atualizarBoletim(); mostrar('boletim');
+  alert('🤖 Ficha do Dia adicionada ao Boletim!');
+}
+
+// *** FUNÇÃO ANTIGA POR CLIQUE - MANTIDA IGUAL ***
 async function analisarMotor(idx, btn){
   let j = todosJogos[idx];
   let div = document.getElementById('analise-'+idx);
@@ -441,7 +471,7 @@ async function analisarMotor(idx, btn){
   let perfil = resultado.perfil;
   for(let i=0; i<mercados.length; i++){
     let m = mercados[i];
-    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
+    div.innerHTML = `<div class="previsao"><b>🧠 MOTOR INTELIGENTE A ANALISAR...</b><br><span class="small">🏆 ${getLigaLabel(j)} • ${perfil.nome}</span><br><br><b>Analisando ${i+1}/${mercados.length} mercados...</b><br><span class="small">➡️ A analisar agora: <b>${m.nome}</b> - ${m.conf}%</span><br><br><div style="background:#0a0f0d;height:12px;border-radius:10px;overflow:hidden"><div style="background:#22ff88;width:${Math.round(((i+1)/mercados.length)*100)}%;height:12px"></div></div><span class="small">${Math.round(((i+1)/mercados.length)*100)}% - O Motor está a pensar em todos os mercados!</span></div>`;
     await new Promise(r=>setTimeout(r, 12));
   }
   if(filtroAtual==='Over') mercados = mercados.filter(m=>m.nome.includes('Over'));
@@ -462,7 +492,7 @@ async function analisarMotor(idx, btn){
   top.forEach(m=>{ if(!jaMostrados.includes(m.nome)) jaMostrados.push(m.nome); });
   top.sort((a,b)=>b.conf-a.conf);
   let numeroFicha = Math.ceil(jaMostrados.length / 3);
-  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} MERCADOS!</b><br><span class="small">🏆 ${j.league.name} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos!<br>✅ Ficha Nº ${numeroFicha} para este jogo! • ⚽ Esperado: ${resultado.totalGolosPrev} golos</span></div>`;
+  let html = `<div class="previsao"><b>🧠 MOTOR ANALISOU TODOS OS ${resultado.mercados.length} MERCADOS!</b><br><span class="small">🏆 ${getLigaLabel(j)} • ${perfil.nome}<br>⚽ Hora: ${new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} • Motor analisou sozinho - 0 pedidos!<br>✅ Ficha Nº ${numeroFicha} para este jogo! • ⚽ Esperado: ${resultado.totalGolosPrev} golos</span></div>`;
   html+=`<div style="margin-top:10px"><b>✅ TOP 3 - FICHA Nº ${numeroFicha}:</b></div>`;
   j._top = top;
   top.forEach((m,i)=>{
