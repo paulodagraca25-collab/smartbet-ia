@@ -49,6 +49,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <input id="k2" placeholder="KEY 2 - Reserva">
 <input id="k3" placeholder="KEY 3 - Reserva">
 <button class="btn btn-green" onclick="buscarJogos()">🔍 BUSCAR JOGOS DE HOJE - ATÉ 1000!</button>
+<button class="btn btn-dark" onclick="forcarNovaBusca()">🔄 FORÇAR NOVA BUSCA - APAGAR GUARDADOS E BUSCAR DE NOVO</button>
 <button class="btn btn-auto" onclick="gerarFichaDoDia()">🤖 GERAR FICHA DO DIA AUTOMÁTICA - ATÉ 8 JOGOS!</button>
 <div id="status" class="small" style="margin-top:8px">Boletim: <span id="countBoletim">0</span> • Pedidos: <span id="countPedidos">0</span></div>
 </div>
@@ -98,6 +99,51 @@ let fichaDiaTodosOrdenados = [];
 let geracaoFichaDia = 0;
 let jogosJaUsadosFichaDia = new Set();
 
+// ===== NOVO: CACHE + LIMPEZA AUTOMATICA + PAUSA 30s =====
+function getHojeLuanda(){
+  let agoraLuanda = new Date(new Date().toLocaleString('en-US', {timeZone: 'Africa/Luanda'}));
+  return agoraLuanda.getFullYear() + '-' + String(agoraLuanda.getMonth()+1).padStart(2,'0') + '-' + String(agoraLuanda.getDate()).padStart(2,'0');
+}
+function esperar(ms){ return new Promise(r=>setTimeout(r, ms)); }
+// Tira jogos que ja comecaram
+function filtrarSoFuturos(lista){
+  let agora = new Date();
+  return (lista||[]).filter(f=> f && f.fixture && f.fixture.status && f.fixture.status.short==='NS' && new Date(f.fixture.date) > agora);
+}
+// Guarda jogos no CACHE
+function guardarCache(){
+  try{
+    let dados = { data: getHojeLuanda(), guardadoEm: Date.now(), jogos: todosJogos };
+    localStorage.setItem('sb_cache_jogos', JSON.stringify(dados));
+  }catch(e){ console.log('Cache cheio', e); }
+}
+// Le CACHE, ja limpo
+function lerCache(){
+  try{
+    let s = localStorage.getItem('sb_cache_jogos');
+    if(!s) return null;
+    let d = JSON.parse(s);
+    if(!d || d.data !== getHojeLuanda()) return null;
+    let limpos = filtrarSoFuturos(d.jogos);
+    if(limpos.length===0) return null;
+    return limpos;
+  }catch(e){ return null; }
+}
+function limparCache(){ localStorage.removeItem('sb_cache_jogos'); }
+// Limpeza automatica a cada 60s
+setInterval(()=>{
+  if(todosJogos.length===0) return;
+  let antes = todosJogos.length;
+  let limpos = filtrarSoFuturos(todosJogos);
+  if(limpos.length !== antes){
+    todosJogos = limpos;
+    guardarCache();
+    document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. ('+(antes-limpos.length)+' jogos que começaram foram removidos automaticamente!)';
+    if(ligaAtual===null) renderLigas();
+    else renderJogosDaLiga();
+  }
+}, 60000);
+
 // *** FORMA 1 - MERCADOS QUE PODES CLICAR ANTES DE ANALISAR ***
 let MERCADOS_FILTRO = [
   {label:'Todos', cats:null},
@@ -137,10 +183,29 @@ window.onload=()=>{
   let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
   let h = localStorage.getItem('sb_historico'); if(h) historico=JSON.parse(h); atualizarHistorico();
   let p = localStorage.getItem('sb_pedidos'); if(p) pedidosHoje=parseInt(p)||0; atualizarPedidos();
+  // NOVO: Ao abrir, tenta usar CACHE
+  let cache = lerCache();
+  if(cache && cache.length>0){
+    todosJogos = cache;
+    todosJogos.sort((a,b)=>{
+      let la=getLigaKey(a).toLowerCase(), lb=getLigaKey(b).toLowerCase();
+      if(la!==lb) return la.localeCompare(lb);
+      return new Date(a.fixture.date)-new Date(b.fixture.date);
+    });
+    document.getElementById('status').innerHTML = '💾 ' + todosJogos.length + ' jogos carregados da MEMÓRIA (CACHE)! Sem gastar pedidos! Jogos que já começaram foram removidos!';
+    renderLigas();
+  }
 }
 function atualizarPedidos(){
   document.getElementById('countPedidos').innerText = pedidosHoje;
   localStorage.setItem('sb_pedidos', pedidosHoje);
+}
+// NOVO: Espera 30s com contagem na tela
+async function esperar30sComContagem(paginaAtual, totalPaginas){
+  for(let seg=30; seg>0; seg--){
+    document.getElementById('loading').innerText='⏳ Página '+paginaAtual+'/'+totalPaginas+' feita! A esperar '+seg+'s como pessoa... Não feches o app! Próxima página já vem...';
+    await esperar(1000);
+  }
 }
 async function apiFetchJogos(url){
   getKeys();
@@ -155,25 +220,47 @@ async function apiFetchJogos(url){
       let todos = [...j0.response];
       let totalPages = 1;
       if(j0.paging){ totalPages = j0.paging.total || j0.paging.total_pages || 1; }
+      document.getElementById('loading').innerText='✅ Página 1/'+totalPages+' feita! '+todos.length+' jogos...';
       let page = 2;
       while(page <= totalPages){
+        // NOVO: PAUSA 30 SEGUNDOS ENTRE PAGINAS
+        await esperar30sComContagem(page-1, totalPages);
+        document.getElementById('loading').innerText='⏳ A buscar Página '+page+'/'+totalPages+' como pessoa...';
         let urlPagina = url + '&page=' + page;
         let r = await fetch(urlPagina,{headers:{'x-apisports-key':k}});
         let j = await r.json();
         if(j.response && j.response.length>0){ todos = todos.concat(j.response); }
+        document.getElementById('loading').innerText='✅ Página '+page+'/'+totalPages+' feita! Total: '+todos.length+' jogos...';
         page++;
       }
-      if(todos.length>0){ alert('✅ API trouxe ' + todos.length + ' jogos!'); return todos; }
+      if(todos.length>0){ alert('✅ API trouxe ' + todos.length + ' jogos! Busca feita em modo pessoa, com pausa de 30s por página!'); return todos; }
       else { alert('⚠️ API trouxe 0 jogos para hoje.'); }
     }catch(e){ alert('❌ Erro de rede: ' + e.message); continue; }
   }
   return [];
 }
-async function buscarJogos(){
+async function buscarJogos(forcar=false){
+  // NOVO: Se tem CACHE e nao e forcado, usa CACHE sem gastar pedidos
+  if(!forcar){
+    let cache = lerCache();
+    if(cache && cache.length>0){
+      todosJogos = cache;
+      todosJogos.sort((a,b)=>{
+        let la=getLigaKey(a).toLowerCase(), lb=getLigaKey(b).toLowerCase();
+        if(la!==lb) return la.localeCompare(lb);
+        return new Date(a.fixture.date)-new Date(b.fixture.date);
+      });
+      geracaoFichaDia = 0; jogosJaUsadosFichaDia = new Set(); fichaDiaAtual = [];
+      document.getElementById('areaFichaDia').innerHTML = '';
+      document.getElementById('status').innerHTML = '💾 ' + todosJogos.length + ' jogos da MEMÓRIA (CACHE)! Sem gastar pedidos! Jogos que já começaram foram removidos!';
+      ligaAtual=null; renderLigas();
+      return;
+    }
+  }
   let agoraLuanda = new Date(new Date().toLocaleString('en-US', {timeZone: 'Africa/Luanda'}));
   let hoje = agoraLuanda.getFullYear() + '-' + String(agoraLuanda.getMonth()+1).padStart(2,'0') + '-' + String(agoraLuanda.getDate()).padStart(2,'0');
   document.getElementById('loading').style.display='block';
-  document.getElementById('loading').innerText='⏳ A buscar até 1000 jogos de HOJE ('+hoje+')...';
+  document.getElementById('loading').innerText='⏳ A buscar até 1000 jogos de HOJE ('+hoje+')... Modo pessoa: pausa de 30s por página. Não feches o app! Pode demorar ~5 minutos para 1000 jogos!';
   let res = await apiFetchJogos('https://v3.football.api-sports.io/fixtures?date='+hoje+'&timezone=Africa/Luanda');
   if(!res || res.length===0){
     document.getElementById('loading').style.display='none';
@@ -187,11 +274,18 @@ async function buscarJogos(){
     if(la!==lb) return la.localeCompare(lb);
     return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
+  guardarCache(); // NOVO: Guarda no CACHE
   geracaoFichaDia = 0; jogosJaUsadosFichaDia = new Set(); fichaDiaAtual = [];
   document.getElementById('areaFichaDia').innerHTML = '';
   document.getElementById('loading').style.display='none';
-  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z por País. Até 1000 por busca!';
+  document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z por País. Até 1000 por busca! Guardados na memória!';
   ligaAtual=null; renderLigas();
+}
+function forcarNovaBusca(){
+  if(!confirm('Apagar jogos guardados e buscar de novo do zero? Vai demorar ~5 minutos com pausa de 30s!')) return;
+  limparCache();
+  todosJogos = [];
+  buscarJogos(true);
 }
 function renderLigas(){
   let ligas={}; todosJogos.forEach(j=>{ let k=getLigaKey(j); if(!ligas[k]) ligas[k]=[]; ligas[k].push(j); });
@@ -299,7 +393,6 @@ function motorInteligente(j, jitterExtra){
   [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Casa Total - Menos de ${l}`, 'casaTotal', totalConf(l, false, casaEsperado) + 3, `Casa pode ficar abaixo de ${l}!`); });
   [0.5,1.5,2.5,3.5,4.5].forEach(l=>{ add(`Fora Total - Mais de ${l}`, 'foraTotal', totalConf(l, true, foraEsperado) + 5, `Fora prevê ${foraEsperado.toFixed(1)} golos!`); });
   [1.5,2.5,3.5,4.5,5.5].forEach(l=>{ add(`Fora Total - Menos de ${l}`, 'foraTotal', totalConf(l, false, foraEsperado) + 3, `Fora pode ficar abaixo de ${l}!`); });
-  // *** SÓ CANTOS EDITADO - MAIS DE 6.5 A 12.5 / MENOS DE 7.5 A 12.5 ***
   let cantosEsperado = 9.5;
   [6.5,7.5,8.5,9.5,10.5,11.5,12.5].forEach(l=>{ add(`Total Cantos - Mais de ${l}`, 'cantos', totalConf(l, true, cantosEsperado) + 4, `Motor prevê ${cantosEsperado.toFixed(1)} cantos!`); });
   [7.5,8.5,9.5,10.5,11.5,12.5].forEach(l=>{ add(`Total Cantos - Menos de ${l}`, 'cantos', totalConf(l, false, cantosEsperado) + 4, `Jogo pode ficar abaixo de ${l} cantos!`); });
