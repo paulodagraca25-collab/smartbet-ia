@@ -105,19 +105,16 @@ function getHojeLuanda(){
   return agoraLuanda.getFullYear() + '-' + String(agoraLuanda.getMonth()+1).padStart(2,'0') + '-' + String(agoraLuanda.getDate()).padStart(2,'0');
 }
 function esperar(ms){ return new Promise(r=>setTimeout(r, ms)); }
-// Tira jogos que ja comecaram
 function filtrarSoFuturos(lista){
   let agora = new Date();
   return (lista||[]).filter(f=> f && f.fixture && f.fixture.status && f.fixture.status.short==='NS' && new Date(f.fixture.date) > agora);
 }
-// Guarda jogos no CACHE
 function guardarCache(){
   try{
     let dados = { data: getHojeLuanda(), guardadoEm: Date.now(), jogos: todosJogos };
     localStorage.setItem('sb_cache_jogos', JSON.stringify(dados));
   }catch(e){ console.log('Cache cheio', e); }
 }
-// Le CACHE, ja limpo
 function lerCache(){
   try{
     let s = localStorage.getItem('sb_cache_jogos');
@@ -130,7 +127,6 @@ function lerCache(){
   }catch(e){ return null; }
 }
 function limparCache(){ localStorage.removeItem('sb_cache_jogos'); }
-// Limpeza automatica a cada 60s
 setInterval(()=>{
   if(todosJogos.length===0) return;
   let antes = todosJogos.length;
@@ -144,7 +140,7 @@ setInterval(()=>{
   }
 }, 60000);
 
-// *** FORMA 1 - MERCADOS QUE PODES CLICAR ANTES DE ANALISAR ***
+// *** FORMA 1 - MERCADOS QUE PODES CLICAR ANTES DE ANALISAR - COM NOVOS SEPARADOS ***
 let MERCADOS_FILTRO = [
   {label:'Todos', cats:null},
   {label:'1X2', cats:['1x2']},
@@ -154,13 +150,17 @@ let MERCADOS_FILTRO = [
   {label:'Handicap', cats:['handicap']},
   {label:'Ambas Marcam', cats:['btts']},
   {label:'Cantos', cats:['cantos']},
-  {label:'Hipótese Dupla', cats:['dupla','duplaBtts']},
+  {label:'Hipótese Dupla', cats:['dupla']},
   {label:'1ª Parte', cats:['parte','parteCasa','parteFora','parteBtts']},
   {label:'2ª Parte', cats:['parte2','parte2Casa','parte2Fora','parte2Btts']},
   {label:'Alcance', cats:['alcance']},
   {label:'Margem', cats:['margem']},
   {label:'Ímpar/Par', cats:['par','parCasa','parFora']},
-  {label:'Combinação', cats:['combinacao','combo']},
+  {label:'Combinação', cats:['combinacao']},
+  {label:'Hipótese Dupla e Ambas Marcam', cats:['duplaBtts']},
+  {label:'1X2 e Ambas Marcam', cats:['combo1x2btts']},
+  {label:'1X2 e Golos', cats:['combo1x2golos']},
+  {label:'Total e Ambas Marcam', cats:['comboTotalBtts']},
   {label:'Exato', cats:['exato','exatoCasa','exatoFora']},
   {label:'Intervalo/Final', cats:['intervalo']},
   {label:'🔥 +80%', cats:'+80'}
@@ -183,7 +183,6 @@ window.onload=()=>{
   let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
   let h = localStorage.getItem('sb_historico'); if(h) historico=JSON.parse(h); atualizarHistorico();
   let p = localStorage.getItem('sb_pedidos'); if(p) pedidosHoje=parseInt(p)||0; atualizarPedidos();
-  // NOVO: Ao abrir, tenta usar CACHE
   let cache = lerCache();
   if(cache && cache.length>0){
     todosJogos = cache;
@@ -200,7 +199,6 @@ function atualizarPedidos(){
   document.getElementById('countPedidos').innerText = pedidosHoje;
   localStorage.setItem('sb_pedidos', pedidosHoje);
 }
-// NOVO: Espera 30s com contagem na tela
 async function esperar30sComContagem(paginaAtual, totalPaginas){
   for(let seg=30; seg>0; seg--){
     document.getElementById('loading').innerText='⏳ Página '+paginaAtual+'/'+totalPaginas+' feita! A esperar '+seg+'s como pessoa... Não feches o app! Próxima página já vem...';
@@ -223,9 +221,8 @@ async function apiFetchJogos(url){
       document.getElementById('loading').innerText='✅ Página 1/'+totalPages+' feita! '+todos.length+' jogos...';
       let page = 2;
       while(page <= totalPages){
-        // NOVO: PAUSA 30 SEGUNDOS ENTRE PAGINAS
         await esperar30sComContagem(page-1, totalPages);
-        document.getElementById('loading').innerText='⏳ A buscar Página '+page+'/'+totalPages+' como pessoa...';
+        document.getElementById('loading').innerText='⏳ A buscar Página '+page+'/'+totalPaginas+' como pessoa...';
         let urlPagina = url + '&page=' + page;
         let r = await fetch(urlPagina,{headers:{'x-apisports-key':k}});
         let j = await r.json();
@@ -240,7 +237,6 @@ async function apiFetchJogos(url){
   return [];
 }
 async function buscarJogos(forcar=false){
-  // NOVO: Se tem CACHE e nao e forcado, usa CACHE sem gastar pedidos
   if(!forcar){
     let cache = lerCache();
     if(cache && cache.length>0){
@@ -274,7 +270,7 @@ async function buscarJogos(forcar=false){
     if(la!==lb) return la.localeCompare(lb);
     return new Date(a.fixture.date)-new Date(b.fixture.date);
   });
-  guardarCache(); // NOVO: Guarda no CACHE
+  guardarCache();
   geracaoFichaDia = 0; jogosJaUsadosFichaDia = new Set(); fichaDiaAtual = [];
   document.getElementById('areaFichaDia').innerHTML = '';
   document.getElementById('loading').style.display='none';
@@ -399,12 +395,45 @@ function motorInteligente(j, jitterExtra){
   add(`Parte Mais Produtiva - 1ª Parte`, 'parte', bonusHora.parte1, `1ª parte com mais golos!`);
   add(`Parte Mais Produtiva - 2ª Parte`, 'parte', bonusHora.parte2 + 3, `2ª parte tem mais golos!`);
   add(`Parte Mais Produtiva - Empate`, 'parte', 3, `As duas partes iguais!`);
-  add(`Hipótese Dupla e Ambas Marcam - 1X e Sim`, 'duplaBtts', perfil.casa + perfil.btts - 1, `Casa ou Empate e as duas marcam!`);
-  add(`Hipótese Dupla e Ambas Marcam - X2 e Sim`, 'duplaBtts', -perfil.casa + perfil.btts - 1, `Fora ou Empate e as duas marcam!`);
-  add(`Hipótese Dupla e Ambas Marcam - 1X e Não`, 'duplaBtts', perfil.casa - perfil.btts, `Casa ou Empate e só uma marca!`);
-  add(`Combinação - 1X e Mais de 1.5`, 'combinacao', perfil.casa + 5, `Casa ou Empate e mais de 1 golo!`);
-  add(`Combinação - X2 e Mais de 1.5`, 'combinacao', -perfil.casa + perfil.btts + 3, `Fora ou Empate e mais de 1 golo!`);
-  add(`Combinação - 1X e Menos de 3.5`, 'combinacao', perfil.casa + 3, `Casa ou Empate e menos de 4!`);
+  // ===== NOVO 1: COMBINAÇÃO - Hipótese Dupla + Mais de / Menos de - ESTILO ELEPHANTBET - 24 mercados =====
+  [1.5,2.5,3.5,4.5].forEach(l=>{
+    add(`Combinação - ${casa} / Empate e mais de ${l}`, 'combinacao', perfil.casa + totalConf(l, true, totalEsperado) + 4, `Combinação: 1X e mais de ${l}!`);
+    add(`Combinação - ${casa} / Empate e menos de ${l}`, 'combinacao', perfil.casa + totalConf(l, false, totalEsperado) + 4, `Combinação: 1X e menos de ${l}!`);
+    add(`Combinação - Empate / ${fora} e mais de ${l}`, 'combinacao', -perfil.casa + perfil.btts + totalConf(l, true, totalEsperado) + 3, `Combinação: X2 e mais de ${l}!`);
+    add(`Combinação - Empate / ${fora} e menos de ${l}`, 'combinacao', -perfil.casa + totalConf(l, false, totalEsperado) + 4, `Combinação: X2 e menos de ${l}!`);
+    add(`Combinação - ${casa} / ${fora} e mais de ${l}`, 'combinacao', totalConf(l, true, totalEsperado) + 6, `Combinação: 12 e mais de ${l}!`);
+    add(`Combinação - ${casa} / ${fora} e menos de ${l}`, 'combinacao', totalConf(l, false, totalEsperado) + 4, `Combinação: 12 e menos de ${l}!`);
+  });
+  // ===== NOVO 2: HIPÓTESE DUPLA E AMBAS MARCAM - 6 mercados =====
+  add(`Hipótese Dupla e Ambas Marcam - ${casa} / Empate e sim`, 'duplaBtts', perfil.casa + perfil.btts - 1, `Casa ou Empate e as duas marcam!`);
+  add(`Hipótese Dupla e Ambas Marcam - ${casa} / Empate e não`, 'duplaBtts', perfil.casa - perfil.btts, `Casa ou Empate e só uma marca!`);
+  add(`Hipótese Dupla e Ambas Marcam - Empate / ${fora} e sim`, 'duplaBtts', -perfil.casa + perfil.btts - 1, `Fora ou Empate e as duas marcam!`);
+  add(`Hipótese Dupla e Ambas Marcam - Empate / ${fora} e não`, 'duplaBtts', -perfil.casa - perfil.btts, `Fora ou Empate e só uma marca!`);
+  add(`Hipótese Dupla e Ambas Marcam - ${casa} / ${fora} e sim`, 'duplaBtts', perfil.btts, `Qualquer equipa ganha e as duas marcam!`);
+  add(`Hipótese Dupla e Ambas Marcam - ${casa} / ${fora} e não`, 'duplaBtts', -perfil.btts + 2, `Qualquer equipa ganha e só uma marca!`);
+  // ===== NOVO 3: 1X2 E AMBAS MARCAM - 6 mercados =====
+  add(`1X2 e Ambas Marcam - ${casa} e sim`, 'combo1x2btts', perfil.casa + perfil.btts - 2, `Casa ganha e as duas marcam!`);
+  add(`1X2 e Ambas Marcam - ${casa} e não`, 'combo1x2btts', perfil.casa - perfil.btts + 2, `Casa ganha e só uma marca!`);
+  add(`1X2 e Ambas Marcam - Empate e sim`, 'combo1x2btts', perfil.btts - 2, `Empate e as duas marcam!`);
+  add(`1X2 e Ambas Marcam - Empate e não`, 'combo1x2btts', -perfil.btts + 2, `Empate 0-0!`);
+  add(`1X2 e Ambas Marcam - ${fora} e sim`, 'combo1x2btts', -perfil.casa + perfil.btts - 2, `Fora ganha e as duas marcam!`);
+  add(`1X2 e Ambas Marcam - ${fora} e não`, 'combo1x2btts', -perfil.casa - perfil.btts + 2, `Fora ganha e só uma marca!`);
+  // ===== NOVO 4: 1X2 E GOLOS - 24 mercados =====
+  [1.5,2.5,3.5,4.5].forEach(l=>{
+    add(`1X2 e Golos - ${casa} e mais de ${l}`, 'combo1x2golos', perfil.casa + totalConf(l, true, totalEsperado) + 2, `Casa ganha e mais de ${l} golos!`);
+    add(`1X2 e Golos - ${casa} e menos de ${l}`, 'combo1x2golos', perfil.casa + totalConf(l, false, totalEsperado) + 2, `Casa ganha e menos de ${l} golos!`);
+    add(`1X2 e Golos - Empate e mais de ${l}`, 'combo1x2golos', totalConf(l, true, totalEsperado), `Empate e mais de ${l} golos!`);
+    add(`1X2 e Golos - Empate e menos de ${l}`, 'combo1x2golos', totalConf(l, false, totalEsperado) + 2, `Empate e menos de ${l} golos!`);
+    add(`1X2 e Golos - ${fora} e mais de ${l}`, 'combo1x2golos', -perfil.casa + totalConf(l, true, totalEsperado) + 2, `Fora ganha e mais de ${l} golos!`);
+    add(`1X2 e Golos - ${fora} e menos de ${l}`, 'combo1x2golos', -perfil.casa + totalConf(l, false, totalEsperado) + 2, `Fora ganha e menos de ${l} golos!`);
+  });
+  // ===== NOVO 5: TOTAL E AMBAS MARCAM - A PARTIR DE 1.5 - 16 mercados =====
+  [1.5,2.5,3.5,4.5].forEach(l=>{
+    add(`Total e Ambas Marcam - mais de ${l} e sim`, 'comboTotalBtts', totalConf(l, true, totalEsperado) + perfil.btts, `Mais de ${l} golos e as duas marcam!`);
+    add(`Total e Ambas Marcam - mais de ${l} e não`, 'comboTotalBtts', totalConf(l, true, totalEsperado) - perfil.btts + 2, `Mais de ${l} golos e só uma marca!`);
+    add(`Total e Ambas Marcam - menos de ${l} e sim`, 'comboTotalBtts', totalConf(l, false, totalEsperado) + perfil.btts - 2, `Menos de ${l} golos e as duas marcam!`);
+    add(`Total e Ambas Marcam - menos de ${l} e não`, 'comboTotalBtts', totalConf(l, false, totalEsperado) - perfil.btts + 3, `Menos de ${l} golos e só uma marca!`);
+  });
   let esperado1a = totalEsperado * 0.45;
   [0.5,1.5,2.5].forEach(l=>{ add(`1ª Parte Total - Mais de ${l}`, 'parte', totalConf(l, true, esperado1a) + 3, `1ª parte prevê ${esperado1a.toFixed(1)} golos!`); });
   [1.5,2.5,3.5].forEach(l=>{ add(`1ª Parte Total - Menos de ${l}`, 'parte', totalConf(l, false, esperado1a) + 3, `1ª parte cautelosa!`); });
@@ -416,14 +445,6 @@ function motorInteligente(j, jitterExtra){
   add(`1ª Parte Hipótese Dupla 12`, 'parte', 4, `1ª parte raro empatar!`);
   add(`Casa Ganha Qualquer Parte`, 'parte', perfil.casa + 3, `Casa ganha uma das partes!`);
   add(`Fora Ganha Qualquer Parte`, 'parte', -perfil.casa + perfil.btts + 2, `Fora ganha uma das partes!`);
-  add(`1X2 e Ambas Marcam - Casa Ganha e Sim`, 'combo', perfil.casa - 1, `Casa ganha e as duas marcam!`);
-  add(`1X2 e Ambas Marcam - Fora Ganha e Sim`, 'combo', -perfil.casa - 1, `Fora ganha e as duas marcam!`);
-  add(`1X2 e Ambas Marcam - Empate e Sim`, 'combo', 1, `Empate e as duas marcam!`);
-  add(`1X2 e Golos - Casa Ganha e Mais de 2.5`, 'combo', perfil.casa + perfil.golos - 1, `Casa ganha e mais de 2 golos!`);
-  add(`1X2 e Golos - Fora Ganha e Mais de 2.5`, 'combo', -perfil.casa + perfil.golos - 1, `Fora ganha e mais de 2 golos!`);
-  add(`1X2 e Golos - Casa Ganha e Menos de 3.5`, 'combo', perfil.casa + 3, `Casa ganha e menos de 4!`);
-  add(`Total e Ambas Marcam - Mais de 2.5 e Sim`, 'combo', perfil.golos + perfil.btts - 1, `Mais de 2 golos e as duas marcam!`);
-  add(`Total e Ambas Marcam - Menos de 3.5 e Sim`, 'combo', -perfil.golos + perfil.btts, `Menos de 4 e as duas marcam!`);
   add(`Empate Devolve Aposta - Casa Ganha`, 'drawNoBet', perfil.casa + 5, `Casa ganha, se empatar devolve!`);
   add(`Empate Devolve Aposta - Fora Ganha`, 'drawNoBet', -perfil.casa + perfil.btts + 3, `Fora ganha, se empatar devolve!`);
   [0,1,2,3,4].forEach(n=>{ let base = 5 - Math.abs(n - totalEsperado)*4; add(`Nº Exato Golos - Exatamente ${n}`, 'exato', base, `Total exato ${n} golos! Esperado ${totalEsperado.toFixed(1)}`); });
@@ -715,12 +736,15 @@ function atualizarHistorico(){
     let numero = f.numero || 1;
     if(!f.culpados) f.culpados = [];
     html+=`<div class="ficha-hist ${classe}"><b>🧾 FICHA Nº ${numero} - ${f.data}</b> <span onclick="apagarFicha(${f.id})" style="float:right;cursor:pointer">🗑️</span><br><span class="small">🎯 Confiança Média: ${f.media}% • ${f.palpites.length} palpites • <b>${emoji}</b></span><br>`;
-    if(f.status==='caiu') html+=`<div class="small" style="margin-top:6px">👆 Clica no jogo que lixou a ficha para ficar vermelho. Clica outra vez para voltar a cinzento.</div>`;
+    if(f.status==='caiu') html+=`<div class="small" style="margin-top:6px">👆 Clica no jogo que lixou a ficha para ficar vermelho. Os outros ficam verdes! Clica outra vez para voltar a cinzento.</div>`;
     f.palpites.forEach((p, pi)=>{
       if(f.status==='caiu'){
         let eCulpado = f.culpados.includes(pi);
-        let cls = eCulpado ? 'culpado' : 'cinzento';
-        let icone = eCulpado ? '❌ ESTE LIXOU!' : '⬜ Clica se foi este que lixou';
+        // NOVO HISTÓRICO: se já marcaste culpado, resto fica verde. Se ainda não marcaste nenhum, fica cinzento.
+        let cls, icone;
+        if(eCulpado){ cls='culpado'; icone='❌ ESTE LIXOU! - VERMELHO'; }
+        else if(f.culpados.length>0){ cls='entrou-jogo'; icone='✅ ESTE ENTROU! - VERDE'; }
+        else { cls='cinzento'; icone='⬜ Clica se foi este que lixou'; }
         html+=`<div class="jogo-hist ${cls}" onclick="marcarJogoCulpado(${f.id}, ${pi})"><div class="small">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%<br><b>${icone}</b></div></div>`;
       } else if(f.status==='entrou'){
         html+=`<div class="jogo-hist entrou-jogo"><div class="small">🏟️ ${p.jogo}<br>✅ ${p.mercado} - ${p.conf}%</div></div>`;
@@ -834,7 +858,8 @@ async function partilharFichaHistorico(id){
     let corLinha = corFaixa;
     if(f.status==='caiu'){
       let culp = f.culpados || [];
-      corLinha = culp.includes(i) ? '#ff4444' : '#888888';
+      if(culp.length>0) corLinha = culp.includes(i) ? '#ff4444' : '#22ff88';
+      else corLinha = '#888888';
     }
     c.fillStyle = '#111a16'; c.fillRect(40, y, 1000, 140);
     c.fillStyle = corLinha; c.fillRect(40, y, 12, 140);
