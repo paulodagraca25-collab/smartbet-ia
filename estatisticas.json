@@ -21,8 +21,7 @@
     "Tirana": { "golosMarcados": 1.00, "golosSofridos": 1.28, "golosCasa": 0.89, "golosFora": 1.11, "btts": 47, "cantos": 6.5, "cantosSofridos": 6.5, "cartoes": 2.8, "faltas": 16, "vitoria": 31, "empate": 31, "derrota": 38, "over": { "0.5": 86, "1.5": 67, "2.5": 44, "3.5": 22, "4.5": 10 }, "primeiraParte": { "golosMarcados": 0.42, "golosSofridos": 0.55, "over05": 55 }, "segundaParte": { "golosMarcados": 0.58, "golosSofridos": 0.73, "over05": 66 } },
     "Vora": { "golosMarcados": 1.08, "golosSofridos": 1.11, "golosCasa": 1.15, "golosFora": 1.00, "btts": 50, "cantos": 6.5, "cantosSofridos": 6.5, "cartoes": 2.8, "faltas": 16, "vitoria": 28, "empate": 33, "derrota": 39, "over": { "0.5": 86, "1.5": 67, "2.5": 44, "3.5": 20, "4.5": 8 }, "primeiraParte": { "golosMarcados": 0.48, "golosSofridos": 0.50, "over05": 56 }, "segundaParte": { "golosMarcados": 0.60, "golosSofridos": 0.61, "over05": 66 } },
     "Vllaznia": { "golosMarcados": 1.17, "golosSofridos": 0.75, "golosCasa": 1.56, "golosFora": 0.78, "btts": 38, "cantos": 6.5, "cantosSofridos": 6.5, "cartoes": 2.8, "faltas": 16, "vitoria": 50, "empate": 25, "derrota": 25, "over": { "0.5": 81, "1.5": 58, "2.5": 33, "3.5": 14, "4.5": 6 }, "primeiraParte": { "golosMarcados": 0.52, "golosSofridos": 0.33, "over05": 54 }, "segundaParte": { "golosMarcados": 0.65, "golosSofridos": 0.42, "over05": 63 } }
-23  "Vllaznia": { ...
-24  }
-25  }
-26  }
-27  }
+  }
+   }
+  }
+}
