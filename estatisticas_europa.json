@@ -1089,3 +1089,102 @@
         "segundaParte": { "golos": 1.65, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.7 }
       }
     },
+    "Premier League|Malta": {
+      "liga": {
+        "golos": 2.65, "golosCasa": 1.50, "golosFora": 1.15, "btts": 49,
+        "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
+        "under": { "0.5": 9, "1.5": 26, "2.5": 50, "3.5": 73, "4.5": 88, "5.5": 95 },
+        "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+        "vitoriaCasa": 46, "empate": 26, "vitoriaFora": 28,
+        "primeiraParte": { "golos": 1.14, "over": { "0.5": 66, "1.5": 31, "2.5": 11, "3.5": 4 }, "under": { "0.5": 34, "1.5": 69, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.3 },
+        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+      }
+    },
+    "Challenge League|Malta": {
+      "liga": {
+        "golos": 2.55, "golosCasa": 1.46, "golosFora": 1.09, "btts": 48,
+        "over": { "0.5": 90, "1.5": 72, "2.5": 48, "3.5": 25, "4.5": 11 },
+        "under": { "0.5": 10, "1.5": 28, "2.5": 52, "3.5": 75, "4.5": 89, "5.5": 95 },
+        "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+        "vitoriaCasa": 46, "empate": 26, "vitoriaFora": 28,
+        "primeiraParte": { "golos": 1.10, "over": { "0.5": 64, "1.5": 28, "2.5": 10, "3.5": 3 }, "under": { "0.5": 36, "1.5": 72, "2.5": 90, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
+        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 }
+      }
+    },
+    "FA Trophy|Malta": {
+      "liga": {
+        "golos": 2.60, "golosCasa": 1.48, "golosFora": 1.12, "btts": 48,
+        "over": { "0.5": 90, "1.5": 73, "2.5": 49, "3.5": 26, "4.5": 12 },
+        "under": { "0.5": 10, "1.5": 27, "2.5": 51, "3.5": 74, "4.5": 88, "5.5": 95 },
+        "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+        "vitoriaCasa": 47, "empate": 25, "vitoriaFora": 28,
+        "primeiraParte": { "golos": 1.12, "over": { "0.5": 65, "1.5": 30, "2.5": 11, "3.5": 4 }, "under": { "0.5": 35, "1.5": 70, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.5 },
+        "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.7 }
+      }
+    },
+    "Super Liga|Moldova": {
+      "liga": {
+        "golos": 2.40, "golosCasa": 1.38, "golosFora": 1.02, "btts": 44,
+        "over": { "0.5": 89, "1.5": 69, "2.5": 44, "3.5": 22, "4.5": 10 },
+        "under": { "0.5": 11, "1.5": 31, "2.5": 56, "3.5": 78, "4.5": 90, "5.5": 96 },
+        "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+        "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
+        "primeiraParte": { "golos": 1.03, "over": { "0.5": 61, "1.5": 25, "2.5": 9, "3.5": 3 }, "under": { "0.5": 39, "1.5": 75, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
+        "segundaParte": { "golos": 1.37, "over": { "0.5": 74, "1.5": 39, "2.5": 15, "3.5": 5 }, "under": { "0.5": 26, "1.5": 61, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 }
+      }
+    },
+    "Liga 1|Moldova": {
+      "liga": {
+        "golos": 2.30, "golosCasa": 1.32, "golosFora": 0.98, "btts": 42,
+        "over": { "0.5": 88, "1.5": 66, "2.5": 41, "3.5": 20, "4.5": 9 },
+        "under": { "0.5": 12, "1.5": 34, "2.5": 59, "3.5": 80, "4.5": 91, "5.5": 96 },
+        "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+        "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
+        "primeiraParte": { "golos": 0.99, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.3 },
+        "segundaParte": { "golos": 1.31, "over": { "0.5": 72, "1.5": 36, "2.5": 13, "3.5": 4 }, "under": { "0.5": 28, "1.5": 64, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 }
+      }
+    },
+    "Cup|Moldova": {
+      "liga": {
+        "golos": 2.35, "golosCasa": 1.35, "golosFora": 1.00, "btts": 43,
+        "over": { "0.5": 88, "1.5": 68, "2.5": 42, "3.5": 21, "4.5": 9 },
+        "under": { "0.5": 12, "1.5": 32, "2.5": 58, "3.5": 79, "4.5": 91, "5.5": 96 },
+        "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+        "vitoriaCasa": 47, "empate": 26, "vitoriaFora": 27,
+        "primeiraParte": { "golos": 1.01, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.5 },
+        "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.7 }
+      }
+    },
+    "First League|Montenegro": {
+      "liga": {
+        "golos": 2.35, "golosCasa": 1.35, "golosFora": 1.00, "btts": 44,
+        "over": { "0.5": 88, "1.5": 68, "2.5": 42, "3.5": 21, "4.5": 9 },
+        "under": { "0.5": 12, "1.5": 32, "2.5": 58, "3.5": 79, "4.5": 91, "5.5": 96 },
+        "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+        "vitoriaCasa": 46, "empate": 27, "vitoriaFora": 27,
+        "primeiraParte": { "golos": 1.01, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.3 },
+        "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 }
+      }
+    },
+    "Second League|Montenegro": {
+      "liga": {
+        "golos": 2.25, "golosCasa": 1.30, "golosFora": 0.95, "btts": 43,
+        "over": { "0.5": 88, "1.5": 65, "2.5": 40, "3.5": 19, "4.5": 8 },
+        "under": { "0.5": 12, "1.5": 35, "2.5": 60, "3.5": 81, "4.5": 92, "5.5": 97 },
+        "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+        "vitoriaCasa": 46, "empate": 27, "vitoriaFora": 27,
+        "primeiraParte": { "golos": 0.97, "over": { "0.5": 59, "1.5": 23, "2.5": 8, "3.5": 2 }, "under": { "0.5": 41, "1.5": 77, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.3 },
+        "segundaParte": { "golos": 1.28, "over": { "0.5": 71, "1.5": 35, "2.5": 12, "3.5": 4 }, "under": { "0.5": 29, "1.5": 65, "2.5": 88, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 }
+      }
+    },
+    "Cup|Montenegro": {
+      "liga": {
+        "golos": 2.30, "golosCasa": 1.32, "golosFora": 0.98, "btts": 43,
+        "over": { "0.5": 88, "1.5": 66, "2.5": 41, "3.5": 20, "4.5": 9 },
+        "under": { "0.5": 12, "1.5": 34, "2.5": 59, "3.5": 80, "4.5": 91, "5.5": 96 },
+        "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+        "vitoriaCasa": 47, "empate": 26, "vitoriaFora": 27,
+        "primeiraParte": { "golos": 0.99, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.5 },
+        "segundaParte": { "golos": 1.31, "over": { "0.5": 72, "1.5": 36, "2.5": 13, "3.5": 4 }, "under": { "0.5": 28, "1.5": 64, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.7 }
+      }
+    },
