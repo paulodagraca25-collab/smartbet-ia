@@ -216,7 +216,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 46, "empate": 27, "vitoriaFora": 27,
         "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "1st Division|Belarus": {
@@ -227,7 +228,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 46, "empate": 27, "vitoriaFora": 27,
         "primeiraParte": { "golos": 1.01, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 63, "nao": 37 }
       }
     },
     "Cup|Belarus": {
