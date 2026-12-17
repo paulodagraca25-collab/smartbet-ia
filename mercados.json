@@ -295,6 +295,12 @@
       "Fora Ímpar / Par - Fora Par",
       "Fora Ímpar / Par - Fora Ímpar"
     ],
+    "ganhaqualquerparte": [
+      "casa ganha qualquer parte - Sim",
+      "casa ganha qualquer parte - Não",
+      "fora ganha qualquer parte - Sim",
+      "fora ganha qualquer parte - Não"
+    ],
     "marca2partes": [
       "Casa Marca nas 2 Partes - Sim",
       "Casa Marca nas 2 Partes - Não",
@@ -307,7 +313,7 @@
       "2 Partes Menos de 1.5 - Sim",
       "2 Partes Menos de 1.5 - Não"
     ],
-    "ganhar2": [
+    "ganha2partes": [
       "Casa Ganha as 2 Partes - Sim",
       "Casa Ganha as 2 Partes - Não",
       "Fora Ganha as 2 Partes - Sim",
