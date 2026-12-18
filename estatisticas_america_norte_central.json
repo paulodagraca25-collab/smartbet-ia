@@ -8,7 +8,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.14, "over": { "0.5": 66, "1.5": 31, "2.5": 11, "3.5": 4 }, "under": { "0.5": 34, "1.5": 69, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 69, "nao": 31 }
       }
     },
     "Belize Cup|Belize": {
@@ -30,7 +31,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.12, "over": { "0.5": 65, "1.5": 30, "2.5": 11, "3.5": 4 }, "under": { "0.5": 35, "1.5": 70, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Canadian Championship|Canada": {
@@ -52,7 +54,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.10, "over": { "0.5": 64, "1.5": 28, "2.5": 10, "3.5": 3 }, "under": { "0.5": 36, "1.5": 72, "2.5": 90, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Segunda División|Costa Rica": {
@@ -85,7 +88,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.16, "over": { "0.5": 67, "1.5": 32, "2.5": 12, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.54, "over": { "0.5": 78, "1.5": 44, "2.5": 17, "3.5": 6 }, "under": { "0.5": 22, "1.5": 56, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.54, "over": { "0.5": 78, "1.5": 44, "2.5": 17, "3.5": 6 }, "under": { "0.5": 22, "1.5": 56, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 69, "nao": 31 }
       }
     },
     "Copa Dominicana|Dominican Republic": {
@@ -107,7 +111,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.10, "over": { "0.5": 64, "1.5": 28, "2.5": 10, "3.5": 3 }, "under": { "0.5": 36, "1.5": 72, "2.5": 90, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Segunda División|El Salvador": {
@@ -140,7 +145,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.08, "over": { "0.5": 63, "1.5": 27, "2.5": 10, "3.5": 3 }, "under": { "0.5": 37, "1.5": 73, "2.5": 90, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.42, "over": { "0.5": 76, "1.5": 41, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 59, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.42, "over": { "0.5": 76, "1.5": 41, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 59, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Primera División|Guatemala": {
@@ -151,7 +157,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.01, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Copa Guatemala|Guatemala": {
@@ -173,7 +180,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 },
       }
     },
     "Coupe d'Haïti|Haiti": {
@@ -195,7 +203,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Liga de Ascenso|Honduras": {
@@ -228,7 +237,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.10, "over": { "0.5": 64, "1.5": 28, "2.5": 10, "3.5": 3 }, "under": { "0.5": 36, "1.5": 72, "2.5": 90, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Jamaica Cup|Jamaica": {
@@ -250,7 +260,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 46, "empate": 27, "vitoriaFora": 27,
         "primeiraParte": { "golos": 1.14, "over": { "0.5": 66, "1.5": 31, "2.5": 11, "3.5": 4 }, "under": { "0.5": 34, "1.5": 69, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 69, "nao": 31 }
       }
     },
     "Liga de Expansión MX|Mexico": {
@@ -283,7 +294,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.14, "over": { "0.5": 66, "1.5": 31, "2.5": 11, "3.5": 4 }, "under": { "0.5": 34, "1.5": 69, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.51, "over": { "0.5": 77, "1.5": 43, "2.5": 17, "3.5": 6 }, "under": { "0.5": 23, "1.5": 57, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 69, "nao": 31 }
       }
     },
     "Segunda División|Nicaragua": {
@@ -316,7 +328,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Liga Nacional de Ascenso|Panama": {
@@ -349,7 +362,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.16, "over": { "0.5": 67, "1.5": 32, "2.5": 12, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.54, "over": { "0.5": 78, "1.5": 44, "2.5": 17, "3.5": 6 }, "under": { "0.5": 22, "1.5": 56, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.54, "over": { "0.5": 78, "1.5": 44, "2.5": 17, "3.5": 6 }, "under": { "0.5": 22, "1.5": 56, "2.5": 83, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 69, "nao": 31 }
       }
     },
     "Copa Puerto Rico|Puerto Rico": {
@@ -371,7 +385,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 48, "empate": 26, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.20, "over": { "0.5": 68, "1.5": 33, "2.5": 12, "3.5": 4 }, "under": { "0.5": 32, "1.5": 67, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.60, "over": { "0.5": 79, "1.5": 46, "2.5": 18, "3.5": 7 }, "under": { "0.5": 21, "1.5": 54, "2.5": 82, "3.5": 93 }, "btts": 29, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.60, "over": { "0.5": 79, "1.5": 46, "2.5": 18, "3.5": 7 }, "under": { "0.5": 21, "1.5": 54, "2.5": 82, "3.5": 93 }, "btts": 29, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "Trinidad and Tobago Cup|Trinidad and Tobago": {
@@ -393,7 +408,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 46, "empate": 26, "vitoriaFora": 28,
         "primeiraParte": { "golos": 1.25, "over": { "0.5": 70, "1.5": 35, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 65, "2.5": 86, "3.5": 95 }, "btts": 27, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.65, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.65, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "USL Championship|USA": {
@@ -437,7 +453,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 26, "vitoriaFora": 27,
         "primeiraParte": { "golos": 1.23, "over": { "0.5": 69, "1.5": 34, "2.5": 13, "3.5": 5 }, "under": { "0.5": 31, "1.5": 66, "2.5": 87, "3.5": 95 }, "btts": 27, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 69, "nao": 31 }
       }
     }
   }
