@@ -1144,7 +1144,7 @@
         "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.7 }
       }
     },
-    "Taiwan Football Premier League|Taiwan": {
+    "Taiwan Football Premier League|Chinese Taipei": {
       "liga": {
         "golos": 2.85, "golosCasa": 1.62, "golosFora": 1.23, "btts": 53,
         "over": { "0.5": 91, "1.5": 76, "2.5": 54, "3.5": 30, "4.5": 14 },
@@ -1155,7 +1155,7 @@
         "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 }
       }
     },
-    "Taiwan Cup|Taiwan": {
+    "Taiwan Cup|Chinese Taipei": {
       "liga": {
         "golos": 2.90, "golosCasa": 1.65, "golosFora": 1.25, "btts": 54,
         "over": { "0.5": 91, "1.5": 77, "2.5": 55, "3.5": 31, "4.5": 15 },
@@ -1363,6 +1363,42 @@
         "primeiraParte": { "golos": 1.10, "over": { "0.5": 64, "1.5": 28, "2.5": 10, "3.5": 3 }, "under": { "0.5": 36, "1.5": 72, "2.5": 90, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.5 },
         "segundaParte": { "golos": 1.45, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.7 }
       }
-    }
+    },
+    "AFC Champions League Elite|Asia": {
+  "liga": {
+    "golos": 2.85, "golosCasa": 1.65, "golosFora": 1.20, "btts": 55,
+    "over": { "0.5": 93, "1.5": 77, "2.5": 55, "3.5": 31, "4.5": 15 },
+    "under": { "0.5": 7, "1.5": 23, "2.5": 45, "3.5": 69, "4.5": 85, "5.5": 94 },
+    "cantos": 9.5, "cartoes": 3.8, "faltas": 22,
+    "vitoriaCasa": 48, "empate": 25, "vitoriaFora": 27,
+    "primeiraParte": { "golos": 1.25, "over": { "0.5": 70, "1.5": 35, "2.5": 12, "3.5": 4 }, "under": { "0.5": 30, "1.5": 65, "2.5": 88, "3.5": 96 }, "btts": 28, "cantos": 4.5, "cartoes": 1.8 },
+    "segundaParte": { "golos": 1.60, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 32, "cantos": 5.0, "cartoes": 2.0 },
+    "ganhaqualquerparte": { "sim": 71, "nao": 29 }
+  }
+},
+"AFC Champions League Two|Asia": {
+  "liga": {
+    "golos": 2.65, "golosCasa": 1.55, "golosFora": 1.10, "btts": 51,
+    "over": { "0.5": 91, "1.5": 74, "2.5": 51, "3.5": 27, "4.5": 12 },
+    "under": { "0.5": 9, "1.5": 26, "2.5": 49, "3.5": 73, "4.5": 88, "5.5": 95 },
+    "cantos": 9.0, "cartoes": 3.6, "faltas": 21,
+    "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
+    "primeiraParte": { "golos": 1.15, "over": { "0.5": 67, "1.5": 31, "2.5": 11, "3.5": 3 }, "under": { "0.5": 33, "1.5": 69, "2.5": 89, "3.5": 97 }, "btts": 26, "cantos": 4.3, "cartoes": 1.7 },
+    "segundaParte": { "golos": 1.50, "over": { "0.5": 78, "1.5": 44, "2.5": 18, "3.5": 6 }, "under": { "0.5": 22, "1.5": 56, "2.5": 82, "3.5": 94 }, "btts": 30, "cantos": 4.7, "cartoes": 1.9 },
+    "ganhaqualquerparte": { "sim": 69, "nao": 31 }
+  }
+},
+"AFC Challenge League|Asia": {
+  "liga": {
+    "golos": 2.50, "golosCasa": 1.45, "golosFora": 1.05, "btts": 47,
+    "over": { "0.5": 90, "1.5": 71, "2.5": 46, "3.5": 23, "4.5": 10 },
+    "under": { "0.5": 10, "1.5": 29, "2.5": 54, "3.5": 77, "4.5": 90, "5.5": 96 },
+    "cantos": 8.5, "cartoes": 3.4, "faltas": 20,
+    "vitoriaCasa": 48, "empate": 26, "vitoriaFora": 26,
+    "primeiraParte": { "golos": 1.08, "over": { "0.5": 63, "1.5": 27, "2.5": 9, "3.5": 3 }, "under": { "0.5": 37, "1.5": 73, "2.5": 91, "3.5": 97 }, "btts": 24, "cantos": 4.0, "cartoes": 1.6 },
+    "segundaParte": { "golos": 1.42, "over": { "0.5": 76, "1.5": 41, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 59, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 4.5, "cartoes": 1.8 },
+    "ganhaqualquerparte": { "sim": 70, "nao": 30 }
+  }
+}
   }
 }
