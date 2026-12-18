@@ -35,7 +35,7 @@
     "segundaParte": { "golos": 1.28, "over": { "0.5": 71, "1.5": 35, "2.5": 12, "3.5": 4 }, "under": { "0.5": 29, "1.5": 65, "2.5": 88, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.7 }
   }
 },
-"1a Divisio|Andorra": {
+"1a Divisió|Andorra": {
   "liga": {
     "golos": 2.5, "golosCasa": 1.43, "golosFora": 1.07, "btts": 47,
     "over": { "0.5": 90, "1.5": 71, "2.5": 47, "3.5": 24, "4.5": 11 },
@@ -47,7 +47,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-"2a Divisio|Andorra": {
+"2a Divisió|Andorra": {
   "liga": {
     "golos": 2.4, "golosCasa": 1.38, "golosFora": 1.02, "btts": 45,
     "over": { "0.5": 89, "1.5": 69, "2.5": 44, "3.5": 22, "4.5": 10 },
@@ -59,7 +59,7 @@
     "ganhaqualquerparte": { "sim": 66, "nao": 34 }
   }
 },
-"Copa Constitucio|Andorra": {
+"Copa Constitució|Andorra": {
   "liga": {
     "golos": 2.45, "golosCasa": 1.4, "golosFora": 1.05, "btts": 46,
     "over": { "0.5": 89, "1.5": 70, "2.5": 45, "3.5": 23, "4.5": 10 },
@@ -397,7 +397,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-"Chance Narodni Liga|Czech Republic": {
+"Chance Národní Liga|Czech Republic": {
   "liga": {
     "golos": 2.65, "golosCasa": 1.5, "golosFora": 1.15, "btts": 49,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -689,7 +689,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-"DFB Pokal|Germany": {
+"DFB-Pokal|Germany": {
   "liga": {
     "golos": 3.05, "golosCasa": 1.7, "golosFora": 1.35, "btts": 55,
     "over": { "0.5": 93, "1.5": 79, "2.5": 60, "3.5": 34, "4.5": 17 },
@@ -863,7 +863,7 @@
     "segundaParte": { "golos": 1.42, "over": { "0.5": 76, "1.5": 41, "2.5": 16, "3.5": 5 }, "under": { "0.5": 24, "1.5": 59, "2.5": 84, "3.5": 95 }, "btts": 27, "cantos": 3.3, "cartoes": 1.7 }
   }
 },
-"Ligat ha'Al|Israel": {
+"Ligat Ha'Al|Israel": {
   "liga": {
     "golos": 2.65, "golosCasa": 1.5, "golosFora": 1.15, "btts": 49,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -1377,7 +1377,7 @@
     "ganhaqualquerparte": { "sim": 66, "nao": 34 }
   }
 },
-"Taca de Portugal|Portugal": {
+"Taça de Portugal|Portugal": {
   "liga": {
     "golos": 2.8, "golosCasa": 1.6, "golosFora": 1.2, "btts": 52,
     "over": { "0.5": 91, "1.5": 76, "2.5": 53, "3.5": 29, "4.5": 13 },
@@ -1633,7 +1633,7 @@
     "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
-"Segunda Division|Spain": {
+"Segunda División|Spain": {
   "liga": {
     "golos": 2.35, "golosCasa": 1.35, "golosFora": 1.0, "btts": 44,
     "over": { "0.5": 88, "1.5": 68, "2.5": 42, "3.5": 21, "4.5": 9 },
@@ -1750,7 +1750,7 @@
     "ganhaqualquerparte": { "sim": 67, "nao": 33 }
   }
 },
-"Turkiye Kupasi|Turkey": {
+"Türkiye Kupasi|Turkey": {
   "liga": {
     "golos": 2.9, "golosCasa": 1.65, "golosFora": 1.25, "btts": 53,
     "over": { "0.5": 92, "1.5": 77, "2.5": 57, "3.5": 31, "4.5": 15 },
