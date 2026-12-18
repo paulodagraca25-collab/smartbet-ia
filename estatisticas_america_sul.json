@@ -149,6 +149,7 @@
         "vitoriaCasa": 47, "empate": 28, "vitoriaFora": 25,
         "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
         "segundaParte": { "golos": 1.40, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 68, "nao": 32 }
       }
     },
     "Primera B|Colombia": {
