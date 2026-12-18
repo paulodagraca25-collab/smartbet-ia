@@ -8,7 +8,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 44, "empate": 26, "vitoriaFora": 30,
         "primeiraParte": { "golos": 1.27, "over": { "0.5": 70, "1.5": 36, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 64, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.68, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 32, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.68, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 32, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "Australia Cup|Australia": {
@@ -30,7 +31,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 46, "empate": 26, "vitoriaFora": 28,
         "primeiraParte": { "golos": 1.23, "over": { "0.5": 69, "1.5": 34, "2.5": 13, "3.5": 5 }, "under": { "0.5": 31, "1.5": 66, "2.5": 87, "3.5": 95 }, "btts": 27, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "Chatham Cup|New Zealand": {
@@ -52,7 +54,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 48, "empate": 26, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.20, "over": { "0.5": 68, "1.5": 33, "2.5": 12, "3.5": 4 }, "under": { "0.5": 32, "1.5": 67, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.60, "over": { "0.5": 79, "1.5": 46, "2.5": 18, "3.5": 7 }, "under": { "0.5": 21, "1.5": 54, "2.5": 82, "3.5": 93 }, "btts": 29, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.60, "over": { "0.5": 79, "1.5": 46, "2.5": 18, "3.5": 7 }, "under": { "0.5": 21, "1.5": 54, "2.5": 82, "3.5": 93 }, "btts": 29, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "Fiji Cup|Fiji": {
@@ -74,7 +77,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 48, "empate": 26, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.25, "over": { "0.5": 70, "1.5": 35, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 65, "2.5": 86, "3.5": 95 }, "btts": 27, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.65, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.65, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "S-League|Solomon Islands": {
@@ -85,7 +89,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 48, "empate": 26, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.23, "over": { "0.5": 69, "1.5": 34, "2.5": 13, "3.5": 5 }, "under": { "0.5": 31, "1.5": 66, "2.5": 87, "3.5": 95 }, "btts": 27, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.62, "over": { "0.5": 79, "1.5": 47, "2.5": 19, "3.5": 7 }, "under": { "0.5": 21, "1.5": 53, "2.5": 81, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 70, "nao": 30 }
       }
     },
     "Ligue 1|Tahiti": {
@@ -96,7 +101,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 49, "empate": 25, "vitoriaFora": 26,
         "primeiraParte": { "golos": 1.27, "over": { "0.5": 70, "1.5": 36, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 64, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.68, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 31, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.68, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 31, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 71, "nao": 29 }
       }
     },
     "Tahiti Cup|Tahiti": {
@@ -118,7 +124,8 @@
         "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
         "vitoriaCasa": 47, "empate": 25, "vitoriaFora": 28,
         "primeiraParte": { "golos": 1.27, "over": { "0.5": 70, "1.5": 36, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 64, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 3.2, "cartoes": 1.3 },
-        "segundaParte": { "golos": 1.68, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 31, "cantos": 3.3, "cartoes": 1.5 }
+        "segundaParte": { "golos": 1.68, "over": { "0.5": 81, "1.5": 49, "2.5": 20, "3.5": 7 }, "under": { "0.5": 19, "1.5": 51, "2.5": 80, "3.5": 93 }, "btts": 31, "cantos": 3.3, "cartoes": 1.5 },
+        "ganhaqualquerparte": { "sim": 71, "nao": 29 }
       }
     }
   }
