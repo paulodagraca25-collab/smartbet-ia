@@ -112,6 +112,7 @@
     "segundaParte": { "golos": 0.61, "over": { "0.5": 47, "1.5": 16, "2.5": 5, "3.5": 1 }, "under": { "0.5": 53, "1.5": 84, "2.5": 95, "3.5": 99 }, "btts": 19, "cantos": 3.3, "cartoes": 1.5 },
     "ganhaqualquerparte": { "sim": 65, "nao": 35 }
   }
+}
 },   
 "1st Division|Albania": {
   "liga": {
@@ -1967,5 +1968,6 @@
     "segundaParte": { "golos": 1.65, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.5 },
     "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
+}
 }
 }
