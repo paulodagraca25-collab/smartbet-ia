@@ -1750,7 +1750,7 @@
     "ganhaqualquerparte": { "sim": 67, "nao": 33 }
   }
 },
-"Türkiye Kupasi|Turkey": {
+"Türkiye Kupası|Turkey": {
   "liga": {
     "golos": 2.9, "golosCasa": 1.65, "golosFora": 1.25, "btts": 53,
     "over": { "0.5": 92, "1.5": 77, "2.5": 57, "3.5": 31, "4.5": 15 },
