@@ -1096,7 +1096,129 @@
     "primeiraParte": { "golos": 1.03, "over": { "0.5": 61, "1.5": 25, "2.5": 9, "3.5": 3 }, "under": { "0.5": 39, "1.5": 75, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.3 },
     "segundaParte": { "golos": 1.37, "over": { "0.5": 74, "1.5": 39, "2.5": 15, "3.5": 5 }, "under": { "0.5": 26, "1.5": 61, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.5 },
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
+},
+"equipas": {
+  "Neftchi Baku": {
+    "golos": 2.06, "golosCasa": 2.68, "golosFora": 1.44, "btts": 50,
+    "over": { "0.5": 94, "1.5": 81, "2.5": 56, "3.5": 28, "4.5": 13 },
+    "under": { "0.5": 6, "1.5": 19, "2.5": 44, "3.5": 72, "4.5": 87, "5.5": 94 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 69, "empate": 25, "vitoriaFora": 69,
+    "primeiraParte": { "golos": 0.87, "over": { "0.5": 59, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 41, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 19, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.19, "over": { "0.5": 71, "1.5": 36, "2.5": 13, "3.5": 4 }, "under": { "0.5": 29, "1.5": 64, "2.5": 87, "3.5": 96 }, "btts": 23, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 83, "nao": 17 }
+  },
+  "Sabah": {
+    "golos": 2.33, "golosCasa": 3.03, "golosFora": 1.63, "btts": 40,
+    "over": { "0.5": 95, "1.5": 84, "2.5": 60, "3.5": 31, "4.5": 14 },
+    "under": { "0.5": 5, "1.5": 16, "2.5": 40, "3.5": 69, "4.5": 86, "5.5": 93 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 67, "empate": 27, "vitoriaFora": 67,
+    "primeiraParte": { "golos": 0.98, "over": { "0.5": 63, "1.5": 29, "2.5": 10, "3.5": 3 }, "under": { "0.5": 37, "1.5": 71, "2.5": 90, "3.5": 97 }, "btts": 15, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.35, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 19, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 88, "nao": 12 }
+  },
+  "Turan Tovuz": {
+    "golos": 1.19, "golosCasa": 1.55, "golosFora": 0.83, "btts": 44,
+    "over": { "0.5": 89, "1.5": 68, "2.5": 42, "3.5": 19, "4.5": 8 },
+    "under": { "0.5": 11, "1.5": 32, "2.5": 58, "3.5": 81, "4.5": 92, "5.5": 96 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 56, "empate": 25, "vitoriaFora": 56,
+    "primeiraParte": { "golos": 0.50, "over": { "0.5": 42, "1.5": 12, "2.5": 3, "3.5": 1 }, "under": { "0.5": 58, "1.5": 88, "2.5": 97, "3.5": 99 }, "btts": 17, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.69, "over": { "0.5": 50, "1.5": 19, "2.5": 5, "3.5": 2 }, "under": { "0.5": 50, "1.5": 81, "2.5": 95, "3.5": 98 }, "btts": 20, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 68, "nao": 32 }
+  },
+  "Qarabag": {
+    "golos": 1.53, "golosCasa": 1.99, "golosFora": 1.07, "btts": 53,
+    "over": { "0.5": 91, "1.5": 73, "2.5": 48, "3.5": 22, "4.5": 10 },
+    "under": { "0.5": 9, "1.5": 27, "2.5": 52, "3.5": 78, "4.5": 90, "5.5": 95 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 53, "empate": 40, "vitoriaFora": 53,
+    "primeiraParte": { "golos": 0.64, "over": { "0.5": 50, "1.5": 17, "2.5": 5, "3.5": 1 }, "under": { "0.5": 50, "1.5": 83, "2.5": 95, "3.5": 99 }, "btts": 20, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.89, "over": { "0.5": 60, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 40, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 24, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 76, "nao": 24 }
+  },
+  "Zira": {
+    "golos": 1.25, "golosCasa": 1.63, "golosFora": 0.88, "btts": 50,
+    "over": { "0.5": 89, "1.5": 69, "2.5": 44, "3.5": 20, "4.5": 9 },
+    "under": { "0.5": 11, "1.5": 31, "2.5": 56, "3.5": 80, "4.5": 91, "5.5": 96 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 38, "empate": 31, "vitoriaFora": 38,
+    "primeiraParte": { "golos": 0.53, "over": { "0.5": 44, "1.5": 13, "2.5": 4, "3.5": 1 }, "under": { "0.5": 56, "1.5": 87, "2.5": 96, "3.5": 99 }, "btts": 19, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.72, "over": { "0.5": 51, "1.5": 20, "2.5": 6, "3.5": 2 }, "under": { "0.5": 49, "1.5": 80, "2.5": 94, "3.5": 98 }, "btts": 22, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 70, "nao": 30 }
+  },
+  "Shamakhi": {
+    "golos": 1.38, "golosCasa": 1.79, "golosFora": 0.97, "btts": 63,
+    "over": { "0.5": 90, "1.5": 71, "2.5": 45, "3.5": 20, "4.5": 9 },
+    "under": { "0.5": 10, "1.5": 29, "2.5": 55, "3.5": 80, "4.5": 91, "5.5": 96 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 31, "empate": 38, "vitoriaFora": 31,
+    "primeiraParte": { "golos": 0.58, "over": { "0.5": 47, "1.5": 15, "2.5": 5, "3.5": 1 }, "under": { "0.5": 53, "1.5": 85, "2.5": 95, "3.5": 99 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.80, "over": { "0.5": 57, "1.5": 23, "2.5": 7, "3.5": 2 }, "under": { "0.5": 43, "1.5": 77, "2.5": 93, "3.5": 98 }, "btts": 27, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 72, "nao": 28 }
+  },
+  "Kapaz": {
+    "golos": 0.87, "golosCasa": 1.13, "golosFora": 0.61, "btts": 47,
+    "over": { "0.5": 86, "1.5": 61, "2.5": 35, "3.5": 14, "4.5": 6 },
+    "under": { "0.5": 14, "1.5": 39, "2.5": 65, "3.5": 86, "4.5": 94, "5.5": 97 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 33, "empate": 27, "vitoriaFora": 33,
+    "primeiraParte": { "golos": 0.36, "over": { "0.5": 35, "1.5": 8, "2.5": 2, "3.5": 0 }, "under": { "0.5": 65, "1.5": 92, "2.5": 98, "3.5": 100 }, "btts": 18, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.51, "over": { "0.5": 41, "1.5": 13, "2.5": 4, "3.5": 1 }, "under": { "0.5": 59, "1.5": 87, "2.5": 96, "3.5": 99 }, "btts": 21, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 59, "nao": 41 }
+  },
+  "Qabala": {
+    "golos": 0.63, "golosCasa": 0.82, "golosFora": 0.44, "btts": 44,
+    "over": { "0.5": 83, "1.5": 56, "2.5": 30, "3.5": 11, "4.5": 4 },
+    "under": { "0.5": 17, "1.5": 44, "2.5": 70, "3.5": 89, "4.5": 96, "5.5": 98 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 31, "empate": 19, "vitoriaFora": 31,
+    "primeiraParte": { "golos": 0.26, "over": { "0.5": 27, "1.5": 5, "2.5": 1, "3.5": 0 }, "under": { "0.5": 73, "1.5": 95, "2.5": 99, "3.5": 100 }, "btts": 17, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.37, "over": { "0.5": 33, "1.5": 8, "2.5": 2, "3.5": 0 }, "under": { "0.5": 67, "1.5": 92, "2.5": 98, "3.5": 100 }, "btts": 20, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 52, "nao": 48 }
+  },
+  "Sumqayit": {
+    "golos": 1.33, "golosCasa": 1.73, "golosFora": 0.93, "btts": 67,
+    "over": { "0.5": 89, "1.5": 70, "2.5": 44, "3.5": 20, "4.5": 9 },
+    "under": { "0.5": 11, "1.5": 30, "2.5": 56, "3.5": 80, "4.5": 91, "5.5": 96 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 20, "empate": 27, "vitoriaFora": 20,
+    "primeiraParte": { "golos": 0.56, "over": { "0.5": 46, "1.5": 14, "2.5": 4, "3.5": 1 }, "under": { "0.5": 54, "1.5": 86, "2.5": 96, "3.5": 99 }, "btts": 25, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.77, "over": { "0.5": 55, "1.5": 21, "2.5": 7, "3.5": 2 }, "under": { "0.5": 45, "1.5": 79, "2.5": 93, "3.5": 98 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 71, "nao": 29 }
+  },
+  "Imishli": {
+    "golos": 0.80, "golosCasa": 1.04, "golosFora": 0.56, "btts": 53,
+    "over": { "0.5": 85, "1.5": 60, "2.5": 34, "3.5": 13, "4.5": 5 },
+    "under": { "0.5": 15, "1.5": 40, "2.5": 66, "3.5": 87, "4.5": 95, "5.5": 98 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 20, "empate": 20, "vitoriaFora": 20,
+    "primeiraParte": { "golos": 0.34, "over": { "0.5": 33, "1.5": 7, "2.5": 2, "3.5": 0 }, "under": { "0.5": 67, "1.5": 93, "2.5": 98, "3.5": 100 }, "btts": 20, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.46, "over": { "0.5": 40, "1.5": 12, "2.5": 3, "3.5": 1 }, "under": { "0.5": 60, "1.5": 88, "2.5": 97, "3.5": 99 }, "btts": 23, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 57, "nao": 43 }
+  },
+  "Safa Baku": {
+    "golos": 0.73, "golosCasa": 0.95, "golosFora": 0.51, "btts": 47,
+    "over": { "0.5": 84, "1.5": 58, "2.5": 32, "3.5": 12, "4.5": 5 },
+    "under": { "0.5": 16, "1.5": 42, "2.5": 68, "3.5": 88, "4.5": 95, "5.5": 98 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 13, "empate": 20, "vitoriaFora": 13,
+    "primeiraParte": { "golos": 0.31, "over": { "0.5": 31, "1.5": 6, "2.5": 1, "3.5": 0 }, "under": { "0.5": 69, "1.5": 94, "2.5": 99, "3.5": 100 }, "btts": 18, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.42, "over": { "0.5": 38, "1.5": 11, "2.5": 3, "3.5": 1 }, "under": { "0.5": 62, "1.5": 89, "2.5": 97, "3.5": 99 }, "btts": 21, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 55, "nao": 45 }
+  },
+  "Araz Nakhchivan": {
+    "golos": 0.88, "golosCasa": 1.14, "golosFora": 0.62, "btts": 56,
+    "over": { "0.5": 86, "1.5": 62, "2.5": 36, "3.5": 15, "4.5": 6 },
+    "under": { "0.5": 14, "1.5": 38, "2.5": 64, "3.5": 85, "4.5": 94, "5.5": 97 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 0, "empate": 38, "vitoriaFora": 0,
+    "primeiraParte": { "golos": 0.37, "over": { "0.5": 35, "1.5": 8, "2.5": 2, "3.5": 0 }, "under": { "0.5": 65, "1.5": 92, "2.5": 98, "3.5": 100 }, "btts": 21, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.51, "over": { "0.5": 41, "1.5": 13, "2.5": 4, "3.5": 1 }, "under": { "0.5": 59, "1.5": 87, "2.5": 96, "3.5": 99 }, "btts": 24, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 60, "nao": 40 }
   }
+}
 },
 "Birinci Dasta|Azerbaijan": {
   "liga": {
@@ -1108,7 +1230,109 @@
     "primeiraParte": { "golos": 0.99, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.3 },
     "segundaParte": { "golos": 1.31, "over": { "0.5": 72, "1.5": 36, "2.5": 13, "3.5": 4 }, "under": { "0.5": 28, "1.5": 64, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 },
     "ganhaqualquerparte": { "sim": 64, "nao": 36 }
+},
+"equipas": {
+  "Shahdag Qusar": {
+    "golos": 1.82, "golosCasa": 2.37, "golosFora": 1.27, "btts": 36,
+    "over": { "0.5": 93, "1.5": 78, "2.5": 54, "3.5": 26, "4.5": 12 },
+    "under": { "0.5": 7, "1.5": 22, "2.5": 46, "3.5": 74, "4.5": 88, "5.5": 95 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 73, "empate": 9, "vitoriaFora": 73,
+    "primeiraParte": { "golos": 0.76, "over": { "0.5": 55, "1.5": 20, "2.5": 7, "3.5": 2 }, "under": { "0.5": 45, "1.5": 80, "2.5": 93, "3.5": 98 }, "btts": 14, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.06, "over": { "0.5": 67, "1.5": 32, "2.5": 11, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 89, "3.5": 96 }, "btts": 17, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 81, "nao": 19 }
+  },
+  "Karvan Yevlakh": {
+    "golos": 2.18, "golosCasa": 2.83, "golosFora": 1.53, "btts": 55,
+    "over": { "0.5": 94, "1.5": 82, "2.5": 58, "3.5": 30, "4.5": 14 },
+    "under": { "0.5": 6, "1.5": 18, "2.5": 42, "3.5": 70, "4.5": 86, "5.5": 93 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 73, "empate": 9, "vitoriaFora": 73,
+    "primeiraParte": { "golos": 0.91, "over": { "0.5": 61, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 39, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 21, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.27, "over": { "0.5": 73, "1.5": 38, "2.5": 14, "3.5": 5 }, "under": { "0.5": 27, "1.5": 62, "2.5": 86, "3.5": 95 }, "btts": 25, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 86, "nao": 14 }
+  },
+  "Ganjabasar": {
+    "golos": 1.82, "golosCasa": 2.37, "golosFora": 1.27, "btts": 36,
+    "over": { "0.5": 93, "1.5": 78, "2.5": 54, "3.5": 26, "4.5": 12 },
+    "under": { "0.5": 7, "1.5": 22, "2.5": 46, "3.5": 74, "4.5": 88, "5.5": 95 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 55, "empate": 36, "vitoriaFora": 55,
+    "primeiraParte": { "golos": 0.76, "over": { "0.5": 55, "1.5": 20, "2.5": 7, "3.5": 2 }, "under": { "0.5": 45, "1.5": 80, "2.5": 93, "3.5": 98 }, "btts": 14, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.06, "over": { "0.5": 67, "1.5": 32, "2.5": 11, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 89, "3.5": 96 }, "btts": 17, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 81, "nao": 19 }
+  },
+  "Sabail": {
+    "golos": 2.18, "golosCasa": 2.83, "golosFora": 1.53, "btts": 64,
+    "over": { "0.5": 94, "1.5": 82, "2.5": 58, "3.5": 30, "4.5": 14 },
+    "under": { "0.5": 6, "1.5": 18, "2.5": 42, "3.5": 70, "4.5": 86, "5.5": 93 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 55, "empate": 36, "vitoriaFora": 55,
+    "primeiraParte": { "golos": 0.91, "over": { "0.5": 61, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 39, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 24, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.27, "over": { "0.5": 73, "1.5": 38, "2.5": 14, "3.5": 5 }, "under": { "0.5": 27, "1.5": 62, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 86, "nao": 14 }
+  },
+  "MOIK Baku": {
+    "golos": 1.18, "golosCasa": 1.53, "golosFora": 0.83, "btts": 45,
+    "over": { "0.5": 89, "1.5": 68, "2.5": 42, "3.5": 19, "4.5": 8 },
+    "under": { "0.5": 11, "1.5": 32, "2.5": 58, "3.5": 81, "4.5": 92, "5.5": 96 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 36, "empate": 36, "vitoriaFora": 36,
+    "primeiraParte": { "golos": 0.50, "over": { "0.5": 42, "1.5": 12, "2.5": 3, "3.5": 1 }, "under": { "0.5": 58, "1.5": 88, "2.5": 97, "3.5": 99 }, "btts": 17, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.68, "over": { "0.5": 50, "1.5": 19, "2.5": 5, "3.5": 2 }, "under": { "0.5": 50, "1.5": 81, "2.5": 95, "3.5": 98 }, "btts": 20, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 68, "nao": 32 }
+  },
+  "Simal": {
+    "golos": 2.00, "golosCasa": 2.60, "golosFora": 1.40, "btts": 82,
+    "over": { "0.5": 93, "1.5": 80, "2.5": 55, "3.5": 26, "4.5": 12 },
+    "under": { "0.5": 7, "1.5": 20, "2.5": 45, "3.5": 74, "4.5": 88, "5.5": 94 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 36, "empate": 18, "vitoriaFora": 36,
+    "primeiraParte": { "golos": 0.84, "over": { "0.5": 58, "1.5": 23, "2.5": 8, "3.5": 2 }, "under": { "0.5": 42, "1.5": 77, "2.5": 92, "3.5": 98 }, "btts": 31, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 1.16, "over": { "0.5": 70, "1.5": 35, "2.5": 13, "3.5": 4 }, "under": { "0.5": 30, "1.5": 65, "2.5": 87, "3.5": 96 }, "btts": 34, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 82, "nao": 18 }
+  },
+  "Khankendi": {
+    "golos": 0.82, "golosCasa": 1.07, "golosFora": 0.57, "btts": 45,
+    "over": { "0.5": 85, "1.5": 60, "2.5": 34, "3.5": 13, "4.5": 5 },
+    "under": { "0.5": 15, "1.5": 40, "2.5": 66, "3.5": 87, "4.5": 95, "5.5": 98 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 27, "empate": 27, "vitoriaFora": 27,
+    "primeiraParte": { "golos": 0.34, "over": { "0.5": 33, "1.5": 7, "2.5": 2, "3.5": 0 }, "under": { "0.5": 67, "1.5": 93, "2.5": 98, "3.5": 100 }, "btts": 17, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.48, "over": { "0.5": 40, "1.5": 12, "2.5": 3, "3.5": 1 }, "under": { "0.5": 60, "1.5": 88, "2.5": 97, "3.5": 99 }, "btts": 20, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 58, "nao": 42 }
+  },
+  "Energetik Mingechevir": {
+    "golos": 0.82, "golosCasa": 1.07, "golosFora": 0.57, "btts": 55,
+    "over": { "0.5": 85, "1.5": 60, "2.5": 34, "3.5": 13, "4.5": 5 },
+    "under": { "0.5": 15, "1.5": 40, "2.5": 66, "3.5": 87, "4.5": 95, "5.5": 98 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 18, "empate": 18, "vitoriaFora": 18,
+    "primeiraParte": { "golos": 0.34, "over": { "0.5": 33, "1.5": 7, "2.5": 2, "3.5": 0 }, "under": { "0.5": 67, "1.5": 93, "2.5": 98, "3.5": 100 }, "btts": 21, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.48, "over": { "0.5": 40, "1.5": 12, "2.5": 3, "3.5": 1 }, "under": { "0.5": 60, "1.5": 88, "2.5": 97, "3.5": 99 }, "btts": 24, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 58, "nao": 42 }
+  },
+  "Zaqatala": {
+    "golos": 0.82, "golosCasa": 1.07, "golosFora": 0.57, "btts": 45,
+    "over": { "0.5": 85, "1.5": 60, "2.5": 34, "3.5": 13, "4.5": 5 },
+    "under": { "0.5": 15, "1.5": 40, "2.5": 66, "3.5": 87, "4.5": 95, "5.5": 98 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 9, "empate": 18, "vitoriaFora": 9,
+    "primeiraParte": { "golos": 0.34, "over": { "0.5": 33, "1.5": 7, "2.5": 2, "3.5": 0 }, "under": { "0.5": 67, "1.5": 93, "2.5": 98, "3.5": 100 }, "btts": 17, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.48, "over": { "0.5": 40, "1.5": 12, "2.5": 3, "3.5": 1 }, "under": { "0.5": 60, "1.5": 88, "2.5": 97, "3.5": 99 }, "btts": 20, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 58, "nao": 42 }
+  },
+  "Baku Sporting": {
+    "golos": 0.45, "golosCasa": 0.59, "golosFora": 0.32, "btts": 36,
+    "over": { "0.5": 81, "1.5": 53, "2.5": 27, "3.5": 9, "4.5": 3 },
+    "under": { "0.5": 19, "1.5": 47, "2.5": 73, "3.5": 91, "4.5": 97, "5.5": 99 },
+    "cantos": 6.5, "cartoes": 2.8, "faltas": 18,
+    "vitoriaCasa": 9, "empate": 9, "vitoriaFora": 9,
+    "primeiraParte": { "golos": 0.19, "over": { "0.5": 22, "1.5": 3, "2.5": 1, "3.5": 0 }, "under": { "0.5": 78, "1.5": 97, "2.5": 99, "3.5": 100 }, "btts": 14, "cantos": 3.2, "cartoes": 1.3 },
+    "segundaParte": { "golos": 0.26, "over": { "0.5": 28, "1.5": 5, "2.5": 1, "3.5": 0 }, "under": { "0.5": 72, "1.5": 95, "2.5": 99, "3.5": 100 }, "btts": 17, "cantos": 3.3, "cartoes": 1.5 },
+    "ganhaqualquerparte": { "sim": 45, "nao": 55 }
   }
+}
 },
 "Cup|Azerbaijan": {
   "liga": {
