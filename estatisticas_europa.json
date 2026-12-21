@@ -291,7 +291,7 @@
     "segundaParte": { "golos": 1.31, "over": { "0.5": 73, "1.5": 39, "2.5": 14, "3.5": 5 }, "under": { "0.5": 27, "1.5": 61, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 3.3, "cartoes": 1.5 },
     "ganhaqualquerparte": { "sim": 86, "nao": 14 }
   },
-  "CF Esperanca d'Andorra": {
+  "CF Esperança d'Andorra": {
     "golos": 2.08, "golosCasa": 2.70, "golosFora": 1.46, "btts": 50,
     "over": { "0.5": 93, "1.5": 80, "2.5": 57, "3.5": 28, "4.5": 13 },
     "under": { "0.5": 7, "1.5": 20, "2.5": 43, "3.5": 72, "4.5": 87, "5.5": 94 },
