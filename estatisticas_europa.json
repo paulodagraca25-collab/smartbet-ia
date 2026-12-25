@@ -137,10 +137,11 @@
     "golos": 2.92, "golosCasa": 1.66, "golosFora": 1.26, "btts": 54,
     "over": { "0.5": 92, "1.5": 77, "2.5": 56, "3.5": 31, "4.5": 15 },
     "under": { "0.5": 8, "1.5": 23, "2.5": 44, "3.5": 69, "4.5": 85, "5.5": 94 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 9.8, "cartoes": 4.2, "faltas": 23,
     "vitoriaCasa": 47, "empate": 24, "vitoriaFora": 29,
-    "primeiraParte": { "golos": 1.26, "over": { "0.5": 70, "1.5": 35, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 65, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.66, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.26, "over": { "0.5": 70, "1.5": 35, "2.5": 14, "3.5": 5 }, "under": { "0.5": 30, "1.5": 65, "2.5": 86, "3.5": 95 }, "btts": 28, "cantos": 4.7, "cartoes": 1.81 },
+    "segundaParte": { "golos": 1.66, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 5.1, "cartoes": 2.39 },
+    "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
     "Premyer Liqa|Azerbaijan": {
@@ -172,10 +173,11 @@
     "golos": 2.35, "golosCasa": 1.35, "golosFora": 1.0, "btts": 43,
     "over": { "0.5": 88, "1.5": 68, "2.5": 42, "3.5": 21, "4.5": 9 },
     "under": { "0.5": 12, "1.5": 32, "2.5": 58, "3.5": 79, "4.5": 91, "5.5": 96 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 8.8, "cartoes": 3.9, "faltas": 23,
     "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
-    "primeiraParte": { "golos": 1.01, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.01, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 4.22, "cartoes": 1.68 },
+    "segundaParte": { "golos": 1.34, "over": { "0.5": 73, "1.5": 37, "2.5": 13, "3.5": 4 }, "under": { "0.5": 27, "1.5": 63, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 4.58, "cartoes": 2.22 },
+    "ganhaqualquerparte": { "sim": 68, "nao": 32 }
   }
 },
         "Vysshaya Liga|Belarus": {
@@ -207,10 +209,11 @@
     "golos": 2.4, "golosCasa": 1.38, "golosFora": 1.02, "btts": 45,
     "over": { "0.5": 89, "1.5": 69, "2.5": 44, "3.5": 22, "4.5": 10 },
     "under": { "0.5": 11, "1.5": 31, "2.5": 56, "3.5": 78, "4.5": 90, "5.5": 96 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 10.0, "cartoes": 4.1, "faltas": 24,
     "vitoriaCasa": 47, "empate": 26, "vitoriaFora": 27,
-    "primeiraParte": { "golos": 1.03, "over": { "0.5": 61, "1.5": 25, "2.5": 9, "3.5": 3 }, "under": { "0.5": 39, "1.5": 75, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.37, "over": { "0.5": 74, "1.5": 39, "2.5": 15, "3.5": 5 }, "under": { "0.5": 26, "1.5": 61, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.03, "over": { "0.5": 61, "1.5": 25, "2.5": 9, "3.5": 3 }, "under": { "0.5": 39, "1.5": 75, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 4.8, "cartoes": 1.76 },
+    "segundaParte": { "golos": 1.37, "over": { "0.5": 74, "1.5": 39, "2.5": 15, "3.5": 5 }, "under": { "0.5": 26, "1.5": 61, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 5.2, "cartoes": 2.34 },
+    "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
     "Jupiler Pro League|Belgium": {
@@ -242,10 +245,11 @@
     "golos": 2.9, "golosCasa": 1.62, "golosFora": 1.28, "btts": 53,
     "over": { "0.5": 92, "1.5": 77, "2.5": 57, "3.5": 31, "4.5": 15 },
     "under": { "0.5": 8, "1.5": 23, "2.5": 43, "3.5": 69, "4.5": 85, "5.5": 94 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 10.0, "cartoes": 3.9, "faltas": 23,
     "vitoriaCasa": 47, "empate": 24, "vitoriaFora": 29,
-    "primeiraParte": { "golos": 1.25, "over": { "0.5": 69, "1.5": 35, "2.5": 14, "3.5": 5 }, "under": { "0.5": 31, "1.5": 65, "2.5": 86, "3.5": 95 }, "btts": 27, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.65, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.25, "over": { "0.5": 69, "1.5": 35, "2.5": 14, "3.5": 5 }, "under": { "0.5": 31, "1.5": 65, "2.5": 86, "3.5": 95 }, "btts": 27, "cantos": 4.8, "cartoes": 1.68 },
+    "segundaParte": { "golos": 1.65, "over": { "0.5": 80, "1.5": 48, "2.5": 20, "3.5": 7 }, "under": { "0.5": 20, "1.5": 52, "2.5": 80, "3.5": 93 }, "btts": 30, "cantos": 5.2, "cartoes": 2.22 },
+    "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
     "Premijer Liga|Bosnia and Herzegovina": {
@@ -277,10 +281,11 @@
     "golos": 2.3, "golosCasa": 1.32, "golosFora": 0.98, "btts": 43,
     "over": { "0.5": 88, "1.5": 66, "2.5": 41, "3.5": 20, "4.5": 9 },
     "under": { "0.5": 12, "1.5": 34, "2.5": 59, "3.5": 80, "4.5": 91, "5.5": 96 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 9.0, "cartoes": 4.6, "faltas": 25,
     "vitoriaCasa": 47, "empate": 27, "vitoriaFora": 26,
-    "primeiraParte": { "golos": 0.99, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.31, "over": { "0.5": 72, "1.5": 36, "2.5": 13, "3.5": 4 }, "under": { "0.5": 28, "1.5": 64, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 0.99, "over": { "0.5": 60, "1.5": 24, "2.5": 8, "3.5": 2 }, "under": { "0.5": 40, "1.5": 76, "2.5": 92, "3.5": 98 }, "btts": 22, "cantos": 4.32, "cartoes": 1.98 },
+    "segundaParte": { "golos": 1.31, "over": { "0.5": 72, "1.5": 36, "2.5": 13, "3.5": 4 }, "under": { "0.5": 28, "1.5": 64, "2.5": 87, "3.5": 96 }, "btts": 25, "cantos": 4.68, "cartoes": 2.62 },
+    "ganhaqualquerparte": { "sim": 68, "nao": 32 }
   }
 },
     "First League|Bulgaria": {
@@ -312,10 +317,11 @@
     "golos": 2.45, "golosCasa": 1.4, "golosFora": 1.05, "btts": 46,
     "over": { "0.5": 89, "1.5": 70, "2.5": 45, "3.5": 23, "4.5": 10 },
     "under": { "0.5": 11, "1.5": 30, "2.5": 55, "3.5": 77, "4.5": 90, "5.5": 96 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 10.2, "cartoes": 4.4, "faltas": 25,
     "vitoriaCasa": 47, "empate": 26, "vitoriaFora": 27,
-    "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.4, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.05, "over": { "0.5": 62, "1.5": 26, "2.5": 9, "3.5": 3 }, "under": { "0.5": 38, "1.5": 74, "2.5": 91, "3.5": 97 }, "btts": 23, "cantos": 4.9, "cartoes": 1.89 },
+    "segundaParte": { "golos": 1.4, "over": { "0.5": 75, "1.5": 40, "2.5": 15, "3.5": 5 }, "under": { "0.5": 25, "1.5": 60, "2.5": 85, "3.5": 95 }, "btts": 26, "cantos": 5.3, "cartoes": 2.51 },
+    "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
         "HNL|Croatia": {
@@ -347,10 +353,11 @@
     "golos": 2.6, "golosCasa": 1.48, "golosFora": 1.12, "btts": 48,
     "over": { "0.5": 90, "1.5": 73, "2.5": 49, "3.5": 26, "4.5": 12 },
     "under": { "0.5": 10, "1.5": 27, "2.5": 51, "3.5": 74, "4.5": 88, "5.5": 95 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 9.6, "cartoes": 4.3, "faltas": 25,
     "vitoriaCasa": 47, "empate": 25, "vitoriaFora": 28,
-    "primeiraParte": { "golos": 1.12, "over": { "0.5": 65, "1.5": 30, "2.5": 11, "3.5": 4 }, "under": { "0.5": 35, "1.5": 70, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.12, "over": { "0.5": 65, "1.5": 30, "2.5": 11, "3.5": 4 }, "under": { "0.5": 35, "1.5": 70, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 4.61, "cartoes": 1.85 },
+    "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 4.99, "cartoes": 2.45 },
+    "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
     "1. Division|Cyprus": {
@@ -382,10 +389,11 @@
     "golos": 2.6, "golosCasa": 1.48, "golosFora": 1.12, "btts": 48,
     "over": { "0.5": 90, "1.5": 73, "2.5": 49, "3.5": 26, "4.5": 12 },
     "under": { "0.5": 10, "1.5": 27, "2.5": 51, "3.5": 74, "4.5": 88, "5.5": 95 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 9.15, "cartoes": 4.15, "faltas": 25,
     "vitoriaCasa": 47, "empate": 25, "vitoriaFora": 28,
-    "primeiraParte": { "golos": 1.12, "over": { "0.5": 65, "1.5": 30, "2.5": 11, "3.5": 4 }, "under": { "0.5": 35, "1.5": 70, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.12, "over": { "0.5": 65, "1.5": 30, "2.5": 11, "3.5": 4 }, "under": { "0.5": 35, "1.5": 70, "2.5": 89, "3.5": 96 }, "btts": 25, "cantos": 4.39, "cartoes": 1.78 },
+    "segundaParte": { "golos": 1.48, "over": { "0.5": 76, "1.5": 42, "2.5": 16, "3.5": 6 }, "under": { "0.5": 24, "1.5": 58, "2.5": 84, "3.5": 94 }, "btts": 28, "cantos": 4.76, "cartoes": 2.37 },
+    "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
     "Chance Liga|Czech Republic": {
@@ -417,10 +425,11 @@
     "golos": 2.75, "golosCasa": 1.57, "golosFora": 1.18, "btts": 51,
     "over": { "0.5": 91, "1.5": 75, "2.5": 51, "3.5": 28, "4.5": 13 },
     "under": { "0.5": 9, "1.5": 25, "2.5": 49, "3.5": 72, "4.5": 87, "5.5": 95 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 8.69, "cartoes": 3.07, "faltas": 22,
     "vitoriaCasa": 47, "empate": 24, "vitoriaFora": 29,
-    "primeiraParte": { "golos": 1.18, "over": { "0.5": 67, "1.5": 32, "2.5": 12, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.57, "over": { "0.5": 78, "1.5": 45, "2.5": 18, "3.5": 6 }, "under": { "0.5": 22, "1.5": 55, "2.5": 82, "3.5": 94 }, "btts": 29, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.18, "over": { "0.5": 67, "1.5": 32, "2.5": 12, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 4.17, "cartoes": 1.32 },
+    "segundaParte": { "golos": 1.57, "over": { "0.5": 78, "1.5": 45, "2.5": 18, "3.5": 6 }, "under": { "0.5": 22, "1.5": 55, "2.5": 82, "3.5": 94 }, "btts": 29, "cantos": 4.52, "cartoes": 1.75 },
+    "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
         "Superliga|Denmark": {
@@ -452,10 +461,11 @@
     "golos": 2.75, "golosCasa": 1.57, "golosFora": 1.18, "btts": 51,
     "over": { "0.5": 91, "1.5": 75, "2.5": 51, "3.5": 28, "4.5": 13 },
     "under": { "0.5": 9, "1.5": 25, "2.5": 49, "3.5": 72, "4.5": 87, "5.5": 95 },
-    "cantos": 6.5, "cartoes": 3.2, "faltas": 18,
+    "cantos": 9.8, "cartoes": 3.9, "faltas": 22,
     "vitoriaCasa": 47, "empate": 24, "vitoriaFora": 29,
-    "primeiraParte": { "golos": 1.18, "over": { "0.5": 67, "1.5": 32, "2.5": 12, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 3.2, "cartoes": 1.5 },
-    "segundaParte": { "golos": 1.57, "over": { "0.5": 78, "1.5": 45, "2.5": 18, "3.5": 6 }, "under": { "0.5": 22, "1.5": 55, "2.5": 82, "3.5": 94 }, "btts": 29, "cantos": 3.3, "cartoes": 1.7 }
+    "primeiraParte": { "golos": 1.18, "over": { "0.5": 67, "1.5": 32, "2.5": 12, "3.5": 4 }, "under": { "0.5": 33, "1.5": 68, "2.5": 88, "3.5": 96 }, "btts": 26, "cantos": 4.7, "cartoes": 1.68 },
+    "segundaParte": { "golos": 1.57, "over": { "0.5": 78, "1.5": 45, "2.5": 18, "3.5": 6 }, "under": { "0.5": 22, "1.5": 55, "2.5": 82, "3.5": 94 }, "btts": 29, "cantos": 5.1, "cartoes": 2.22 },
+    "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
         "Premier League|England": {
