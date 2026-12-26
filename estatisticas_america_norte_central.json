@@ -396,7 +396,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "TT Premier League|Trinidad and Tobago": {
+    "TT Premier League|Trinidad and Tobago": {
   "liga": {
     "golos": 2.8, "golosCasa": 1.6, "golosFora": 1.2, "btts": 52,
     "over": { "0.5": 91, "1.5": 76, "2.5": 53, "3.5": 29, "4.5": 13 },
