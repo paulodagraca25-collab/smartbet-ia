@@ -12,6 +12,7 @@ h1{margin:0;font-size:22px} h1 span{color:#22ff88}
 .sub{color:#9fb3a8;font-size:13px;margin-top:4px}
 input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:11px;border-radius:10px;margin-top:8px}
 .btn{width:100%;border:0;padding:10px 12px;border-radius:10px;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer}
+.btn-boletim{padding:9px 10px;font-size:13px;border-radius:12px;margin-top:6px}
 .btn-green{background:#22ff88;color:#000}
 .btn-orange{background:#ff9500;color:#000}
 .btn-wa{background:#25D366;color:#000}
@@ -65,10 +66,10 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <h3>🧾 TEU BOLETIM - FICHA SEGURA</h3>
 <div id="listaBoletim" class="small">Ainda vazio.</div>
 <div id="previewImagem"></div>
-<button class="btn btn-wa" onclick="enviarCanal()">📢 PUBLICAR NO CANAL - TEXTO</button>
-<button class="btn btn-orange" onclick="gerarImagemFicha()">🖼️ GERAR IMAGEM + PARTILHAR DIRETO!</button>
-<button class="btn btn-green" onclick="salvarFichaHistorico()">💾 GUARDAR FICHA NO HISTÓRICO</button>
-<button class="btn" style="background:#333;color:#fff" onclick="limparBoletim()">🗑️ LIMPAR BOLETIM</button>
+<button class="btn btn boletim btn-wa" onclick="enviarCanal()">📢 PUBLICAR NO CANAL - TEXTO</button>
+<button class="btn btn-boletim btn-orange" onclick="gerarImagemFicha()">🖼️ GERAR IMAGEM + PARTILHAR DIRETO!</button>
+<button class="btn btn boletim btn-green" onclick="salvarFichaHistorico()">💾 GUARDAR FICHA NO HISTÓRICO</button>
+<button class="btn btn-boletim" style="background:#333;color:#fff" onclick="limparBoletim()">🗑️ LIMPAR BOLETIM</button>
 </div>
 </div>
 <div id="areaHistorico" style="display:none">
@@ -387,7 +388,7 @@ function motorInteligente(j, jitterExtra){
   else if(hora >= 18){ bonusHora = { golos: 2, parte2: 3, parte1: 2 }; }
   else if(hora < 14){ bonusHora = { golos: -2, parte2: 0, parte1: 3 }; }
   let bonusFimSemana = (diaSemana===0 || diaSemana===6) ? 2 : 0;
-  let totalEsperado = statNum(flat,['golo','total'], statNum(flat,['media','golo'], 2.6)) + bonusHora.golos/10;
+    let totalEsperado = (flat['golos']!==undefined ? flat['golos'] : 2.6) + bonusHora.golos/10;
   let casaEsperado = statNum(flat,['casa','golo'], totalEsperado * 0.55);
   let foraEsperado = statNum(flat,['fora','golo'], totalEsperado * 0.45);
   let cantosEsperado = statNum(flat,['canto','total'], statNum(flat,['canto'], 9.5));
@@ -404,12 +405,12 @@ function motorInteligente(j, jitterExtra){
   if(casaEsperado<0.3) casaEsperado=0.3; if(foraEsperado<0.2) foraEsperado=0.2;
   let diff = casaEsperado - foraEsperado;
   let mercados = [];
-  function add(nome, categoria, base, motivo){
+    function add(nome, categoria, base, motivo){
     let indice = mercados.length;
-    let variacaoJogo = Math.round((hash(indice*7+1)-0.5)*8);
-    let variacaoCategoria = Math.round((hash(indice*13+5)-0.5)*5);
-    let jitter = jitterExtra ? Math.round((Math.random()-0.5)*4) : 0;
-    let conf = 60 + base + variacaoJogo + variacaoCategoria + jitter;
+    let variacaoJogo = Math.round((hash(indice*7+1)-0.5)*4);
+    let jitter = jitterExtra ? Math.round((Math.random()-0.5)*2) : 0;
+    let forca = Math.max(base, 0);
+    let conf = 60 + 27 * (1 - Math.exp(-forca/14)) + variacaoJogo + jitter;
     conf = Math.max(60, Math.min(conf, 87));
     mercados.push({nome, conf: Math.round(conf), motivo, categoria});
   }
