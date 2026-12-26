@@ -11,7 +11,7 @@ body{background:#0a0f0d;color:#fff;margin:0;padding:12px;padding-bottom:120px}
 h1{margin:0;font-size:22px} h1 span{color:#22ff88}
 .sub{color:#9fb3a8;font-size:13px;margin-top:4px}
 input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:11px;border-radius:10px;margin-top:8px}
-.btn{width:100%;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:15px;margin-top:10px;cursor:pointer}
+.btn{width:100%;border:0;padding:10px 12px;border-radius:10px;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer}
 .btn-green{background:#22ff88;color:#000}
 .btn-orange{background:#ff9500;color:#000}
 .btn-wa{background:#25D366;color:#000}
@@ -24,16 +24,16 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 .small{font-size:12px;color:#9fb3a8}
 .loading{background:#fff3cd;color:#000;padding:12px;border-radius:12px;margin-top:12px;font-weight:700;text-align:center;display:none}
 .tabs{display:flex;gap:6px;margin-top:12px}
-.tab{flex:1;text-align:center;padding:9px;border-radius:12px;background:#1a2a22;cursor:pointer;font-weight:800;font-size:13px}
+.tab{flex:1;text-align:center;padding:8px;border-radius:12px;background:#1a2a22;cursor:pointer;font-weight:800;font-size:13px}
 .tab.active{background:#22ff88;color:#000}
 .filtros{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
-.filtro{white-space:nowrap;padding:9px 14px;border-radius:20px;background:#1a2a22;cursor:pointer;font-weight:800;font-size:13px;border:1px solid #2a4a3a}
+.filtro{white-space:nowrap;padding:7px 12px;border-radius:20px;background:#1a2a22;cursor:pointer;font-weight:800;font-size:13px;border:1px solid #2a4a3a}
 .filtro.active{background:#22ff88;color:#000}
 .previsao{background:#0d2a1a;border:1px solid #22ff88;border-radius:12px;padding:12px;margin-top:10px}
 .ficha-hist{border:1px solid #2a4a3a;border-radius:12px;padding:12px;margin-top:10px;background:#0d1512}
 .ficha-hist.entrou{border-color:#22ff88;background:#0a2a1a}
 .ficha-hist.caiu{border-color:#ff4444;background:#2a0a0a}
-.btn-mini{padding:8px 12px;border-radius:10px;border:0;font-weight:900;cursor:pointer;margin:2px}
+.btn-mini{padding:7px 10px;border-radius:9px;border:0;font-weight:800;font-size:13px;cursor:pointer;margin:2px}
 .jogo-hist{border:1px solid #2a4a3a;border-radius:10px;padding:8px;margin-top:6px;cursor:pointer}
 .jogo-hist.cinzento{background:#1a1a1a;border-color:#555;color:#bbb}
 .jogo-hist.culpado{background:#2a0a0a;border-color:#ff4444;color:#fff}
@@ -43,7 +43,7 @@ input{width:100%;background:#0a0f0d;border:1px solid #2a4a3a;color:#fff;padding:
 <body>
 <div class="top">
 <h1>SMARTBET <span>APOSTAS DESPORTIVAS</span> 🧠🔥</h1>
-<div class="sub">Motor Inteligente • Todas as Ligas Equilibradas • 0 APIs para analisar • KEY 1 só busca jogos • Até 1000 jogos • Ligas A-Z por País • 265 MERCADOS • 60% a 87% • Estilo ElephantBet - Mais de / Menos de</div>
+<div class="sub">Motor Inteligente • Todas as Ligas Equilibradas • 0 APIs para analisar • KEY 1 só busca jogos • Até 1000 jogos • Ligas A-Z por País • 415 MERCADOS • 60% a 87% • Estilo ElephantBet - Mais de / Menos de</div>
 <input id="k1" placeholder="KEY 1 - SÓ BUSCA OS JOGOS">
 <input id="k2" placeholder="KEY 2 - Reserva">
 <input id="k3" placeholder="KEY 3 - Reserva">
@@ -97,8 +97,7 @@ function getHojeLuanda(){
   return agoraLuanda.getFullYear() + '-' + String(agoraLuanda.getMonth()+1).padStart(2,'0') + '-' + String(agoraLuanda.getDate()).padStart(2,'0');
 }
 function esperar(ms){ return new Promise(r=>setTimeout(r, ms)); }
-function filtrarSoFuturos(lista){
-  let agora = new Date();
+function filtrarSoFuturos(lista){  let agora = new Date();
   return (lista||[]).filter(f=> f && f.fixture && f.fixture.status && f.fixture.status.short==='NS' && new Date(f.fixture.date) > agora);
 }
 function guardarCache(){
@@ -156,7 +155,9 @@ async function carregarMercados(){
       'exato':'Exato', 'exatoCasa':'Exato', 'exatoFora':'Exato',
       'intervalo':'Intervalo/Final',
       'marca2partes':'Marca 2 Partes', 'partes':'2 Partes',
-      'ganhar2':'Ganha 2 Partes', 'drawNoBet':'Empate Devolve'
+      'ganhaqualquerparte':'Ganha Qualquer Parte', 'ganha2partes':'Ganha 2 Partes', 'drawNoBet':'Empate Devolve',
+      'cartoes':'Cartões', 'cartoesCasa':'Cartões', 'cartoesFora':'Cartões',
+      'faltas':'Faltas', 'faltasCasa':'Faltas', 'faltasFora':'Faltas'
     };
     let vistos = new Set();
     let novos = [{label:'Todos', cats:null}];
@@ -172,7 +173,53 @@ async function carregarMercados(){
     if(ligaAtual) renderJogosDaLiga();
   }catch(e){ console.log('Sem mercados.json, a usar filtro básico', e); }
 }
-function getCatsFiltro(label){
+// *** ESTATÍSTICAS VÊM DOS FICHEIROS estatisticas_*.json - SEM ESTATÍSTICAS ESCRITAS AQUI ***
+let ESTATISTICAS_DATA = {};
+function normalizar(s){
+  return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+async function carregarEstatisticas(){
+  let ficheiros = [
+    'estatisticas_europa.json','estatisticas_asia.json','estatisticas_africa.json',
+    'estatisticas_america_norte_central.json','estatisticas_america_sul.json','estatisticas_oceania.json'
+  ];
+  for(let f of ficheiros){
+    try{
+      let r = await fetch(f);
+      let j = await r.json();
+      Object.keys(j.ligas||{}).forEach(chave=>{
+        let v = j.ligas[chave];
+        ESTATISTICAS_DATA[normalizar(chave)] = (v && v.liga) ? v.liga : v;
+      });
+    }catch(e){ console.log('Sem '+f, e); }
+  }
+  console.log('Ligas com estatísticas:', Object.keys(ESTATISTICAS_DATA).length);
+  if(ligaAtual) renderJogosDaLiga();
+}
+function getEstatisticasLiga(j){
+  let chave = normalizar((j.league.name||'') + '|' + (j.league.country||''));
+  return ESTATISTICAS_DATA[chave] || null;
+}
+function achatarStats(obj, prefixo, out){
+  if(!obj || typeof obj!=='object') return out;
+  Object.keys(obj).forEach(k=>{
+    let v = obj[k];
+    let chave = normalizar((prefixo?prefixo+' ':'')+k);
+    if(v && typeof v==='object') achatarStats(v, chave, out);
+    else {
+      let n = parseFloat(String(v).replace('%','').replace(',','.'));
+      if(!isNaN(n)) out[chave] = n;
+    }
+  });
+  return out;
+}
+function statNum(flat, tokens, padrao){
+  let chaves = Object.keys(flat);
+  for(let c of chaves){ if(tokens.every(t=>c.includes(t))) return flat[c]; }
+  return padrao;
+}
+  function getCatsFiltro(label){
   let f = MERCADOS_FILTRO.find(x=>x.label===label);
   return f ? f.cats : null;
 }
@@ -185,6 +232,7 @@ function getLigaKey(j){ return (j.league.name||'') + ' | ' + (j.league.country||
 function getLigaLabel(j){ return (j.league.name||'') + ' - ' + (j.league.country||''); }
 window.onload=()=>{
   carregarMercados();
+  carregarEstatisticas();
   let s = localStorage.getItem('sb_keys'); if(s){ let k=JSON.parse(s); if(k[0]) document.getElementById('k1').value=k[0]; if(k[1]) document.getElementById('k2').value=k[1]; if(k[2]) document.getElementById('k3').value=k[2]; }
   let b = localStorage.getItem('sb_boletim'); if(b) boletim=JSON.parse(b); atualizarBoletim();
   let h = localStorage.getItem('sb_historico'); if(h) historico=JSON.parse(h); atualizarHistorico();
@@ -206,8 +254,8 @@ function atualizarPedidos(){
   localStorage.setItem('sb_pedidos', pedidosHoje);
 }
 async function esperar30sComContagem(paginaAtual, totalPaginas){
-  for(let seg=30; seg>0; seg--){
-    document.getElementById('loading').innerText='⏳ Página '+paginaAtual+'/'+totalPaginas+' feita! A esperar '+seg+'s como pessoa... Não feches o app! Próxima página já vem...';
+  for(let seg=1; seg<=30; seg++){
+    document.getElementById('loading').innerText='⏳ Página '+paginaAtual+'/'+totalPaginas+' feita! A processar como pessoa... '+seg+'/30 segundos. Não feches o app! Depois busca a próxima página...';
     await esperar(1000);
   }
 }
@@ -283,7 +331,7 @@ async function buscarJogos(forcar=false){
   document.getElementById('status').innerHTML = todosJogos.length+' jogos de HOJE ainda por começar. Ligas A-Z por País. Até 1000 por busca! Guardados na memória!';
   ligaAtual=null; renderLigas();
 }
-function forcarNovaBusca(){
+  function forcarNovaBusca(){
   if(!confirm('Apagar jogos guardados e buscar de novo do zero? Vai demorar ~5 minutos com pausa de 30s!')) return;
   limparCache();
   todosJogos = [];
@@ -322,7 +370,7 @@ function renderJogosDaLiga(){
   });
   document.getElementById('areaJogos').innerHTML=html;
 }
-// ============ MOTOR INTELIGENTE - LÊ DO mercados.json - 60% a 87% ============
+// ============ MOTOR INTELIGENTE - ESTATÍSTICAS PRIMEIRO, MERCADOS DO mercados.json - 60% a 87% ============
 function motorInteligente(j, jitterExtra){
   let casa = j.teams.home.name, fora = j.teams.away.name;
   let hora = new Date(j.fixture.date).getHours();
@@ -330,15 +378,29 @@ function motorInteligente(j, jitterExtra){
   let assinatura = j.fixture.id;
   for(let c of (casa+fora)) assinatura += c.charCodeAt(0);
   function hash(n){ let x = Math.sin(assinatura + n*123.45) * 10000; return x - Math.floor(x); }
-  let perfil = { nome: 'Liga Equilibrada', golos: 0, btts: 0, casa: 0, cantos: 0, fisico: 0 };
+  // 1) ESTATÍSTICAS PRIMEIRO: lê a liga deste jogo, só depois escolhe mercados
+  let statsLiga = getEstatisticasLiga(j);
+  let flat = statsLiga ? achatarStats(statsLiga, '', {}) : {};
+  let perfil = { nome: statsLiga ? '📊 Estatísticas da Liga' : 'Liga Equilibrada (sem estatísticas)', golos: 0, btts: 0, casa: 0, cantos: 0, fisico: 0 };
   let bonusHora = { golos: 0, parte2: 0, parte1: 0 };
   if(hora >= 20){ bonusHora = { golos: 3, parte2: 4, parte1: 1 }; }
   else if(hora >= 18){ bonusHora = { golos: 2, parte2: 3, parte1: 2 }; }
   else if(hora < 14){ bonusHora = { golos: -2, parte2: 0, parte1: 3 }; }
   let bonusFimSemana = (diaSemana===0 || diaSemana===6) ? 2 : 0;
-  let totalEsperado = 2.6 + perfil.golos/10 + bonusHora.golos/10;
-  let casaEsperado = totalEsperado * 0.55 + perfil.casa/20;
-  let foraEsperado = totalEsperado * 0.45 - perfil.casa/20;
+  let totalEsperado = statNum(flat,['golo','total'], statNum(flat,['media','golo'], 2.6)) + bonusHora.golos/10;
+  let casaEsperado = statNum(flat,['casa','golo'], totalEsperado * 0.55);
+  let foraEsperado = statNum(flat,['fora','golo'], totalEsperado * 0.45);
+  let cantosEsperado = statNum(flat,['canto','total'], statNum(flat,['canto'], 9.5));
+  let cartoesEsperado = statNum(flat,['cart','total'], statNum(flat,['cart'], 3.8));
+  let cartoesCasaEsperado = statNum(flat,['casa','cart'], cartoesEsperado * 0.47);
+  let cartoesForaEsperado = statNum(flat,['fora','cart'], cartoesEsperado * 0.53);
+  let faltasEsperado = statNum(flat,['falta','total'], statNum(flat,['falta'], 25.0));
+  let faltasCasaEsperado = statNum(flat,['casa','falta'], faltasEsperado * 0.47);
+  let faltasForaEsperado = statNum(flat,['fora','falta'], faltasEsperado * 0.53);
+  let bttsPct = statNum(flat,['ambas'], statNum(flat,['btts'], 50));
+  perfil.btts = Math.round((bttsPct - 50) / 5);
+  let casaPct = statNum(flat,['casa','vitoria'], statNum(flat,['vitoria','casa'], 45));
+  perfil.casa = Math.round((casaPct - 45) / 5);
   if(casaEsperado<0.3) casaEsperado=0.3; if(foraEsperado<0.2) foraEsperado=0.2;
   let diff = casaEsperado - foraEsperado;
   let mercados = [];
@@ -362,7 +424,13 @@ function motorInteligente(j, jitterExtra){
     if(categoria==='total') return nome.includes('Mais de') ? totalConf(linha,true,totalEsperado)+5 : totalConf(linha,false,totalEsperado)+3;
     if(categoria==='casaTotal') return nome.includes('Mais de') ? totalConf(linha,true,casaEsperado)+5 : totalConf(linha,false,casaEsperado)+3;
     if(categoria==='foraTotal') return nome.includes('Mais de') ? totalConf(linha,true,foraEsperado)+5 : totalConf(linha,false,foraEsperado)+3;
-    if(categoria==='cantos') return nome.includes('Mais de') ? totalConf(linha,true,9.5)+4 : totalConf(linha,false,9.5)+4;
+    if(categoria==='cantos') return nome.includes('Mais de') ? totalConf(linha,true,cantosEsperado)+4 : totalConf(linha,false,cantosEsperado)+4;
+    if(categoria==='cartoes') return nome.includes('Mais de') ? totalConf(linha,true,cartoesEsperado)+4 : totalConf(linha,false,cartoesEsperado)+4;
+    if(categoria==='cartoesCasa') return nome.includes('Mais de') ? totalConf(linha,true,cartoesCasaEsperado)+4 : totalConf(linha,false,cartoesCasaEsperado)+4;
+    if(categoria==='cartoesFora') return nome.includes('Mais de') ? totalConf(linha,true,cartoesForaEsperado)+4 : totalConf(linha,false,cartoesForaEsperado)+4;
+    if(categoria==='faltas') return Math.round((nome.includes('Mais de') ? (faltasEsperado-linha) : (linha-faltasEsperado)) * 2) + 4;
+    if(categoria==='faltasCasa') return Math.round((nome.includes('Mais de') ? (faltasCasaEsperado-linha) : (linha-faltasCasaEsperado)) * 3) + 4;
+    if(categoria==='faltasFora') return Math.round((nome.includes('Mais de') ? (faltasForaEsperado-linha) : (linha-faltasForaEsperado)) * 3) + 4;
     if(categoria==='btts') return nome.includes('Sim') ? perfil.btts + bonusHora.golos + bonusFimSemana : -perfil.btts;
     if(categoria==='1x2') return nome.includes('Casa') ? perfil.casa+4 : nome.includes('Empate') ? 2 : -perfil.casa+2;
     if(categoria==='dupla') return perfil.casa+5;
@@ -374,10 +442,17 @@ function motorInteligente(j, jitterExtra){
     if(categoria==='total') return `Motor prevê ${totalEsperado.toFixed(1)} golos!`;
     if(categoria==='casaTotal') return `Casa prevê ${casaEsperado.toFixed(1)} golos!`;
     if(categoria==='foraTotal') return `Fora prevê ${foraEsperado.toFixed(1)} golos!`;
-    if(categoria==='cantos') return `Motor prevê 9.5 cantos!`;
+    if(categoria==='cantos') return `Estatísticas da liga: ${cantosEsperado.toFixed(1)} cantos!`;
+    if(categoria==='cartoes') return `Estatísticas da liga: ${cartoesEsperado.toFixed(1)} cartões!`;
+    if(categoria==='cartoesCasa') return `Estatísticas da liga: casa ${cartoesCasaEsperado.toFixed(1)} cartões!`;
+    if(categoria==='cartoesFora') return `Estatísticas da liga: fora ${cartoesForaEsperado.toFixed(1)} cartões!`;
+    if(categoria==='faltas') return `Estatísticas da liga: ${faltasEsperado.toFixed(1)} faltas!`;
+    if(categoria==='faltasCasa') return `Estatísticas da liga: casa ${faltasCasaEsperado.toFixed(1)} faltas!`;
+    if(categoria==='faltasFora') return `Estatísticas da liga: fora ${faltasForaEsperado.toFixed(1)} faltas!`;
     return `Motor analisou: ${nome}!`;
   }
-  let lista = MERCADOS_DATA || { total: ["Total Golos - Mais de 0.5","Total Golos - Mais de 1.5","Total Golos - Mais de 2.5","Total Golos - Menos de 2.5"], btts: ["Ambas Marcam - Sim","Ambas Marcam - Não"] };
+  // 2) MERCADOS SÓ DO mercados.json - ZERO MERCADOS ESCRITOS AQUI
+  let lista = MERCADOS_DATA || {};
   Object.keys(lista).forEach(categoria=>{
     lista[categoria].forEach(nomeBruto=>{
       let nome = nomeBruto.replace('Casa Ganha', `Casa Ganha - ${casa}`).replace('Fora Ganha', `Fora Ganha - ${fora}`);
@@ -387,11 +462,11 @@ function motorInteligente(j, jitterExtra){
   });
   return { mercados, perfil, hora, totalGolosPrev: totalEsperado.toFixed(1) };
 }
-async function gerarFichaDoDia(){
+  async function gerarFichaDoDia(){
   if(todosJogos.length===0){ alert('Primeiro carrega em BUSCAR JOGOS!'); return; }
   geracaoFichaDia++;
   let area = document.getElementById('areaFichaDia');
-  area.innerHTML = `<div class="card" style="border-color:#22ff88"><b>🤖 MOTOR A ANALISAR TODOS OS ${todosJogos.length} JOGOS... FICHA Nº ${geracaoFichaDia}</b><br><span class="small">Limite: 8 jogos por ficha! A analisar 265 mercados por jogo...</span><div id="progressoFicha" class="small" style="margin-top:8px">0 / ${todosJogos.length} jogos...</div></div>`;
+  area.innerHTML = `<div class="card" style="border-color:#22ff88"><b>🤖 MOTOR A ANALISAR TODOS OS ${todosJogos.length} JOGOS... FICHA Nº ${geracaoFichaDia}</b><br><span class="small">Limite: 8 jogos por ficha! A analisar 415 mercados por jogo...</span><div id="progressoFicha" class="small" style="margin-top:8px">0 / ${todosJogos.length} jogos...</div></div>`;
   await new Promise(r=>setTimeout(r, 300));
   let todosMercados = [];
   for(let i=0;i<todosJogos.length;i++){
@@ -454,7 +529,7 @@ function usarFichaDia(){
   atualizarBoletim(); mostrar('boletim');
   alert('🤖 Ficha do Dia ('+fichaDiaAtual.length+' jogos) adicionada ao Boletim!');
 }
-async function analisarMotor(idx, btn){
+  async function analisarMotor(idx, btn){
   let j = todosJogos[idx];
   let div = document.getElementById('analise-'+idx);
   btn.innerText='🧠 MOTOR A ANALISAR...'; btn.disabled=true;
@@ -622,7 +697,7 @@ function mostrar(qual){
 }
 function enviarCanal(){
   if(boletim.length===0){ alert('Boletim vazio!'); return; }
-  let texto='🔥 *SMARTBET IA - FICHA SEGURA* 🔥\n\n';
+  let texto='🔥 *SMARTBET - FICHA SEGURA* 🔥\n\n';
   boletim.forEach(b=>{ texto+=`🏟️ ${b.jogo}\n✅ ${b.mercado} - ${b.conf}%\n\n`; });
   let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
   texto+=`🎯 *Confiança Média: ${media}%*\n💰 *Boa sorte! - SMARTBET IA*`;
@@ -634,7 +709,7 @@ function enviarCanal(){
     window.open('https://whatsapp.com/channel/0029VbF0FOYBqbrBzySBDQ3K','_blank');
   });
 }
-async function gerarImagemFicha(){
+  async function gerarImagemFicha(){
   if(boletim.length===0){ alert('Boletim vazio!'); return; }
   alert('A gerar imagem... aguarda 2 segundos!');
   let media = Math.round(boletim.reduce((s,b)=>s+b.conf,0)/boletim.length);
