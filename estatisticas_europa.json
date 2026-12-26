@@ -180,7 +180,7 @@
     "ganhaqualquerparte": { "sim": 68, "nao": 32 }
   }
 },
-        "Vysshaya Liga|Belarus": {
+    "Premier League|Belarus": {
   "liga": {
     "golos": 2.45, "golosCasa": 1.4, "golosFora": 1.05, "btts": 46,
     "over": { "0.5": 89, "1.5": 70, "2.5": 45, "3.5": 23, "4.5": 10 },
@@ -324,7 +324,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "HNL|Croatia": {
+    "HNL|Croatia": {
   "liga": {
     "golos": 2.65, "golosCasa": 1.5, "golosFora": 1.15, "btts": 49,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -432,7 +432,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "Superliga|Denmark": {
+    "Superliga|Denmark": {
   "liga": {
     "golos": 2.85, "golosCasa": 1.62, "golosFora": 1.23, "btts": 53,
     "over": { "0.5": 91, "1.5": 76, "2.5": 54, "3.5": 30, "4.5": 14 },
@@ -468,7 +468,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-        "Premier League|England": {
+    "Premier League|England": {
   "liga": {
     "golos": 2.85, "golosCasa": 1.62, "golosFora": 1.23, "btts": 53,
     "over": { "0.5": 91, "1.5": 76, "2.5": 54, "3.5": 30, "4.5": 14 },
@@ -540,7 +540,7 @@
     "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
-        "Premier League|Faroe Islands": {
+    "Premier League|Faroe Islands": {
   "liga": {
     "golos": 2.9, "golosCasa": 1.65, "golosFora": 1.25, "btts": 53,
     "over": { "0.5": 92, "1.5": 77, "2.5": 57, "3.5": 31, "4.5": 15 },
@@ -648,7 +648,7 @@
     "ganhaqualquerparte": { "sim": 73, "nao": 27 }
   }
 },
-        "Erovnuli Liga|Georgia": {
+    "Erovnuli Liga|Georgia": {
   "liga": {
     "golos": 2.7, "golosCasa": 1.55, "golosFora": 1.15, "btts": 50,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -780,7 +780,7 @@
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
-        "NB I|Hungary": {
+    "NB I|Hungary": {
   "liga": {
     "golos": 2.7, "golosCasa": 1.55, "golosFora": 1.15, "btts": 50,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -816,7 +816,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "Urvalsdeild|Iceland": {
+    "Urvalsdeild|Iceland": {
   "liga": {
     "golos": 3.0, "golosCasa": 1.7, "golosFora": 1.3, "btts": 55,
     "over": { "0.5": 92, "1.5": 78, "2.5": 58, "3.5": 33, "4.5": 16 },
@@ -960,7 +960,7 @@
     "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
-        "Premier League|Kazakhstan": {
+    "Premier League|Kazakhstan": {
   "liga": {
     "golos": 2.55, "golosCasa": 1.46, "golosFora": 1.09, "btts": 48,
     "over": { "0.5": 90, "1.5": 72, "2.5": 48, "3.5": 25, "4.5": 11 },
@@ -1032,7 +1032,7 @@
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
-        "Virsliga|Latvia": {
+    "Virsliga|Latvia": {
   "liga": {
     "golos": 2.75, "golosCasa": 1.57, "golosFora": 1.18, "btts": 51,
     "over": { "0.5": 91, "1.5": 75, "2.5": 51, "3.5": 28, "4.5": 13 },
@@ -1140,7 +1140,7 @@
     "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
-        "Premier League|Malta": {
+    "Premier League|Malta": {
   "liga": {
     "golos": 2.65, "golosCasa": 1.5, "golosFora": 1.15, "btts": 49,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -1248,7 +1248,7 @@
     "ganhaqualquerparte": { "sim": 68, "nao": 32 }
   }
 },
-        "Eredivisie|Netherlands": {
+    "Eredivisie|Netherlands": {
   "liga": {
     "golos": 3.1, "golosCasa": 1.75, "golosFora": 1.35, "btts": 56,
     "over": { "0.5": 93, "1.5": 80, "2.5": 60, "3.5": 35, "4.5": 17 },
@@ -1392,7 +1392,7 @@
     "ganhaqualquerparte": { "sim": 72, "nao": 28 }
   }
 },
-        "Ekstraklasa|Poland": {
+    "Ekstraklasa|Poland": {
   "liga": {
     "golos": 2.85, "golosCasa": 1.62, "golosFora": 1.23, "btts": 53,
     "over": { "0.5": 91, "1.5": 76, "2.5": 54, "3.5": 30, "4.5": 14 },
@@ -1428,7 +1428,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-        "Primeira Liga|Portugal": {
+    "Primeira Liga|Portugal": {
   "liga": {
     "golos": 2.7, "golosCasa": 1.55, "golosFora": 1.15, "btts": 50,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -1464,7 +1464,7 @@
     "ganhaqualquerparte": { "sim": 73, "nao": 27 }
   }
 },
-        "Liga I|Romania": {
+    "Liga I|Romania": {
   "liga": {
     "golos": 2.45, "golosCasa": 1.4, "golosFora": 1.05, "btts": 46,
     "over": { "0.5": 89, "1.5": 70, "2.5": 45, "3.5": 23, "4.5": 10 },
@@ -1536,7 +1536,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "Campionato Sammarinese|San Marino": {
+    "Campionato Sammarinese|San Marino": {
   "liga": {
     "golos": 2.9, "golosCasa": 1.65, "golosFora": 1.25, "btts": 53,
     "over": { "0.5": 92, "1.5": 77, "2.5": 57, "3.5": 31, "4.5": 15 },
@@ -1704,7 +1704,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "La Liga|Spain": {
+    "La Liga|Spain": {
   "liga": {
     "golos": 2.65, "golosCasa": 1.5, "golosFora": 1.15, "btts": 49,
     "over": { "0.5": 91, "1.5": 74, "2.5": 50, "3.5": 27, "4.5": 12 },
@@ -1812,7 +1812,7 @@
     "ganhaqualquerparte": { "sim": 73, "nao": 27 }
   }
 },
-        "Super Lig|Turkey": {
+    "Super Lig|Turkey": {
   "liga": {
     "golos": 2.85, "golosCasa": 1.62, "golosFora": 1.23, "btts": 53,
     "over": { "0.5": 91, "1.5": 76, "2.5": 54, "3.5": 30, "4.5": 14 },
@@ -1848,7 +1848,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-        "Premier League|Ukraine": {
+    "Premier League|Ukraine": {
   "liga": {
     "golos": 2.5, "golosCasa": 1.43, "golosFora": 1.07, "btts": 47,
     "over": { "0.5": 90, "1.5": 71, "2.5": 47, "3.5": 24, "4.5": 11 },
@@ -1884,7 +1884,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-        "Cymru Premier|Wales": {
+    "Cymru Premier|Wales": {
   "liga": {
     "golos": 2.85, "golosCasa": 1.62, "golosFora": 1.23, "btts": 53,
     "over": { "0.5": 91, "1.5": 76, "2.5": 54, "3.5": 30, "4.5": 14 },
