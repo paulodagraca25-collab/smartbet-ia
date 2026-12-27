@@ -420,24 +420,191 @@ function motorInteligente(j, jitterExtra){
     let prob = isMais ? 1 - soma : soma;
     return Math.round(prob*100) - 60;
   }
-  function basePara(categoria, nome){
-    let m = nome.match(/(\d+\.\d+|\d+)/);
+    function pois(k, lam){ let t = Math.exp(-lam); for(let i=1;i<=k;i++) t *= lam/i; return t; }
+  function pct(p){ return Math.round(p*100) - 60; }
+  function grade(ch, fh, cond){
+    let p = 0;
+    for(let a=0;a<=10;a++) for(let b=0;b<=10;b++){
+      if(cond(a,b)) p += pois(a,ch) * pois(b,fh);
+    }
+    return p;
+  }
+  function duasPartes(cond){
+    let p = 0;
+    for(let a1=0;a1<=6;a1++) for(let b1=0;b1<=6;b1++)
+    for(let a2=0;a2<=6;a2++) for(let b2=0;b2<=6;b2++){
+      if(cond(a1,b1,a2,b2)) p += pois(a1,casaEsperado*0.44)*pois(b1,foraEsperado*0.44)*pois(a2,casaEsperado*0.56)*pois(b2,foraEsperado*0.56);
+    }
+    return p;
+  }
+  function linhaTotal(nome, esperado){
+    let m = nome.match(/(\d+\.\d+|\d+)(?!.*\d)/);
     let linha = m ? parseFloat(m[1]) : 2.5;
-    if(categoria==='total') return nome.includes('Mais de') ? totalConf(linha,true,totalEsperado)+5 : totalConf(linha,false,totalEsperado)+3;
-    if(categoria==='casaTotal') return nome.includes('Mais de') ? totalConf(linha,true,casaEsperado)+5 : totalConf(linha,false,casaEsperado)+3;
-    if(categoria==='foraTotal') return nome.includes('Mais de') ? totalConf(linha,true,foraEsperado)+5 : totalConf(linha,false,foraEsperado)+3;
-    if(categoria==='cantos') return nome.includes('Mais de') ? totalConf(linha,true,cantosEsperado)+4 : totalConf(linha,false,cantosEsperado)+4;
-    if(categoria==='cartoes') return nome.includes('Mais de') ? totalConf(linha,true,cartoesEsperado)+4 : totalConf(linha,false,cartoesEsperado)+4;
-    if(categoria==='cartoesCasa') return nome.includes('Mais de') ? totalConf(linha,true,cartoesCasaEsperado)+4 : totalConf(linha,false,cartoesCasaEsperado)+4;
-    if(categoria==='cartoesFora') return nome.includes('Mais de') ? totalConf(linha,true,cartoesForaEsperado)+4 : totalConf(linha,false,cartoesForaEsperado)+4;
-    if(categoria==='faltas') return Math.round((nome.includes('Mais de') ? (faltasEsperado-linha) : (linha-faltasEsperado)) * 2) + 4;
-    if(categoria==='faltasCasa') return Math.round((nome.includes('Mais de') ? (faltasCasaEsperado-linha) : (linha-faltasCasaEsperado)) * 3) + 4;
-    if(categoria==='faltasFora') return Math.round((nome.includes('Mais de') ? (faltasForaEsperado-linha) : (linha-faltasForaEsperado)) * 3) + 4;
-    if(categoria==='btts') return nome.includes('Sim') ? perfil.btts + bonusHora.golos + bonusFimSemana : -perfil.btts;
-    if(categoria==='1x2') return nome.includes('Casa') ? perfil.casa+4 : nome.includes('Empate') ? 2 : -perfil.casa+2;
-    if(categoria==='dupla') return perfil.casa+5;
-    if(categoria==='handicap') return nome.includes('+') ? 5 : 2;
-    if(categoria==='parte' || categoria==='parte2') return 3;
+    let mais = nome.toLowerCase().includes('mais de');
+    if(!mais && Number.isInteger(linha)) linha = linha - 1;
+    return totalConf(linha, mais, esperado);
+  }
+  function resultado(a,b){ return a>b ? '1' : a===b ? 'X' : '2'; }
+  function duplaOk(tipo,a,b){
+    if(tipo==='1X') return a>=b;
+    if(tipo==='X2') return b>=a;
+    return a!==b;
+  }
+  function basePara(categoria, nome){
+    let n = nome.toLowerCase();
+    let sim = n.includes('sim');
+    // Totais simples, direto das medias da liga
+    if(categoria==='total') return linhaTotal(nome, totalEsperado) + (n.includes('mais de') ? 5 : 3);
+    if(categoria==='casaTotal') return linhaTotal(nome, casaEsperado) + (n.includes('mais de') ? 5 : 3);
+    if(categoria==='foraTotal') return linhaTotal(nome, foraEsperado) + (n.includes('mais de') ? 5 : 3);
+    if(categoria==='cantos') return linhaTotal(nome, cantosEsperado) + 4;
+    if(categoria==='cartoes') return linhaTotal(nome, cartoesEsperado) + 4;
+    if(categoria==='cartoesCasa') return linhaTotal(nome, cartoesCasaEsperado) + 4;
+    if(categoria==='cartoesFora') return linhaTotal(nome, cartoesForaEsperado) + 4;
+    if(categoria==='faltas') return linhaTotal(nome, faltasEsperado);
+    if(categoria==='faltasCasa') return linhaTotal(nome, faltasCasaEsperado);
+    if(categoria==='faltasFora') return linhaTotal(nome, faltasForaEsperado);
+    // Jogo inteiro, dos golos esperados casa e fora
+    if(categoria==='1x2'){
+      let r = n.includes('casa') ? '1' : n.includes('empate') ? 'X' : '2';
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>resultado(a,b)===r));
+    }
+    if(categoria==='dupla'){
+      let tipo = nome.includes('(1X)') ? '1X' : nome.includes('(X2)') ? 'X2' : '12';
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>duplaOk(tipo,a,b)));
+    }
+    if(categoria==='btts'){
+      let p = grade(casaEsperado, foraEsperado, (a,b)=>a>0 && b>0);
+      return pct(sim ? p : 1-p);
+    }
+    if(categoria==='handicap'){
+      let m = nome.match(/([+-]\d+\.\d+)/);
+      let h = m ? parseFloat(m[1]) : 0;
+      if(n.includes('casa')) return pct(grade(casaEsperado, foraEsperado, (a,b)=>a+h>b));
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>b+h>a));
+    }
+    if(categoria==='drawNoBet'){
+      let pCasa = grade(casaEsperado, foraEsperado, (a,b)=>a>b);
+      let pFora = grade(casaEsperado, foraEsperado, (a,b)=>a<b);
+      return pct(n.includes('casa') ? pCasa/(pCasa+pFora) : pFora/(pCasa+pFora));
+    }
+    if(categoria==='margem'){
+      if(n.includes('empate')) return pct(grade(casaEsperado, foraEsperado, (a,b)=>a===b));
+      let m = nome.match(/por (\d+)(\+)?/);
+      let d = m ? parseInt(m[1]) : 1, mais = !!(m && m[2]);
+      if(n.includes('casa ganha')) return pct(grade(casaEsperado, foraEsperado, (a,b)=>mais ? a-b>=d : a-b===d));
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>mais ? b-a>=d : b-a===d));
+    }
+    if(categoria==='exato' || categoria==='exatoCasa' || categoria==='exatoFora'){
+      let m = nome.match(/Exatamente (\d+)/);
+      let k = m ? parseInt(m[1]) : 0;
+      if(categoria==='exato') return pct(pois(k, totalEsperado));
+      if(categoria==='exatoCasa') return pct(pois(k, casaEsperado));
+      return pct(pois(k, foraEsperado));
+    }
+    if(categoria==='alcance'){
+      if(nome.includes('6+')) return pct(grade(casaEsperado, foraEsperado, (a,b)=>a+b>=6));
+      let m = nome.match(/(\d+)-(\d+)/);
+      let lo = m ? parseInt(m[1]) : 0, hi = m ? parseInt(m[2]) : 1;
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>a+b>=lo && a+b<=hi));
+    }
+    if(categoria==='par' || categoria==='parCasa' || categoria==='parFora'){
+      let par = n.includes('par') && !n.includes('ímpar / par - total ímpar') && !n.endsWith('ímpar');
+      let lam = categoria==='par' ? totalEsperado : categoria==='parCasa' ? casaEsperado : foraEsperado;
+      let pPar = 0;
+      for(let k=0;k<=20;k+=2) pPar += pois(k, lam);
+      return pct(par ? pPar : 1-pPar);
+    }
+    // Combinacoes do jogo inteiro
+    if(categoria==='combinacao'){
+      let tipo = nome.includes('1X') ? '1X' : nome.includes('X2') ? 'X2' : '12';
+      let m = nome.match(/(\d+\.\d+)/), linha = m ? parseFloat(m[1]) : 2.5;
+      let mais = n.includes('mais de');
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>duplaOk(tipo,a,b) && (mais ? a+b>linha : a+b<linha)));
+    }
+    if(categoria==='duplaBtts'){
+      let tipo = nome.includes('1X') ? '1X' : nome.includes('X2') ? 'X2' : '12';
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>duplaOk(tipo,a,b) && (sim ? (a>0 && b>0) : !(a>0 && b>0))));
+    }
+    if(categoria==='combo1x2btts'){
+      let r = n.includes('casa') ? '1' : n.includes('empate') ? 'X' : '2';
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>resultado(a,b)===r && (sim ? (a>0 && b>0) : !(a>0 && b>0))));
+    }
+    if(categoria==='combo1x2golos'){
+      let r = n.includes('casa') ? '1' : n.includes('empate') ? 'X' : '2';
+      let m = nome.match(/(\d+\.\d+)/), linha = m ? parseFloat(m[1]) : 2.5;
+      let mais = n.includes('mais de');
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>resultado(a,b)===r && (mais ? a+b>linha : a+b<linha)));
+    }
+    if(categoria==='comboTotalBtts'){
+      let m = nome.match(/(\d+\.\d+)/), linha = m ? parseFloat(m[1]) : 2.5;
+      let mais = n.includes('mais de');
+      return pct(grade(casaEsperado, foraEsperado, (a,b)=>(mais ? a+b>linha : a+b<linha) && (sim ? (a>0 && b>0) : !(a>0 && b>0))));
+    }
+    // Mercados das duas partes juntas
+    if(categoria==='ganhaqualquerparte' || (categoria==='parte' && n.includes('qualquer parte'))){
+      let casa = n.includes('casa ganha');
+      let p = duasPartes((a1,b1,a2,b2)=>casa ? (a1>b1 || a2>b2) : (b1>a1 || b2>a2));
+      return pct(sim ? p : 1-p);
+    }
+    if(categoria==='marca2partes'){
+      let casa = n.includes('casa marca');
+      let p = duasPartes((a1,b1,a2,b2)=>casa ? (a1>0 && a2>0) : (b1>0 && b2>0));
+      return pct(sim ? p : 1-p);
+    }
+    if(categoria==='ganha2partes'){
+      let casa = n.includes('casa ganha');
+      let p = duasPartes((a1,b1,a2,b2)=>casa ? (a1>b1 && a2>b2) : (b1>a1 && b2>a2));
+      return pct(sim ? p : 1-p);
+    }
+    if(categoria==='partes'){
+      let mais = n.includes('mais de');
+      let p = duasPartes((a1,b1,a2,b2)=>mais ? (a1+b1>1.5 && a2+b2>1.5) : (a1+b1<1.5 && a2+b2<1.5));
+      return pct(sim ? p : 1-p);
+    }
+    if(categoria==='intervalo'){
+      let m = nome.match(/([1X2])\/([1X2])/);
+      let ri = m ? m[1] : 'X', rf = m ? m[2] : 'X';
+      return pct(duasPartes((a1,b1,a2,b2)=>resultado(a1,b1)===ri && resultado(a1+a2,b1+b2)===rf));
+    }
+    // 1a e 2a parte: 44% dos golos na 1a, 56% na 2a
+    let catsParte = ['parte','parteCasa','parteFora','parteBtts','parte2','parte2Casa','parte2Fora','parte2Btts'];
+    if(catsParte.includes(categoria)){
+      let segunda = categoria.startsWith('parte2');
+      let frac = segunda ? 0.56 : 0.44;
+      let ch = casaEsperado*frac, fh = foraEsperado*frac;
+      if(n.includes('parte mais produtiva')){
+        let p = duasPartes((a1,b1,a2,b2)=>{
+          if(n.includes('1ª parte')) return a1+b1 > a2+b2;
+          if(n.includes('2ª parte')) return a2+b2 > a1+b1;
+          return a1+b1 === a2+b2;
+        });
+        return pct(p);
+      }
+      if(n.includes('1x2 e ambas')){
+        let r = n.includes('casa') ? '1' : n.includes('empate') ? 'X' : '2';
+        return pct(grade(ch, fh, (a,b)=>resultado(a,b)===r && (sim ? (a>0 && b>0) : !(a>0 && b>0))));
+      }
+      if(n.includes('empate reemb')){
+        let pCasa = grade(ch, fh, (a,b)=>a>b), pFora = grade(ch, fh, (a,b)=>a<b);
+        return pct(n.includes('casa') ? pCasa/(pCasa+pFora) : pFora/(pCasa+pFora));
+      }
+      if(n.includes('hipótese dupla')){
+        let tipo = nome.includes('1X') ? '1X' : nome.includes('X2') ? 'X2' : '12';
+        return pct(grade(ch, fh, (a,b)=>duplaOk(tipo,a,b)));
+      }
+      if(n.includes('ambas marcam')){
+        let p = grade(ch, fh, (a,b)=>a>0 && b>0);
+        return pct(sim ? p : 1-p);
+      }
+      if(n.includes('casa total')) return linhaTotal(nome, ch);
+      if(n.includes('fora total')) return linhaTotal(nome, fh);
+      if(n.includes('total')) return linhaTotal(nome, ch+fh);
+      if(n.includes('1x2')){
+        let r = n.includes('casa') ? '1' : n.includes('empate') ? 'X' : '2';
+        return pct(grade(ch, fh, (a,b)=>resultado(a,b)===r));
+      }
+    }
     return 3;
   }
   function motivoPara(categoria, nome){
