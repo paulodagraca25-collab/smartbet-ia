@@ -360,7 +360,7 @@
     "ganhaqualquerparte": { "sim": 70, "nao": 30 }
   }
 },
-    "Copa Libertadores|South America": {
+    "Copa Libertadores|World": {
   "liga": {
     "golos": 2.55, "golosCasa": 1.46, "golosFora": 1.09, "btts": 48,
     "over": { "0.5": 90, "1.5": 72, "2.5": 48, "3.5": 25, "4.5": 11 },
@@ -372,7 +372,7 @@
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
-    "Copa Sudamericana|South America": {
+    "Copa Sudamericana|World": {
   "liga": {
     "golos": 2.5, "golosCasa": 1.43, "golosFora": 1.07, "btts": 47,
     "over": { "0.5": 90, "1.5": 71, "2.5": 47, "3.5": 24, "4.5": 11 },
