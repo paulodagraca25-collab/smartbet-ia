@@ -1356,7 +1356,7 @@
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
-    "AFC Champions League Elite|Asia": {
+    "AFC Champions League Elite|World": {
   "liga": {
     "golos": 2.85, "golosCasa": 1.65, "golosFora": 1.2, "btts": 55,
     "over": { "0.5": 93, "1.5": 77, "2.5": 55, "3.5": 31, "4.5": 15 },
@@ -1368,7 +1368,7 @@
     "ganhaqualquerparte": { "sim": 71, "nao": 29 }
   }
 },
-    "AFC Champions League Two|Asia": {
+    "AFC Champions League Two|World": {
   "liga": {
     "golos": 2.65, "golosCasa": 1.55, "golosFora": 1.1, "btts": 51,
     "over": { "0.5": 91, "1.5": 74, "2.5": 51, "3.5": 27, "4.5": 12 },
@@ -1380,7 +1380,7 @@
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
-    "AFC Challenge League|Asia": {
+    "AFC Challenge League|World": {
   "liga": {
     "golos": 2.5, "golosCasa": 1.45, "golosFora": 1.05, "btts": 47,
     "over": { "0.5": 90, "1.5": 71, "2.5": 46, "3.5": 23, "4.5": 10 },
