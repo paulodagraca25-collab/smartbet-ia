@@ -1527,7 +1527,7 @@
     "ganhaqualquerparte": { "sim": 69, "nao": 31 }
   }
 },
-    "CAF Champions League|Africa": {
+    "CAF Champions League|World": {
   "liga": {
     "golos": 2.35, "golosCasa": 1.35, "golosFora": 1.0, "btts": 44,
     "over": { "0.5": 89, "1.5": 69, "2.5": 43, "3.5": 21, "4.5": 9 },
@@ -1539,7 +1539,7 @@
     "ganhaqualquerparte": { "sim": 68, "nao": 32 }
   }
 },
-    "CAF Confederation Cup|Africa": {
+    "CAF Confederation Cup|World": {
   "liga": {
     "golos": 2.3, "golosCasa": 1.32, "golosFora": 0.98, "btts": 42,
     "over": { "0.5": 88, "1.5": 67, "2.5": 41, "3.5": 20, "4.5": 8 },
