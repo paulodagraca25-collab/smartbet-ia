@@ -405,19 +405,20 @@ function motorInteligente(j, jitterExtra){
   if(casaEsperado<0.3) casaEsperado=0.3; if(foraEsperado<0.2) foraEsperado=0.2;
   let diff = casaEsperado - foraEsperado;
   let mercados = [];
-    function add(nome, categoria, base, motivo){
-    let indice = mercados.length;
-    let variacaoJogo = Math.round((hash(indice*7+1)-0.5)*4);
-    let jitter = jitterExtra ? Math.round((Math.random()-0.5)*2) : 0;
-    let forca = Math.max(base, 0);
-    let conf = 60 + 27 * (1 - Math.exp(-forca/14)) + variacaoJogo + jitter;
-    conf = Math.max(60, Math.min(conf, 87));
+      function add(nome, categoria, base, motivo){
+    let bonus = 0;
+    if(['total','casaTotal','foraTotal'].includes(categoria)) bonus = nome.includes('Mais de') ? 5 : 3;
+    else if(['cantos','cartoes','cartoesCasa','cartoesFora'].includes(categoria)) bonus = 4;
+    let conf = 60 + base - bonus;
+    conf = Math.max(5, Math.min(conf, 97));
     mercados.push({nome, conf: Math.round(conf), motivo, categoria});
   }
   function totalConf(linha, isMais, esperado){
-    let d = esperado - linha;
-    if(isMais) return Math.round(d*10);
-    else return Math.round(-d*10);
+    let k = Math.floor(linha);
+    let soma = 0, termo = Math.exp(-esperado);
+    for(let i=0;i<=k;i++){ if(i>0) termo *= esperado/i; soma += termo; }
+    let prob = isMais ? 1 - soma : soma;
+    return Math.round(prob*100) - 60;
   }
   function basePara(categoria, nome){
     let m = nome.match(/(\d+\.\d+|\d+)/);
@@ -473,7 +474,7 @@ function motorInteligente(j, jitterExtra){
   for(let i=0;i<todosJogos.length;i++){
     let j = todosJogos[i];
     let res = motorInteligente(j, true);
-    res.mercados.forEach(m=>{
+        res.mercados.filter(m=>m.conf>=60 && m.conf<=85).forEach(m=>{
       todosMercados.push({jogo: j.teams.home.name + ' vs ' + j.teams.away.name, jogoId: j.fixture.id, ligaKey: getLigaKey(j), ligaLabel: getLigaLabel(j), hora: new Date(j.fixture.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}), mercado: m.nome, conf: m.conf, motivo: m.motivo, categoria: m.categoria});
     });
     if(i%20===0){ let p=document.getElementById('progressoFicha'); if(p) p.innerText = (i+1) + ' / ' + todosJogos.length + ' jogos... ' + todosMercados.length + ' mercados!'; await new Promise(r=>setTimeout(r, 10)); }
@@ -557,6 +558,8 @@ function usarFichaDia(){
     html+=`<button class="btn btn-dark" onclick="analisarMotor(${idx}, this)">🔄 ANALISAR OUTRA VEZ</button>`;
     div.innerHTML=html; btn.innerText='✅ MOTOR ANALISOU - ' + filtroAtual.toUpperCase(); btn.disabled=false; return;
   }
+  let equilibrados = mercados.filter(m=>m.conf>=60 && m.conf<=85);
+  if(equilibrados.length>=3) mercados = equilibrados;
   if(!jaMostradosPorJogo[idx]) jaMostradosPorJogo[idx] = [];
   let jaMostrados = jaMostradosPorJogo[idx];
   let novos = mercados.filter(m=>!jaMostrados.includes(m.nome));
